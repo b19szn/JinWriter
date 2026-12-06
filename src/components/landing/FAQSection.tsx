@@ -46,11 +46,11 @@ export default function FAQSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   return (
-    <section className="relative py-20 lg:py-28 bg-paper" id="faq">
+    <section className="relative py-24 lg:py-32 bg-paper" id="faq">
       <div className="mx-auto max-w-3xl px-6 lg:px-10">
         {/* Header */}
         <div className="text-center mb-12 space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             Frequently Asked Questions
           </h2>
           <p className="text-[14.5px] text-stone-600 font-medium">

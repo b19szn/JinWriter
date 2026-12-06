@@ -8,9 +8,9 @@ export default function FooterSection() {
   return (
     <>
       {/* Bottom CTA */}
-      <section className="relative py-20 lg:py-28 bg-white border-t border-stone-200/80">
+      <section className="relative py-24 lg:py-32 bg-white border-t border-stone-200/80">
         <div className="relative mx-auto max-w-2xl px-6 text-center space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             Ready to Humanize Your Writing?
           </h2>
           <p className="text-[15.5px] text-stone-600 font-medium">

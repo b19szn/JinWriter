@@ -47,16 +47,6 @@ export default function HeroSection() {
 
   return (
     <section className="relative overflow-hidden">
-      {/* faint ruled-paper texture */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage: "linear-gradient(to bottom, #e7e5e4 1px, transparent 1px)",
-          backgroundSize: "100% 36px",
-          maskImage: "linear-gradient(to bottom, black, transparent 75%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black, transparent 75%)",
-        }}
-      />
 
       <div className="relative mx-auto max-w-5xl px-6 pt-16 pb-20 lg:px-10 lg:pt-24 lg:pb-28 text-center">
         {/* What's new pill */}

@@ -113,7 +113,7 @@ export default function AIWriterWorkspace() {
               </div>
               Good Afternoon {USER_PROFILE.name.split(" ")[0]}
             </div>
-            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-stone-900">
+            <h1 className="text-[28px] font-medium text-stone-900 leading-tight">
               How can I help you today?
             </h1>
           </div>

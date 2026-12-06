@@ -74,11 +74,11 @@ const plans = [
 
 export default function PricingSection() {
   return (
-    <section className="relative py-20 lg:py-28 bg-white border-y border-stone-200/80" id="pricing">
+    <section className="relative py-24 lg:py-32 bg-white border-y border-stone-200/80" id="pricing">
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         {/* Header */}
         <div className="text-center mb-14 space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             Simple, Transparent Pricing
           </h2>
           <p className="text-[16px] text-stone-600 font-medium">

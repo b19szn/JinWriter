@@ -50,11 +50,11 @@ const features = [
 
 export default function FeaturesSection() {
   return (
-    <section className="relative py-20 lg:py-28 bg-paper" id="features">
+    <section className="relative py-24 lg:py-32 bg-paper" id="features">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Header */}
         <div className="text-center mb-14 space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             Everything You Need
           </h2>
           <p className="text-[16px] text-stone-600 font-medium">

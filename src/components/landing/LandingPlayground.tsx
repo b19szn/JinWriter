@@ -67,15 +67,11 @@ export default function LandingPlayground() {
   };
 
   return (
-    <section className="relative py-20 px-6 lg:px-10 bg-white border-y border-stone-200/80">
+    <section className="relative py-24 lg:py-32 px-6 lg:px-10 bg-white border-y border-stone-200/80">
       <div className="mx-auto max-w-6xl space-y-8">
         {/* Header */}
         <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-ink-50 px-3.5 py-1 text-[11.5px] font-bold text-ink-700">
-            <Zap size={13} className="text-ink-600 animate-pulse" />
-            <span>TRY IT LIVE IN YOUR BROWSER</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             See JinWriter in Action Below
           </h2>
           <p className="text-[14.5px] text-stone-600">

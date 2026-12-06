@@ -36,7 +36,7 @@ export default function AIDetectorPage() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-xl font-semibold text-stone-900 tracking-tight font-heading">
+              <h1 className="text-[28px] font-medium text-stone-900 leading-tight">
                 Deep AI Detection Radar
               </h1>
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[10.5px] font-bold text-emerald-700">

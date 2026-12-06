@@ -49,14 +49,10 @@ export default function CompetitorComparison() {
   ];
 
   return (
-    <section className="relative py-16 px-6 lg:px-10 bg-paper" id="comparison">
+    <section className="relative py-24 lg:py-32 px-6 lg:px-10 bg-paper" id="comparison">
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-100 px-3 py-1 text-[11.5px] font-bold text-stone-900 shadow-xs">
-            <Zap size={13} className="text-stone-900" />
-            <span>UNBEATABLE PERFORMANCE</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-stone-900 tracking-tight">
+          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
             Why JinWriter Beats Every Other AI Humanizer
           </h2>
           <p className="text-[13.5px] text-stone-600 max-w-xl mx-auto font-medium">
