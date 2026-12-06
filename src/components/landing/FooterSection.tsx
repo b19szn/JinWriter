@@ -34,17 +34,7 @@ export default function FooterSection() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {/* Brand */}
             <div className="col-span-2 md:col-span-1">
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.location.href = "/";
-                }}
-                className="flex items-center gap-2.5 mb-4 cursor-pointer hover:opacity-90 transition-opacity"
-                title="Refresh Homepage"
-              >
-                <Logo size="sm" />
-              </a>
+              <Logo href="/" size="sm" className="flex items-center gap-2.5 mb-4" />
               <p className="text-[12px] text-stone-600 leading-relaxed font-medium">
                 JinWriter rewrites AI-generated content so it reads naturally human, polished, and undetectable.
               </p>

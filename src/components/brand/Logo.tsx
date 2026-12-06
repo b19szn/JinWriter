@@ -1,14 +1,17 @@
 interface LogoProps {
   size?: "sm" | "md";
   showWordmark?: boolean;
+  /** When set, the logo is a link that does a full page load (like any website's logo). */
+  href?: string;
+  className?: string;
 }
 
 /** JinWriter brand mark: the ghost glyph in a rounded tile, plus the wordmark. */
-export default function Logo({ size = "md", showWordmark = true }: LogoProps) {
+export default function Logo({ size = "md", showWordmark = true, href, className = "" }: LogoProps) {
   const box = size === "sm" ? "h-8 w-8" : "h-9 w-9";
   const icon = size === "sm" ? 17 : 19;
 
-  return (
+  const mark = (
     <span className="flex items-center gap-2.5">
       <span
         className={`flex-shrink-0 flex items-center justify-center ${box} rounded-lg bg-ink-700 text-white`}
@@ -39,5 +42,16 @@ export default function Logo({ size = "md", showWordmark = true }: LogoProps) {
         </span>
       )}
     </span>
+  );
+
+  if (!href) return mark;
+
+  // A plain <a> (not next/link) on purpose: clicking the logo reloads the page,
+  // and Ctrl/Cmd/middle-click still opens it in a new tab.
+  return (
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    <a href={href} aria-label="JinWriter home" className={`hover:opacity-90 transition-opacity ${className}`}>
+      {mark}
+    </a>
   );
 }

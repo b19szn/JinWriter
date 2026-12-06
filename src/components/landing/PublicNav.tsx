@@ -19,17 +19,7 @@ export default function PublicNav() {
     <>
       <header className="sticky top-0 z-50 bg-paper/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-10">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = "/";
-            }}
-            className="cursor-pointer hover:opacity-90 transition-opacity"
-            title="Refresh Homepage"
-          >
-            <Logo />
-          </a>
+          <Logo href="/" />
 
           {/* Center links: a floating pill group */}
           <nav className="hidden lg:flex items-center gap-1 rounded-full border border-stone-200 bg-white/70 p-1 text-[13.5px] font-medium text-stone-600">

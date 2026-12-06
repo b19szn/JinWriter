@@ -30,52 +30,49 @@ export default function AIDetectorPage() {
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-stone-50">
+    <div className="flex flex-1 flex-col overflow-y-auto lg:overflow-hidden">
       {/* Header */}
-      <div className="border-b border-stone-200 bg-white/90 backdrop-blur-xl px-6 py-4">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-stone-200/80 px-5 py-5 lg:px-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-[28px] font-medium text-stone-900 leading-tight">
-                Deep AI Detection Radar
-              </h1>
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[10.5px] font-bold text-emerald-700">
-                Multi-Engine v5.2
-              </span>
-            </div>
-            <p className="mt-1 text-[13px] text-stone-500">
+            <h1 className="text-[24px] sm:text-[28px] font-medium text-stone-900 leading-tight">
+              Deep AI Detection Radar
+            </h1>
+            <p className="mt-1 text-[13.5px] text-stone-500">
               Scans any text against Turnitin, GPTZero, CopyLeaks, ZeroGPT, and Claude watermarks.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            {["all", "turnitin", "gptzero", "copyleaks"].map((engine) => (
-              <button
-                key={engine}
-                onClick={() => setSelectedEngine(engine)}
-                className={`btn-hover rounded-md px-3 py-1.5 text-[11.5px] font-bold uppercase transition-all shadow-sm ${
-                  selectedEngine === engine
-                    ? "bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-md"
-                    : "bg-white border border-stone-200 text-stone-500 hover:text-stone-900 hover:bg-stone-50"
-                }`}
-              >
-                {engine === "all" ? "⚡ Multi-Scanner" : engine}
-              </button>
-            ))}
+          <div className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+            <div className="inline-flex rounded-full border border-stone-200 bg-white/70 p-1">
+              {["all", "turnitin", "gptzero", "copyleaks"].map((engine) => (
+                <button
+                  key={engine}
+                  onClick={() => setSelectedEngine(engine)}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] capitalize transition-colors ${
+                    selectedEngine === engine
+                      ? "bg-ink-700 text-white font-medium"
+                      : "text-stone-500 hover:text-stone-900"
+                  }`}
+                >
+                  {engine === "all" ? "All engines" : engine === "gptzero" ? "GPTZero" : engine === "copyleaks" ? "CopyLeaks" : "Turnitin"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="flex flex-1 gap-6 p-6 overflow-hidden">
+      {/* Content: stacked on mobile, side-by-side from lg */}
+      <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:gap-6 lg:p-8 lg:overflow-hidden">
         {/* Text input */}
-        <div className="flex flex-1 flex-col gap-4">
+        <div className="flex flex-1 flex-col gap-4 min-w-0">
           <div className="flex flex-1 flex-col rounded-xl border border-stone-200 bg-white/90 backdrop-blur-xl overflow-hidden shadow-sm">
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste the text you want to analyze for AI patterns..."
-              className="flex-1 w-full min-h-[340px] resize-none bg-transparent p-5 text-[14.5px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none selection:bg-emerald-500/30"
+              className="flex-1 w-full min-h-[260px] lg:min-h-[340px] resize-none bg-transparent p-5 text-[14.5px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none selection:bg-emerald-500/30"
               spellCheck={false}
             />
             <div className="flex items-center justify-between border-t border-stone-200 px-5 py-3 bg-stone-50">
@@ -84,7 +81,7 @@ export default function AIDetectorPage() {
               </span>
               <button className="btn-hover flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-all shadow-sm">
                 <Upload size={13} />
-                <span>Upload Document (.docx/.pdf)</span>
+                <span className="hidden sm:inline">Upload Document (.docx/.pdf)</span><span className="sm:hidden">Upload</span>
               </button>
             </div>
           </div>
@@ -93,7 +90,7 @@ export default function AIDetectorPage() {
             <button
               onClick={handleScan}
               disabled={!text.trim() || isScanning}
-              className="flex items-center gap-2.5 rounded-full bg-ink-700 hover:bg-ink-800 px-7 py-3 text-[14px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="flex w-full sm:w-auto justify-center items-center gap-2.5 rounded-full bg-ink-700 hover:bg-ink-800 px-7 py-3 text-[14px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {isScanning ? (
                 <>
@@ -121,7 +118,7 @@ export default function AIDetectorPage() {
         </div>
 
         {/* Results panel */}
-        <div className="flex flex-col rounded-xl border border-stone-200 bg-white/90 backdrop-blur-xl w-[340px] flex-shrink-0 shadow-sm overflow-hidden">
+        <div className="flex flex-col rounded-lg border border-stone-200 bg-white w-full lg:w-[340px] flex-shrink-0 overflow-hidden">
           <div className="border-b border-stone-200 px-5 py-3.5 bg-stone-50">
             <h3 className="text-[13px] font-semibold text-stone-900 flex items-center gap-2 font-heading">
               <ShieldCheck size={16} className="text-emerald-500" />

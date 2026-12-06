@@ -16,19 +16,18 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-paper/90 backdrop-blur-xl">
-      <div className="flex h-14 items-center gap-8 px-6 lg:px-8">
-        <Link href="/dashboard" className="shrink-0 hover:opacity-90 transition-opacity">
-          <Logo size="sm" />
-        </Link>
+      {/* Mobile: two rows (brand + account, then full-width tabs). md+: one row. */}
+      <div className="flex flex-wrap items-center gap-x-8 px-5 md:h-14 md:flex-nowrap lg:px-8">
+        <Logo href="/dashboard" size="sm" className="flex h-14 shrink-0 items-center" />
 
-        <nav className="flex h-full items-center gap-1 overflow-x-auto">
+        <nav className="order-last -mx-5 grid h-11 w-[calc(100%+2.5rem)] grid-cols-4 border-t border-stone-200/70 md:order-none md:mx-0 md:flex md:h-full md:w-auto md:gap-1 md:border-0">
           {NAV_WORKSPACE.map((item) => {
             const active = isActive(item.href, item.id);
             return (
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex h-full shrink-0 items-center border-b-2 px-3 text-[13.5px] transition-colors ${
+                className={`flex h-full items-center justify-center whitespace-nowrap border-b-2 px-1 text-[13px] transition-colors md:shrink-0 md:px-3 md:text-[13.5px] ${
                   active
                     ? "border-ink-700 text-stone-900 font-medium"
                     : "border-transparent text-stone-500 hover:text-stone-900"

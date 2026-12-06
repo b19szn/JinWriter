@@ -41,17 +41,7 @@ export default function SignInPage() {
 
       {/* Top Header */}
       <header className="flex items-center justify-between px-6 py-4 lg:px-10 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl">
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            window.location.href = "/";
-          }}
-          className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity"
-          title="Refresh Homepage"
-        >
-          <Logo />
-        </a>
+        <Logo href="/" className="flex items-center gap-3" />
 
         <div className="flex items-center gap-3 text-[13px]">
           <span className="text-stone-500 hidden sm:inline">Don't have an account?</span>
