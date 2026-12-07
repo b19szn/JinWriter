@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSignedIn } from "@/lib/auth/useSignedIn";
 import { Menu, X, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import Logo from "@/components/brand/Logo";
@@ -12,7 +13,8 @@ const NAV_LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export default function PublicNav({ signedIn = false }: { signedIn?: boolean }) {
+export default function PublicNav() {
+  const signedIn = useSignedIn();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (

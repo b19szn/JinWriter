@@ -6,6 +6,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 
 export const SESSION_COOKIE = "jw_session";
+/** Non-secret, JS-readable twin of the session cookie so static pages can show "signed in" UI. */
+export const SIGNED_IN_HINT = "jw_in";
 const SESSION_DAYS = 30;
 /** Activity timestamps are refreshed at most this often, so page views don't each cost a write. */
 const TOUCH_EVERY_MINUTES = 5;
@@ -40,6 +42,7 @@ export async function createSession(userId: string): Promise<void> {
     path: "/",
     expires: expiresAt,
   });
+  (await cookies()).set(SIGNED_IN_HINT, "1", { sameSite: "lax", path: "/", expires: expiresAt, secure: process.env.NODE_ENV === "production" });
 }
 
 export async function deleteSession(): Promise<void> {
@@ -47,6 +50,7 @@ export async function deleteSession(): Promise<void> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await db()`delete from sessions where token_hash = ${hashToken(token)}`;
   store.delete(SESSION_COOKIE);
+  store.delete(SIGNED_IN_HINT);
 }
 
 /** The signed-in user for this request, or null. Checked against the database. */
@@ -88,7 +92,3 @@ export async function requireAdmin(): Promise<CurrentUser> {
   return user;
 }
 
-/** Cheap cookie-only check for UI hints (e.g. landing nav). Never use it to grant access. */
-export async function hasSessionCookie(): Promise<boolean> {
-  return Boolean((await cookies()).get(SESSION_COOKIE)?.value);
-}

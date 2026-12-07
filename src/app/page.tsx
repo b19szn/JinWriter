@@ -6,15 +6,18 @@ import CompetitorComparison from "@/components/landing/CompetitorComparison";
 import PricingSection from "@/components/landing/PricingSection";
 import FAQSection from "@/components/landing/FAQSection";
 import FooterSection from "@/components/landing/FooterSection";
-import { hasSessionCookie } from "@/lib/auth/session";
 import { getPlans } from "@/lib/billing/plans";
 
+// Static and cached at the edge; rebuilt at most every 5 minutes, and immediately when an
+// admin saves a plan (revalidatePath in the plan actions). Signed-in UI is decided in the browser.
+export const revalidate = 300;
+
 export default async function Home() {
-  const [signedIn, plans] = await Promise.all([hasSessionCookie(), getPlans()]);
+  const plans = await getPlans();
   return (
     <div className="min-h-screen bg-paper text-stone-900 selection:bg-ink-500/20 selection:text-ink-900">
       {/* Top Navbar */}
-      <PublicNav signedIn={signedIn} />
+      <PublicNav />
 
       {/* Main Landing Page Flow */}
       <main>
@@ -22,7 +25,7 @@ export default async function Home() {
         <LandingPlayground />
         <FeaturesSection />
         <CompetitorComparison />
-        <PricingSection plans={plans} signedIn={signedIn} />
+        <PricingSection plans={plans} />
         <FAQSection />
       </main>
 

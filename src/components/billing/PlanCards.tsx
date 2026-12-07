@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSignedIn } from "@/lib/auth/useSignedIn";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { formatUsd, planBullets, type BillingInterval, type Plan } from "@/lib/billing/shared";
@@ -16,13 +17,16 @@ export default function PlanCards({
   plans,
   currentPlanId,
   mode = "app",
-  signedIn = true,
+  signedIn: signedInProp,
 }: {
   plans: Plan[];
   currentPlanId?: string;
   mode?: "app" | "landing";
+  /** Omit on public (static) pages: it's then read from the browser's hint cookie. */
   signedIn?: boolean;
 }) {
+  const hinted = useSignedIn();
+  const signedIn = signedInProp ?? (mode === "landing" ? hinted : true);
   const tone = mode;
   const hrefFor = (plan: Plan, interval: BillingInterval): string | null => {
     if (plan.price_month_cents === 0) return mode === "landing" ? (signedIn ? "/dashboard" : "/sign-up") : null;
