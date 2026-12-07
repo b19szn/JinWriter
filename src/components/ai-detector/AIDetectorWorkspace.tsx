@@ -16,6 +16,7 @@ import {
   Sparkles,
   Upload,
   X,
+  Download,
   Zap,
 } from "lucide-react";
 import ScoreMeter from "@/components/brand/ScoreMeter";
@@ -263,7 +264,7 @@ export default function AIDetectorWorkspace() {
                 </p>
               </div>
             ) : result ? (
-              <Report result={result} />
+              <Report result={result} text={scannedText} />
             ) : (
               <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-stone-50 border border-stone-200">
@@ -308,7 +309,37 @@ function HighlightedText({ text, result }: { text: string; result: DetectionResu
   );
 }
 
-function Report({ result }: { result: DetectionResult }) {
+function DownloadReportButton({ result, text }: { result: DetectionResult; text: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const download = async () => {
+    setState("busy");
+    try {
+      // Loaded on demand so the PDF library never slows down the page.
+      const { downloadReport } = await import("@/lib/detector/report-pdf");
+      downloadReport(result, text);
+      setState("idle");
+    } catch (err) {
+      console.error("[detector] Report failed", err);
+      setState("error");
+    }
+  };
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={download}
+        disabled={state === "busy"}
+        className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-[12px] font-medium text-stone-700 hover:border-ink-400 hover:text-ink-700 transition-colors disabled:opacity-60"
+      >
+        {state === "busy" ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+        Download full report (PDF)
+      </button>
+      {state === "error" && <span className="text-[11px] text-rose-700">Couldn&apos;t create the PDF. Please try again.</span>}
+    </div>
+  );
+}
+
+function Report({ result, text }: { result: DetectionResult; text: string }) {
   const tone = aiTone(result.ai);
   const flagged = result.sentences.filter((s) => s.ai >= 50).length;
   return (
@@ -325,6 +356,9 @@ function Report({ result }: { result: DetectionResult }) {
         <div className="mt-4 text-center">
           <span className={`inline-block rounded-full px-3 py-1 text-[11.5px] font-bold border ${tone.chip}`}>{VERDICT_LABELS[result.verdict]}</span>
           <p className="mt-2 text-[12.5px] text-stone-600">{SUMMARY[result.verdict]}</p>
+        </div>
+        <div className="mt-3">
+          <DownloadReportButton result={result} text={text} />
         </div>
       </div>
 

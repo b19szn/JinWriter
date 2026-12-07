@@ -133,7 +133,7 @@ function phraseScore(text: string): { score: number; hits: string[] } {
     const found = text.match(re);
     if (found) {
       score += weight * found.length;
-      hits.push(...found.map((f) => f.toLowerCase().replace(/[,]$/, "")));
+      hits.push(...found.map((f) => f.toLowerCase().replace(/^,\s*|,$/g, "")));
     }
   }
   return { score, hits };
