@@ -1,10 +1,11 @@
 "use client";
 
-// Builds the downloadable AI-detection report as a real PDF, entirely in the browser.
-// jsPDF is loaded only when someone clicks "Download report" (this module is imported lazily).
+// Builds the downloadable AI-detection report: one clear, plain-language A4 page, made
+// entirely in the browser. jsPDF is loaded only when someone clicks "Download report"
+// (this module is imported lazily).
 
 import { jsPDF } from "jspdf";
-import { ENGINE_LABELS, VERDICT_LABELS, type DetectionResult } from "./shared";
+import { VERDICT_LABELS, type DetectionResult, type DetectorSignal } from "./shared";
 
 export const BRAND = {
   name: "JinWriter",
@@ -15,46 +16,63 @@ export const BRAND = {
 type RGB = [number, number, number];
 const INK: RGB = [47, 63, 124];
 const INK_DARK: RGB = [29, 38, 77];
+const INK_SOFT: RGB = [199, 211, 238];
 const INK_LIGHT: RGB = [242, 245, 251];
-const STONE_900: RGB = [28, 25, 23];
-const STONE_600: RGB = [87, 83, 78];
-const STONE_500: RGB = [120, 113, 108];
-const STONE_300: RGB = [214, 211, 209];
-const STONE_200: RGB = [231, 229, 228];
-const STONE_50: RGB = [250, 250, 249];
-const ROSE: RGB = [190, 18, 60];
-const ROSE_BG: RGB = [255, 228, 230];
-const AMBER: RGB = [180, 83, 9];
-const AMBER_BG: RGB = [254, 243, 199];
-const GREEN: RGB = [4, 120, 87];
-const GREEN_BG: RGB = [209, 250, 229];
+const TEXT: RGB = [28, 25, 23];
+const BODY: RGB = [68, 64, 60];
+const MUTED: RGB = [120, 113, 108];
+const LINE: RGB = [231, 229, 228];
+const PANEL: RGB = [250, 250, 249];
 const WHITE: RGB = [255, 255, 255];
 
-const level = (ai: number) =>
-  ai >= 62 ? { fg: ROSE, bg: ROSE_BG, label: "Likely AI" } : ai >= 38 ? { fg: AMBER, bg: AMBER_BG, label: "Possibly AI" } : { fg: GREEN, bg: GREEN_BG, label: "Likely human" };
+const tone = (ai: number) =>
+  ai >= 62
+    ? { fg: [190, 18, 60] as RGB, bg: [255, 228, 230] as RGB }
+    : ai >= 38
+      ? { fg: [180, 83, 9] as RGB, bg: [254, 243, 199] as RGB }
+      : { fg: [4, 120, 87] as RGB, bg: [209, 250, 229] as RGB };
 
-const SUMMARY: Record<DetectionResult["verdict"], string> = {
-  ai: "This text shows strong, consistent markers of AI generation.",
-  mostly_ai: "Most of this text reads as AI-generated, possibly with light human edits.",
-  mixed: "This text mixes AI-like and human-like passages.",
-  mostly_human: "This text reads mostly human, with a few AI-like passages.",
-  human: "This text reads as human-written.",
+/** One plain sentence per verdict, for readers with no technical background. */
+const MEANING: Record<DetectionResult["verdict"], string> = {
+  ai: "This text looks like it was written by an AI tool such as ChatGPT.",
+  mostly_ai: "Most of this text looks like it was written by an AI tool, possibly with some human editing.",
+  mixed: "Parts of this text look AI-written and parts look human-written.",
+  mostly_human: "This text looks mostly human-written, with a few parts that resemble AI writing.",
+  human: "This text looks like it was written by a person.",
 };
 
-export const DISCLAIMER_TITLE = "Important notice, disclaimer and limitation of liability";
-export const DISCLAIMER = [
-  `This report was generated automatically by ${BRAND.name}, a service of ${BRAND.company} ("we", "us"), using statistical and machine-learning methods. AI detection is probabilistic by nature: no AI detector, including this one, is 100% accurate. Results can include false positives (human writing flagged as AI) and false negatives (AI writing that is not detected), especially for short, edited, paraphrased, translated, technical, formulaic or non-native-English text.`,
-  `The percentages in this report are estimates of likelihood, not facts. This report is not proof that any text was, or was not, written or assisted by artificial intelligence, and it must not be used as the sole basis for any academic, employment, disciplinary, legal, financial or other decision that affects any person. Any such decision should involve independent human review and give the author a fair opportunity to respond.`,
-  `This report is provided "as is" and "as available", for informational purposes only, without warranties of any kind, express or implied, including any warranty of accuracy, completeness, reliability, merchantability, non-infringement or fitness for a particular purpose.`,
-  `By generating, downloading, sharing or relying on this report, the user accepts full and sole responsibility and liability for how it is interpreted and used, and for every decision, action and consequence arising from it. To the maximum extent permitted by applicable law, ${BRAND.company}, ${BRAND.name} and their owners, affiliates, officers, employees and partners shall not be liable for any direct, indirect, incidental, special, consequential, exemplary or punitive damages, or any loss, claim or dispute, arising out of or related to this report or its use. The user agrees to indemnify and hold harmless ${BRAND.company} and ${BRAND.name} from any claim brought by a third party arising from the user's use of this report.`,
-];
-const FOOTER_NOTICE = "Probabilistic estimate, not proof. No AI detector is 100% accurate. The user assumes full responsibility for any use of this report.";
+/** Plain-language explanations of the strongest signals. */
+function plainReason(s: DetectorSignal): string | null {
+  const ai = s.direction === "ai";
+  const example = s.detail.match(/Found: ([^.…]+)/)?.[1]?.split(", ").slice(0, 3).join(", ");
+  const phrase = s.detail.match(/“([^”]+)”/)?.[1];
+  switch (s.id) {
+    case "burstiness": return ai ? "The sentences are all about the same length. AI tools tend to write this way." : "Sentence lengths vary naturally, as they do in human writing.";
+    case "vocabulary": return ai ? `It uses words that AI tools overuse${example ? ` (for example: ${example})` : ""}.` : null;
+    case "phrases": return ai ? `It contains phrases AI tools often use${phrase ? `, such as "${phrase}"` : ""}.` : null;
+    case "plain": return "It uses plain, simple wording without the typical AI vocabulary.";
+    case "transitions": return ai ? 'Many sentences start with words like "Furthermore", "Moreover" or "Additionally".' : null;
+    case "informal": return ai ? null : "It has casual words, slang or small typing mistakes that people naturally make.";
+    case "voice": return ai ? "It has no personal voice (no \"I\", \"we\" or contractions like \"don't\")." : "It has a personal voice (\"I\", \"we\", contractions like \"don't\").";
+    case "questions": return ai ? null : "It includes questions or exclamations, which make writing feel human.";
+    case "dashes": return ai ? "It uses many long dashes (—), a habit of recent AI tools." : null;
+    case "structure": return ai ? "It is formatted like a chatbot answer, with headings or bold labels." : null;
+    case "triplets": return ai ? 'It often lists things in threes ("X, Y, and Z"), a common AI pattern.' : null;
+    case "specifics": return ai ? null : "It includes specific details such as numbers, names or quotes.";
+    case "hidden": return "It contains invisible characters that some AI tools leave behind.";
+    case "paragraphs": return ai ? "The paragraphs are almost exactly the same size." : null;
+    case "wordlength": return ai ? "It uses many long, formal words." : "It uses short, everyday words.";
+    default: return null;
+  }
+}
+
+export const DISCLAIMER = `This report was created automatically by ${BRAND.name}, a service of ${BRAND.company}. AI detection is based on probability, and no AI detector, including this one, is 100% accurate: results can be wrong in either direction (human writing marked as AI, or AI writing not detected). The score is an estimate, not proof, and must not be used as the only basis for any academic, employment, legal or other decision about any person. This report is provided "as is", without any warranty of any kind. By downloading, sharing or using this report, the user accepts full and sole responsibility and liability for how it is used and for any consequences. To the fullest extent permitted by law, ${BRAND.company} and ${BRAND.name} are not liable for any damages, losses or claims arising from this report or its use, and the user agrees to indemnify and hold them harmless from any third-party claim related to the user's use of it.`;
 
 // The built-in PDF fonts only cover Western European characters (WinAnsi).
 const WIN_ANSI_EXTRA = "ŒœŠšŸŽžƒˆ˜–—‘’‚“”„†‡•…‰‹›€™";
 function clean(s: string): { text: string; replaced: boolean } {
   let replaced = false;
-  const text = [...s.normalize("NFC").replace(/\t/g, "    ").replace(/[​-‍⁠﻿­]/g, "").replace(/ /g, " ")]
+  const text = [...s.normalize("NFC").replace(/\t/g, " ").replace(/[​-‍⁠﻿­]/g, "").replace(/ /g, " ")]
     .map((ch) => {
       const c = ch.codePointAt(0)!;
       if (ch === "\n" || (c >= 0x20 && c <= 0x7e) || (c >= 0xa0 && c <= 0xff) || WIN_ANSI_EXTRA.includes(ch)) return ch;
@@ -77,80 +95,31 @@ export function buildReport(result: DetectionResult, text: string, opts: { id?: 
   const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
-  const M = 48; // side margin
-  const CW = W - M * 2; // content width
-  const BOTTOM = H - 74; // keep clear of the footer
-  let y = 0;
+  const M = 48;
+  const CW = W - M * 2;
+  const t = tone(result.ai);
 
   doc.setProperties({
     title: `${BRAND.name} AI Detection Report ${id}`,
     subject: "AI detection report",
     author: `${BRAND.name} (${BRAND.company})`,
     creator: BRAND.name,
-    keywords: "AI detection, report",
   });
 
   const fill = (c: RGB) => doc.setFillColor(c[0], c[1], c[2]);
   const stroke = (c: RGB) => doc.setDrawColor(c[0], c[1], c[2]);
-  const color = (c: RGB) => doc.setTextColor(c[0], c[1], c[2]);
-  const font = (size: number, style: "normal" | "bold" | "italic" = "normal", c: RGB = STONE_900) => {
+  const font = (size: number, style: "normal" | "bold" | "italic" = "normal", c: RGB = TEXT) => {
     doc.setFont("helvetica", style);
     doc.setFontSize(size);
-    color(c);
+    doc.setTextColor(c[0], c[1], c[2]);
   };
-  const safe = (s: string) => clean(s).text;
-  const wrap = (s: string, width: number): string[] => doc.splitTextToSize(safe(s), width) as string[];
-
-  const newPage = () => {
-    doc.addPage();
-    y = 56;
-    // Slim running header on continuation pages.
-    font(8.5, "bold", INK);
-    doc.text(`${BRAND.name} · AI Detection Report`, M, 34);
-    font(8.5, "normal", STONE_500);
-    doc.text(id, W - M, 34, { align: "right" });
-    stroke(STONE_200);
-    doc.setLineWidth(0.6);
-    doc.line(M, 41, W - M, 41);
-  };
-  const ensure = (h: number) => {
-    if (y + h > BOTTOM) newPage();
-  };
-
-  /** Paragraph of wrapped text; returns nothing, advances y. */
-  const para = (s: string, o: { size?: number; style?: "normal" | "bold" | "italic"; c?: RGB; x?: number; width?: number; lh?: number; gap?: number } = {}) => {
-    const size = o.size ?? 9.5;
-    const lh = o.lh ?? size * 1.42;
-    font(size, o.style ?? "normal", o.c ?? STONE_600);
-    for (const line of wrap(s, o.width ?? CW)) {
-      ensure(lh);
-      font(size, o.style ?? "normal", o.c ?? STONE_600);
-      doc.text(line, o.x ?? M, y + size * 0.8);
-      y += lh;
-    }
-    y += o.gap ?? 0;
-  };
-
-  const heading = (title: string, sub?: string) => {
-    ensure(sub ? 46 : 32);
-    y += 8;
+  const wrap = (s: string, width: number): string[] => doc.splitTextToSize(clean(s).text, width) as string[];
+  const lines = (ls: string[], x: number, y: number, lh: number) => ls.forEach((l, i) => doc.text(l, x, y + i * lh));
+  const section = (title: string, y: number) => {
     fill(INK);
-    doc.rect(M, y + 1, 3, 13, "F");
-    font(12.5, "bold", STONE_900);
-    doc.text(title, M + 10, y + 11.5);
-    y += 20;
-    if (sub) para(sub, { size: 8.5, c: STONE_500, gap: 4 });
-    else y += 2;
-  };
-
-  const bar = (x: number, by: number, w: number, h: number, value: number, c: RGB) => {
-    fill(STONE_200);
-    doc.roundedRect(x, by, w, h, h / 2, h / 2, "F");
-    const fw = Math.max(h, (w * Math.max(0, Math.min(100, value))) / 100);
-    if (value > 0) {
-      fill(c);
-      doc.roundedRect(x, by, fw, h, h / 2, h / 2, "F");
-    }
+    doc.rect(M, y - 9, 3, 12, "F");
+    font(11.5, "bold");
+    doc.text(title, M + 10, y + 1);
   };
 
   const logo = (x: number, ly: number, size: number) => {
@@ -161,7 +130,7 @@ export function buildReport(result: DetectionResult, text: string, opts: { id?: 
     const ox = x + (size - 24 * s) / 2;
     const oy = ly + (size - 24 * s) / 2;
     const P = (px: number, py: number) => [ox + px * s, oy + py * s];
-    const k = 8 * 0.5523; // circle-to-bezier constant
+    const k = 8 * 0.5523;
     stroke(INK);
     doc.setLineWidth(2.5 * s);
     doc.setLineCap("round");
@@ -187,292 +156,171 @@ export function buildReport(result: DetectionResult, text: string, opts: { id?: 
     doc.circle(e2x, e2y, 1.5 * s, "F");
   };
 
-  // ── Page 1 header band ──
+  // ── Header ──
   fill(INK);
-  doc.rect(0, 0, W, 96, "F");
+  doc.rect(0, 0, W, 90, "F");
   fill(INK_DARK);
-  doc.rect(0, 92, W, 4, "F");
-  logo(M, 26, 40);
+  doc.rect(0, 86, W, 4, "F");
+  logo(M, 24, 40);
   font(20, "bold", WHITE);
-  doc.text(BRAND.name, M + 52, 44);
-  font(10.5, "normal", [199, 211, 238]);
-  doc.text("AI Detection Report", M + 52, 61);
-  font(8.5, "normal", [199, 211, 238]);
-  doc.text(`Report ID  ${id}`, W - M, 38, { align: "right" });
-  doc.text(
-    `Generated  ${date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`,
-    W - M,
-    52,
-    { align: "right" }
-  );
-  doc.text(`${BRAND.site}`, W - M, 66, { align: "right" });
+  doc.text(BRAND.name, M + 52, 42);
+  font(10.5, "normal", INK_SOFT);
+  doc.text("AI Detection Report", M + 52, 59);
+  font(8.5, "normal", INK_SOFT);
+  doc.text(`Report ID: ${id}`, W - M, 38, { align: "right" });
+  doc.text(`Date: ${date.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}`, W - M, 52, { align: "right" });
+  doc.text(BRAND.site, W - M, 66, { align: "right" });
 
-  // Short notice right under the brand; the full notice closes the report.
-  y = 106;
-  fill(INK_LIGHT);
+  // ── Short notice under the brand ──
+  let y = 102;
+  font(8, "normal", INK);
   const notice = wrap(
-    `Notice: AI detection is probabilistic and no detector is 100% accurate. This report is an estimate, not proof, and must not be the sole basis for any decision. The user is solely responsible for how this report is used. ${BRAND.company} accepts no liability. See the full notice at the end of this report.`,
+    `Please note: no AI detector is 100% accurate. This score is an estimate, not proof. The person using this report is fully responsible for how it is used. See the notice at the bottom of this page.`,
     CW - 24
   );
+  fill(INK_LIGHT);
+  doc.roundedRect(M, y, CW, notice.length * 10.5 + 12, 5, 5, "F");
   font(8, "normal", INK);
-  const noticeH = notice.length * 10.5 + 12;
-  doc.roundedRect(M, y, CW, noticeH, 5, 5, "F");
-  notice.forEach((l, i) => doc.text(l, M + 12, y + 15 + i * 10.5));
-  y += noticeH + 12;
+  lines(notice, M + 12, y + 15, 10.5);
+  y += notice.length * 10.5 + 26;
 
-  // ── Result summary card ──
-  const tone = level(result.ai);
-  const cardH = 150;
-  fill(STONE_50);
-  stroke(STONE_200);
+  // ── The result ──
+  const cardH = 132;
+  fill(PANEL);
+  stroke(LINE);
   doc.setLineWidth(0.8);
   doc.roundedRect(M, y, CW, cardH, 8, 8, "FD");
 
-  font(8, "bold", STONE_500);
-  doc.text("AI PROBABILITY", M + 20, y + 26);
-  font(46, "bold", tone.fg);
+  font(8, "bold", MUTED);
+  doc.text("RESULT", M + 20, y + 24);
+  font(50, "bold", t.fg);
   doc.text(`${result.ai}%`, M + 18, y + 72);
-  // Verdict chip
-  font(9.5, "bold", tone.fg);
+  font(10, "normal", MUTED);
+  doc.text("chance of AI writing", M + 20, y + 90);
   const chip = VERDICT_LABELS[result.verdict];
-  const chipW = doc.getTextWidth(chip) + 18;
-  fill(tone.bg);
-  doc.roundedRect(M + 20, y + 84, chipW, 18, 9, 9, "F");
-  doc.text(chip, M + 29, y + 96.5);
-  font(9, "normal", STONE_600);
-  doc.text(wrap(SUMMARY[result.verdict], 190), M + 20, y + 120);
+  font(10, "bold", t.fg);
+  const chipW = doc.getTextWidth(chip) + 20;
+  fill(t.bg);
+  doc.roundedRect(M + 20, y + 100, chipW, 19, 9.5, 9.5, "F");
+  doc.text(chip, M + 30, y + 113);
 
-  // Key stats grid
+  // Right side: what it means, in one sentence, plus two simple numbers.
+  const rx = M + 230;
+  const rw = CW - 250;
+  font(8, "bold", MUTED);
+  doc.text("WHAT THIS MEANS", rx, y + 24);
+  font(11, "normal", TEXT);
+  const meaning = wrap(MEANING[result.verdict], rw);
+  lines(meaning, rx, y + 42, 14.5);
   const flagged = result.sentences.filter((s) => s.ai >= 50).length;
-  const stats: [string, string][] = [
-    ["Human probability", `${result.human}%`],
-    ["Confidence", result.confidence[0].toUpperCase() + result.confidence.slice(1)],
-    ["AI-flagged sentences", `${flagged} of ${result.sentences.length}`],
-    ["Share of words flagged", `${result.aiShare}%`],
-    ["Words analysed", result.words.toLocaleString("en-US")],
-    ["Hidden characters", String(result.hiddenChars)],
-  ];
-  const gx = M + 245;
-  const colW = (CW - 245 - 16) / 2;
-  stats.forEach(([label, value], i) => {
-    const cx = gx + (i % 2) * colW;
-    const cy = y + 22 + Math.floor(i / 2) * 40;
-    font(7.5, "bold", STONE_500);
-    doc.text(label.toUpperCase(), cx, cy);
-    font(13, "bold", STONE_900);
-    doc.text(value, cx, cy + 17);
-  });
+  const statsY = y + 42 + meaning.length * 14.5 + 14;
+  const stat = (label: string, value: string, x: number) => {
+    font(16, "bold", TEXT);
+    doc.text(value, x, statsY + 6);
+    font(8, "normal", MUTED);
+    doc.text(label, x, statsY + 20);
+  };
+  stat("human-written", `${result.human}%`, rx);
+  stat("sentences look AI-written", `${flagged} of ${result.sentences.length}`, rx + rw / 2);
   y += cardH + 16;
 
-  // Scale
-  font(8, "bold", STONE_500);
-  doc.text("HUMAN", M, y + 8);
+  // Simple scale
+  font(8, "bold", MUTED);
+  doc.text("Human", M, y + 8);
   doc.text("AI", W - M, y + 8, { align: "right" });
-  bar(M + 44, y + 2, CW - 66, 8, result.ai, tone.fg);
-  y += 18;
-  font(7.5, "normal", STONE_500);
-  [0, 25, 50, 75, 100].forEach((t) => doc.text(`${t}%`, M + 44 + ((CW - 66) * t) / 100, y + 6, { align: "center" }));
-  y += 18;
-
-  // ── Warnings ──
-  if (result.warnings.length || nonLatinIn(text)) {
-    const notes = [...result.warnings];
-    if (nonLatinIn(text)) notes.push("This text contains characters outside the Latin alphabet. They were analysed normally but are shown as \"?\" in this PDF.");
-    const lines = notes.flatMap((n) => wrap(`•  ${n}`, CW - 24));
-    const h = lines.length * 12.5 + 18;
-    ensure(h + 6);
-    fill(AMBER_BG);
-    doc.roundedRect(M, y, CW, h, 6, 6, "F");
-    font(9, "normal", [120, 53, 15]);
-    lines.forEach((l, i) => doc.text(l, M + 12, y + 16 + i * 12.5));
-    y += h + 10;
+  const bx = M + 40;
+  const bw = CW - 62;
+  fill(LINE);
+  doc.roundedRect(bx, y + 2, bw, 8, 4, 4, "F");
+  if (result.ai > 0) {
+    fill(t.fg);
+    doc.roundedRect(bx, y + 2, Math.max(8, (bw * result.ai) / 100), 8, 4, 4, "F");
   }
+  y += 32;
 
-  // ── Engines ──
-  heading("Engine breakdown", "Each engine analyses the text independently. The final score blends them, giving the most weight to trained classifiers and growing stronger when engines agree.");
-  for (const e of result.engines) {
-    ensure(26);
-    font(9.5, "bold", STONE_900);
-    doc.text(e.label, M, y + 10);
-    if (e.ai !== null) {
-      const t = level(e.ai);
-      bar(M + 170, y + 4, CW - 250, 7, e.ai, t.fg);
-      font(9.5, "bold", t.fg);
-      doc.text(`${e.ai}% AI`, W - M, y + 10, { align: "right" });
-    } else {
-      font(9, "italic", STONE_500);
-      doc.text(e.note ?? "Not used", W - M, y + 10, { align: "right" });
-    }
-    y += 24;
-  }
-
-  // ── Forensic notes ──
-  if (result.reasons.length) {
-    heading("Forensic notes", `Observations from the ${ENGINE_LABELS.judge.toLowerCase()}.`);
-    for (const r of result.reasons) {
-      const lines = wrap(r, CW - 14);
-      ensure(lines.length * 13 + 4);
-      fill(INK);
-      doc.circle(M + 3, y + 5.5, 1.6, "F");
-      font(9.5, "normal", STONE_600);
-      lines.forEach((l, i) => doc.text(l, M + 12, y + 8 + i * 13));
-      y += lines.length * 13 + 4;
-    }
-  }
-
-  // ── Signals ──
-  if (result.signals.length) {
-    heading("Writing signals", "Measured properties of the text. Arrows show whether each one points toward AI or human authorship, and how strongly.");
-    const c1 = 150;
-    const c2 = 96;
-    const c3 = 58;
-    const c4 = CW - c1 - c2 - c3;
-    const head = () => {
-      fill(INK_LIGHT);
-      doc.rect(M, y, CW, 18, "F");
-      font(7.5, "bold", INK);
-      doc.text("SIGNAL", M + 8, y + 12);
-      doc.text("MEASURED", M + c1 + 6, y + 12);
-      doc.text("POINTS TO", M + c1 + c2 + 6, y + 12);
-      doc.text("WHAT IT MEANS", M + c1 + c2 + c3 + 6, y + 12);
-      y += 18;
-    };
-    ensure(40);
-    head();
-    for (const s of result.signals) {
-      font(8.5, "normal", STONE_600);
-      const detail = wrap(s.detail, c4 - 12);
-      const label = wrap(s.label, c1 - 14);
-      const value = wrap(s.value, c2 - 12);
-      const rowH = Math.max(detail.length, label.length, value.length) * 11 + 10;
-      if (y + rowH > BOTTOM) {
-        newPage();
-        head();
-      }
-      stroke(STONE_200);
-      doc.setLineWidth(0.5);
-      doc.line(M, y + rowH, W - M, y + rowH);
-      font(8.5, "bold", STONE_900);
-      label.forEach((l, i) => doc.text(l, M + 8, y + 13 + i * 11));
-      font(8.5, "normal", STONE_600);
-      value.forEach((l, i) => doc.text(l, M + c1 + 6, y + 13 + i * 11));
-      const dir = s.direction === "ai" ? { t: "AI", c: ROSE } : { t: "Human", c: GREEN };
-      font(8.5, "bold", dir.c);
-      doc.text(`${dir.t} ${"|".repeat(Math.max(1, Math.round(s.strength * 4)))}`, M + c1 + c2 + 6, y + 13);
-      font(8.5, "normal", STONE_600);
-      detail.forEach((l, i) => doc.text(l, M + c1 + c2 + c3 + 6, y + 13 + i * 11));
-      y += rowH;
-    }
-    y += 6;
-  }
-
-  // ── Sentence-by-sentence ──
-  heading("Sentence-by-sentence analysis", "Every sentence of the submitted text with its own AI probability. Rows are shaded by risk: red is likely AI, amber possibly AI, green likely human.");
-  {
-    const cN = 28;
-    const cP = 52;
-    const cT = CW - cN - cP;
-    const head = () => {
-      fill(INK_LIGHT);
-      doc.rect(M, y, CW, 18, "F");
-      font(7.5, "bold", INK);
-      doc.text("#", M + 8, y + 12);
-      doc.text("AI %", M + cN + 6, y + 12);
-      doc.text("SENTENCE", M + cN + cP + 6, y + 12);
-      y += 18;
-    };
-    ensure(40);
-    head();
-    result.sentences.forEach((s, i) => {
-      font(9, "normal", STONE_900);
-      const lines = wrap(text.slice(s.start, s.end).replace(/\s*\n\s*/g, " "), cT - 14);
-      const rowH = lines.length * 12 + 9;
-      if (y + rowH > BOTTOM) {
-        newPage();
-        head();
-      }
-      const t = level(s.ai);
-      fill(t.bg);
-      doc.rect(M, y, CW, rowH, "F");
+  // ── Why ──
+  const aiSide = result.ai >= 50;
+  const ordered = [...result.signals].sort((a, b) => Number((b.direction === "ai") === aiSide) - Number((a.direction === "ai") === aiSide) || b.strength - a.strength);
+  const reasons = [...new Set(ordered.map(plainReason).filter((r): r is string => !!r))].slice(0, 4);
+  if (reasons.length) {
+    section("Why we got this result", y);
+    y += 18;
+    for (const r of reasons) {
+      font(10, "normal", BODY);
+      const rl = wrap(r, CW - 16);
       fill(t.fg);
-      doc.rect(M, y, 2.5, rowH, "F");
-      stroke(WHITE);
-      doc.setLineWidth(1);
-      doc.line(M, y + rowH, W - M, y + rowH);
-      font(8.5, "normal", STONE_500);
-      doc.text(String(i + 1), M + 8, y + 13);
-      font(9, "bold", t.fg);
-      doc.text(`${s.ai}%`, M + cN + 6, y + 13);
-      font(9, "normal", STONE_900);
-      lines.forEach((l, k) => doc.text(l, M + cN + cP + 6, y + 13 + k * 12));
-      y += rowH;
-    });
-    y += 8;
-  }
-
-  // ── Methodology ──
-  heading("How this report was produced");
-  const method: [string, string][] = [
-    [ENGINE_LABELS.stylometry, "Measures properties that differ between people and language models: variation in sentence length (burstiness), vocabulary and phrasing that models overuse, transition-word openers, list and formatting patterns, personal voice, informal language and typing slips, and invisible watermark characters."],
-    [ENGINE_LABELS.judge, "A large language model instructed to act as a forensic linguist. It rates the whole text and each sentence, and explains the evidence it relied on."],
-    [ENGINE_LABELS.external, "A dedicated, trained AI-text classifier, used when enabled for this service."],
-    ["Combined score", "The engines' results are combined in log-odds. Engines that agree reinforce each other; engines that disagree lower the confidence. A score of 100% means every engine and every sentence pointed strongly toward AI. It does not mean certainty."],
-    ["Reading the percentage", "0–14%: human-written · 15–37%: likely human · 38–61%: mixed · 62–84%: likely AI · 85–100%: AI-generated. Confidence reflects text length and how much the engines agree. Results on texts under 150 words are less reliable."],
-  ];
-  for (const [t, d] of method) {
-    ensure(30);
-    para(t, { size: 9.5, style: "bold", c: STONE_900, gap: 1 });
-    para(d, { size: 9, gap: 6 });
-  }
-
-  // ── Disclaimer ──
-  {
-    font(8.5, "normal", STONE_600);
-    const blocks = DISCLAIMER.map((d) => wrap(d, CW - 28));
-    const h = 40 + blocks.reduce((n, b) => n + b.length * 11.5 + 6, 0);
-    if (y + h + 16 > BOTTOM) newPage();
-    y += 10;
-    fill([255, 251, 235]);
-    stroke([217, 119, 6]);
-    doc.setLineWidth(1);
-    doc.roundedRect(M, y, CW, h, 6, 6, "FD");
-    font(10.5, "bold", [120, 53, 15]);
-    doc.text(DISCLAIMER_TITLE, M + 14, y + 22);
-    let dy = y + 40;
-    font(8.5, "normal", [68, 64, 60]);
-    for (const b of blocks) {
-      b.forEach((l, i) => doc.text(l, M + 14, dy + i * 11.5));
-      dy += b.length * 11.5 + 6;
+      doc.circle(M + 4, y - 3, 2, "F");
+      font(10, "normal", BODY);
+      lines(rl, M + 14, y, 13.5);
+      y += rl.length * 13.5 + 4;
     }
-    y += h + 10;
+    y += 12;
   }
 
-  // ── Footer on every page ──
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) {
-    doc.setPage(p);
-    stroke(STONE_300);
-    doc.setLineWidth(0.6);
-    doc.line(M, H - 52, W - M, H - 52);
-    font(8, "bold", INK);
-    doc.text(`${BRAND.name}`, M, H - 38);
-    const bw = doc.getTextWidth(`${BRAND.name}`);
-    font(8, "normal", STONE_500);
-    doc.text(`  ·  a service of ${BRAND.company}  ·  ${BRAND.site}  ·  Report ${id}`, M + bw, H - 38);
-    doc.text(`Page ${p} of ${pages}`, W - M, H - 38, { align: "right" });
-    font(7, "italic", STONE_500);
-    doc.text(FOOTER_NOTICE, M, H - 26);
+  // ── Sentences that look most like AI ──
+  const DISCLAIMER_TOP = H - 64 - 118; // keep room for the notice and footer
+  const top = result.sentences
+    .map((s, i) => ({ ...s, i }))
+    .filter((s) => s.ai >= 50)
+    .sort((a, b) => b.ai - a.ai || a.i - b.i)
+    .slice(0, 4);
+  if (top.length && y + 60 < DISCLAIMER_TOP) {
+    section(top.length === 1 ? "The sentence that looks most like AI" : "Sentences that look most like AI", y);
+    y += 14;
+    for (const s of top) {
+      font(9.5, "normal", TEXT);
+      let sl = wrap(text.slice(s.start, s.end).replace(/\s*\n\s*/g, " "), CW - 70);
+      if (sl.length > 2) sl = [sl[0], `${sl[1].replace(/\s*\S*$/, "")} …`];
+      const rowH = sl.length * 12.5 + 12;
+      if (y + rowH > DISCLAIMER_TOP) break;
+      const st = tone(s.ai);
+      fill(st.bg);
+      doc.roundedRect(M, y, CW, rowH, 4, 4, "F");
+      font(10, "bold", st.fg);
+      doc.text(`${s.ai}%`, M + 12, y + 16);
+      font(9.5, "normal", TEXT);
+      lines(sl, M + 58, y + 16, 12.5);
+      y += rowH + 6;
+    }
   }
+
+  // ── Notice (bottom of the page) ──
+  font(7.5, "normal", BODY);
+  const legal = wrap(DISCLAIMER, CW - 24);
+  const nonLatin = clean(text).replaced;
+  const extra = nonLatin ? wrap('Letters outside the Latin alphabet were analysed normally but are shown as "?" in this PDF.', CW - 24) : [];
+  const boxH = 30 + (legal.length + extra.length) * 9.6;
+  const by = H - 62 - boxH;
+  fill([255, 251, 235]);
+  stroke([217, 119, 6]);
+  doc.setLineWidth(0.8);
+  doc.roundedRect(M, by, CW, boxH, 6, 6, "FD");
+  font(9, "bold", [120, 53, 15]);
+  doc.text("Important notice and limitation of liability", M + 12, by + 17);
+  font(7.5, "normal", BODY);
+  lines(legal, M + 12, by + 31, 9.6);
+  if (extra.length) {
+    font(7.5, "italic", MUTED);
+    lines(extra, M + 12, by + 31 + legal.length * 9.6, 9.6);
+  }
+
+  // ── Footer ──
+  stroke(LINE);
+  doc.setLineWidth(0.6);
+  doc.line(M, H - 44, W - M, H - 44);
+  font(8, "bold", INK);
+  doc.text(BRAND.name, M, H - 30);
+  const nw = doc.getTextWidth(BRAND.name);
+  font(8, "normal", MUTED);
+  doc.text(`  ·  a service of ${BRAND.company}  ·  ${BRAND.site}`, M + nw, H - 30);
+  doc.text(`Report ${id}`, W - M, H - 30, { align: "right" });
 
   return doc;
 }
 
-const nonLatinIn = (s: string) => clean(s).replaced;
-
 /** Builds the report and starts the download. */
 export function downloadReport(result: DetectionResult, text: string): string {
   const id = reportId();
-  const doc = buildReport(result, text, { id });
-  doc.save(`${BRAND.name}-AI-Detection-Report-${id}.pdf`);
+  buildReport(result, text, { id }).save(`${BRAND.name}-AI-Detection-Report-${id}.pdf`);
   return id;
 }
