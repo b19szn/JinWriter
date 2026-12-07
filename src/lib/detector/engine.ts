@@ -61,7 +61,26 @@ export async function detect(text: string, userId: string, signal?: AbortSignal)
     const w = ps.reduce((n, [wt]) => n + wt, 0);
     return sigmoid(ps.reduce((n, [wt, p]) => n + wt * logit(p), 0) / w);
   };
-  const p = blend(parts);
+  // Independent engines that agree are stronger evidence than any one of them: when every engine
+  // points the same way, the combined log-odds grow instead of staying at the average.
+  const zs = parts.map(([, q]) => logit(q));
+  const agree = zs.every((v) => v > 0.5) || zs.every((v) => v < -0.5);
+  let z = logit(blend(parts));
+  if (agree && zs.length > 1) z *= 1 + 0.4 * (zs.length - 1);
+  // Sentence-level consensus: if every sentence reads the same way, the document does too.
+  const docSentences = stylo.sentenceP.map((sp, i) => {
+    const js = judge?.sentenceP.get(i);
+    const es = external?.sentenceP.get(i);
+    const sv: [number, number][] = [[WEIGHTS.stylometry, sp]];
+    if (js !== undefined) sv.push([WEIGHTS.judge, js]);
+    if (es !== undefined) sv.push([WEIGHTS.external, es]);
+    return blend(sv);
+  });
+  if (docSentences.length >= 3) {
+    if (z > 1.5 && docSentences.every((q) => q >= 0.8)) z += 1.5;
+    else if (z < -1.5 && docSentences.every((q) => q <= 0.2)) z -= 1.5;
+  }
+  const p = sigmoid(z);
 
   // ── Sentence scores ──
   const sentences = segs.map((s, i) => {

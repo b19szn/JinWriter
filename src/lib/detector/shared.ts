@@ -158,6 +158,6 @@ export const wordsOf = (s: string) => s.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 export const logit = (p: number) => {
-  const q = clamp(p, 0.001, 0.999);
+  const q = clamp(p, 0.0001, 0.9999);
   return Math.log(q / (1 - q));
 };

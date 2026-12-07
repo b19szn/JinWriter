@@ -26,7 +26,14 @@ addWords(1.0, `delve delves delved delving tapestry tapestries testament multifa
   revolutionize revolutionizing revolutionise captivating enduring indelible profound profoundly nuanced nuances
   intricately interconnected landscape landscapes paving paves spearheading spearhead robust insightful
   thought-provoking compelling dynamic dynamics journey endeavor endeavors endeavour endeavours meticulousness
-  crucial crucially vital pivotal moreover furthermore additionally notably`);
+  crucial crucially vital pivotal moreover furthermore additionally notably visionary charismatic revered
+  galvanize galvanized galvanizing galvanise galvanised culminating culminated culminate monumental iconic
+  indomitable tireless tirelessly steadfast unyielding enduring trailblazing trailblazer luminary towering
+  illustrious instrumental exemplary exemplifies exemplify epitomizes epitome embodies embodied hallmark
+  catalyst catalyzed reverberate reverberates resilience perseverance unprecedented`);
+
+addWords(0.6, `legacy landmark historic remarkable remarkably notable renowned esteemed celebrated widely
+  dedication lifelong relentless pursuit cherished inspiration inspiring countless`);
 
 addWords(0.45, `comprehensive significant significantly enhance enhances enhancing enhanced essential essentially
   ultimately consequently overall utilize utilizes utilizing utilization facilitate facilitates facilitating ensure
@@ -73,6 +80,14 @@ const AI_PHRASES: [RegExp, number][] = [
   [/\b(?:offers|provides) (?:a|an) (?:unique|valuable|comprehensive|deeper) (?:insight|opportunity|perspective|understanding)/gi, 1.2],
   [/\b(?:crucial|essential|vital|important) (?:for|to) (?:ensure|ensuring|maintain|achieve)/gi, 0.9],
   [/\bembrac(?:e|es|ing) (?:the|a|this)\b/gi, 0.7],
+  // A trailing participle clause that sums up the sentence: one of the most common LLM sentence shapes.
+  [/, (?:leaving|culminating|highlighting|underscoring|reflecting|ensuring|cementing|solidifying|marking|paving|showcasing|demonstrating|making|signaling|signalling|shaping|earning|securing) (?:behind |in |it |him |her |them )?(?:a|an|the|its|his|her|their|it|him|them|as)\b/gi, 1.3],
+  [/\b(?:an? )?(?:enduring|lasting|indelible|profound|rich|remarkable) (?:legacy|impact|mark|influence)\b/gi, 1.5],
+  [/\bwidely (?:revered|regarded|recognized|recognised|considered|celebrated|acclaimed|hailed)\b/gi, 1.4],
+  [/\b(?:revered|regarded|celebrated|hailed|remembered) as (?:the|a|an|one)\b/gi, 0.9],
+  [/\bunder the banner of\b|\btook on the (?:monumental|daunting|formidable) task\b|\bstands? the test of time\b/gi, 1.5],
+  [/\b(?:courage|resilience|perseverance|determination|dedication|integrity|compassion|vision), (?:\w+, )?and (?:courage|resilience|perseverance|determination|dedication|integrity|compassion|vision|patriotism|hope|unity)\b/gi, 1.4],
+  [/\b(?:lifelong|tireless|relentless|unwavering) (?:struggle|dedication|commitment|pursuit|efforts?)\b/gi, 1.2],
 ];
 
 const TRANSITION_START =
@@ -198,10 +213,16 @@ export function analyzeStylometry(raw: string): StylometryResult {
   add("phrases", "Formulaic AI phrases", `${phrases.hits.length} found`, clamp(2.0 * Math.log1p(pd * 1.6) - 0.15, -0.15, 2.8),
     phrases.hits.length ? `e.g. “${[...new Set(phrases.hits)].slice(0, 4).join("”, “")}”.` : "No signature phrases found.");
 
+  // Models almost never write 80+ words without any of their stock vocabulary or phrases.
+  if (W >= 80 && vd < 0.3 && phrases.score === 0) {
+    add("plain", "Plain, unembellished wording", "no AI vocabulary", -0.8,
+      "Not a single word or phrase from the AI stock vocabulary, which is rare in generated text.");
+  }
+
   // 5. Transition-word sentence openers.
   if (segs.length >= 3) {
     const t = segs.filter((s) => TRANSITION_START.test(s.text.replace(/^[\W_]+/, ""))).length / segs.length;
-    add("transitions", "Transition-word openers", `${Math.round(t * 100)}% of sentences`, clamp((t - 0.08) * 6, -0.4, 1.6),
+    add("transitions", "Transition-word openers", `${Math.round(t * 100)}% of sentences`, clamp((t - 0.08) * 6, -0.1, 1.6),
       t > 0.18 ? "Many sentences open with “Furthermore”, “Additionally”, “Overall”… a strong model habit." : "Transition openers are at a natural level.");
   }
 
@@ -227,7 +248,8 @@ export function analyzeStylometry(raw: string): StylometryResult {
   }
 
   // 9. Em dashes: a well-known modern-LLM tic.
-  const ed = per100(count(text, /—|(?<=\w) – (?=\w)/g), W);
+  // Only dashes between words: "1920 – 1975" is a range, not a stylistic dash.
+  const ed = per100(count(text, /(?<=[A-Za-z]) ?— ?(?=[A-Za-z])|(?<=[A-Za-z]) – (?=[A-Za-z])/g), W);
   if (ed > 0) add("dashes", "Em-dash usage", `${fmt(ed, 1)} per 100 words`, clamp(ed * 0.9, 0, 1.2),
     ed > 0.6 ? "Heavy em-dash use is a strong tell of recent chat models." : "Some em dashes.");
 
@@ -261,15 +283,20 @@ export function analyzeStylometry(raw: string): StylometryResult {
 
   // 14. Repetitive sentence openings.
   if (segs.length >= 6) {
-    const firsts = segs.map((s) => wordsOf(s.text)[0]?.toLowerCase()).filter((w): w is string => Boolean(w));
+    // Pronouns and articles ("He…", "The…") repeat naturally in human narratives too.
+    const firsts = segs
+      .map((s) => wordsOf(s.text)[0]?.toLowerCase())
+      .filter((w): w is string => Boolean(w) && !/^(?:he|she|it|they|i|we|you|the|a|an|his|her|their)$/.test(w as string));
     const top = Math.max(...Object.values(firsts.reduce<Record<string, number>>((a, w) => ((a[w] = (a[w] ?? 0) + 1), a), {})));
     const share = top / firsts.length;
     if (share > 0.25) add("openers", "Repeated sentence openings", `${Math.round(share * 100)}% share`, clamp((share - 0.25) * 3, 0, 0.7),
       "Many sentences start with the same word.");
   }
 
-  // 15. Concrete specifics (numbers, dates, names mid-sentence) read human.
-  if (W >= 40) {
+  // 15. Concrete specifics (numbers, dates, names, quotes) read human, but only alongside a personal
+  // voice: encyclopedic AI text (biographies, histories) is full of dates and names too.
+  const fpPlural = per100(count(text, /\b(?:we|our|us)\b/gi), W);
+  if (W >= 40 && (cd + fp + fpPlural >= 0.8 || informal > 0 || vd < 0.8)) {
     const specifics = count(text, /\b\d[\d,.:%]*\b/g) + count(text, /(?<=[a-z,] )[A-Z][a-z]+/g) * 0.5 + count(text, /["“][^"”]{2,80}["”]/g);
     const sd = per100(specifics, W);
     add("specifics", "Concrete specifics", `${fmt(sd, 1)} per 100 words`, -clamp((sd - 1.5) * 0.25, -0.3, 0.8),
