@@ -2,9 +2,13 @@
 
 import { ScanSearch } from "lucide-react";
 import ScoreMeter, { scoreTone } from "@/components/brand/ScoreMeter";
+import type { DetectionResult } from "@/lib/detector/shared";
 
 interface DetectionScoreProps {
+  /** 0–100 human score. */
   score: number | null;
+  result?: DetectionResult | null;
+  error?: string;
   isScanning: boolean;
   onScan: () => void;
 }
@@ -12,19 +16,7 @@ interface DetectionScoreProps {
 const verdict = (s: number) =>
   s >= 80 ? "Undetectable Human" : s >= 50 ? "Mixed AI Pattern" : "High AI Detected";
 
-export default function DetectionScore({ score, isScanning, onScan }: DetectionScoreProps) {
-  const detectors = ["Turnitin", "GPTZero", "CopyLeaks", "ZeroGPT"].map((name, i) => ({
-    name,
-    score:
-      score === null
-        ? "--"
-        : score >= 80
-        ? "0% AI"
-        : score < 50
-        ? ["95% AI", "98% AI", "90% AI", "92% AI"][i]
-        : ["30% AI", "25% AI", "35% AI", "20% AI"][i],
-  }));
-
+export default function DetectionScore({ score, result, error, isScanning, onScan }: DetectionScoreProps) {
   const tone = score !== null ? scoreTone(score) : null;
 
   return (
@@ -44,6 +36,9 @@ export default function DetectionScore({ score, isScanning, onScan }: DetectionS
         </button>
       </div>
 
+      {error && !isScanning && (
+        <p role="alert" className="border-b border-amber-200 bg-amber-50 px-6 py-2.5 text-[12.5px] text-amber-900">{error}</p>
+      )}
       {isScanning ? (
         <div className="px-6 py-8">
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
@@ -75,10 +70,12 @@ export default function DetectionScore({ score, isScanning, onScan }: DetectionS
               AI Signals
             </h4>
             <dl className="space-y-1.5 text-[13px]">
-              {["Sentence Pattern", "Predictability", "Vocabulary"].map((label) => (
-                <div key={label} className="flex items-center justify-between">
-                  <dt className="text-stone-600">{label}</dt>
-                  <dd className="text-stone-900 font-medium">Low</dd>
+              {(result?.signals ?? []).slice(0, 4).map((sig) => (
+                <div key={sig.id} className="flex items-center justify-between gap-2">
+                  <dt className="truncate text-stone-600">{sig.label}</dt>
+                  <dd className={`shrink-0 font-medium ${sig.direction === "ai" ? "text-rose-700" : "text-emerald-700"}`}>
+                    {sig.direction === "ai" ? "AI-like" : "Human-like"}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -90,11 +87,11 @@ export default function DetectionScore({ score, isScanning, onScan }: DetectionS
               Engine Scan Breakdown
             </h4>
             <dl className="space-y-1.5 text-[13px]">
-              {detectors.map((d) => (
-                <div key={d.name} className="flex items-center justify-between">
-                  <dt className="text-stone-600">{d.name}</dt>
-                  <dd className={`font-medium tabular-nums ${score >= 80 ? "text-emerald-700" : "text-amber-700"}`}>
-                    {d.score}
+              {(result?.engines ?? []).map((e) => (
+                <div key={e.id} className="flex items-center justify-between gap-2">
+                  <dt className="truncate text-stone-600">{e.label}</dt>
+                  <dd className={`shrink-0 font-medium tabular-nums ${e.ai === null ? "text-stone-400" : e.ai < 38 ? "text-emerald-700" : e.ai < 62 ? "text-amber-700" : "text-rose-700"}`}>
+                    {e.ai === null ? "Off" : `${e.ai}% AI`}
                   </dd>
                 </div>
               ))}

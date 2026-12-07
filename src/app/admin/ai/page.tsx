@@ -5,12 +5,14 @@ import { getPlans } from "@/lib/billing/plans";
 import { getAdminData } from "@/lib/ai/models";
 import { PageHeader } from "@/components/admin/ui";
 import AISettings from "@/components/admin/AISettings";
+import DetectorSettings from "@/components/admin/DetectorSettings";
+import { getDetectorAdminView } from "@/lib/detector/config";
 
 export const metadata = { title: "AI models" };
 
 export default async function AdminAIPage() {
   await requireAdmin();
-  const [{ providers, models }, plans] = await Promise.all([getAdminData(), getPlans()]);
+  const [{ providers, models }, plans, detector] = await Promise.all([getAdminData(), getPlans(), getDetectorAdminView()]);
   const live = models.filter((m) => m.enabled && providers.find((p) => p.id === m.providerId)?.enabled);
 
   return (
@@ -35,6 +37,8 @@ export default async function AdminAIPage() {
       )}
 
       <AISettings providers={providers} models={models} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
+
+      <DetectorSettings config={detector} models={models} />
     </>
   );
 }

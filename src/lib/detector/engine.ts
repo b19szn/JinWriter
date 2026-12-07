@@ -1,0 +1,109 @@
+import "server-only";
+import { open } from "@/lib/billing/secretbox";
+import { getDetectorConfig } from "./config";
+import { runExternal, type ExternalResult } from "./external";
+import { runJudge, type JudgeResult } from "./judge";
+import { analyzeStylometry } from "./stylometry";
+import {
+  ENGINE_LABELS,
+  clamp,
+  logit,
+  sigmoid,
+  verdictFor,
+  wordsOf,
+  type DetectionResult,
+  type EngineResult,
+} from "./shared";
+
+// Runs every available engine in parallel and blends them in log-odds space. A trained
+// classifier (when configured) carries the most weight, the neural judge next, and the
+// stylometric model always contributes, so a scan still works with no keys at all.
+
+const WEIGHTS = { external: 3, judge: 1.6, stylometry: 1.2 } as const;
+
+const pct = (p: number) => Math.round(clamp(p, 0, 1) * 100);
+
+export async function detect(text: string, userId: string, signal?: AbortSignal): Promise<DetectionResult> {
+  const config = await getDetectorConfig();
+  const stylo = analyzeStylometry(text);
+  const segs = stylo.segments;
+  const warnings: string[] = [];
+
+  const apiKey = open(config.externalSecrets).apiKey ?? "";
+  const [judgeR, externalR] = await Promise.allSettled([
+    runJudge(config.judge, segs, userId, signal),
+    runExternal(config.externalKind, apiKey, text, segs, signal),
+  ]);
+
+  const judge: JudgeResult | null = judgeR.status === "fulfilled" ? judgeR.value : null;
+  const external: ExternalResult | null = externalR.status === "fulfilled" ? externalR.value : null;
+  if (judgeR.status === "rejected") console.error("[detector] Judge failed:", judgeR.reason);
+  if (externalR.status === "rejected") console.error(`[detector] ${config.externalKind} failed:`, externalR.reason);
+
+  const engines: EngineResult[] = [
+    { id: "stylometry", label: ENGINE_LABELS.stylometry, ai: pct(stylo.p), status: "ok" },
+    judge
+      ? { id: "judge", label: ENGINE_LABELS.judge, ai: pct(judge.p), status: "ok" }
+      : { id: "judge", label: ENGINE_LABELS.judge, ai: null, status: judgeR.status === "rejected" ? "error" : "skipped",
+          note: judgeR.status === "rejected" ? "Temporarily unavailable" : "Not enabled" },
+    external
+      ? { id: "external", label: ENGINE_LABELS.external, ai: pct(external.p), status: "ok" }
+      : { id: "external", label: ENGINE_LABELS.external, ai: null, status: externalR.status === "rejected" ? "error" : "skipped",
+          note: externalR.status === "rejected" ? "Temporarily unavailable" : config.externalKind === "none" ? "Not enabled" : "Text too short" },
+  ];
+  if (engines.some((e) => e.status === "error")) warnings.push("One detection engine was unavailable, so this result relies on the others.");
+
+  // ── Document score ──
+  const parts: [number, number][] = [[WEIGHTS.stylometry, stylo.p]];
+  if (judge) parts.push([WEIGHTS.judge, judge.p]);
+  if (external) parts.push([WEIGHTS.external, external.p]);
+  const blend = (ps: [number, number][]) => {
+    const w = ps.reduce((n, [wt]) => n + wt, 0);
+    return sigmoid(ps.reduce((n, [wt, p]) => n + wt * logit(p), 0) / w);
+  };
+  const p = blend(parts);
+
+  // ── Sentence scores ──
+  const sentences = segs.map((s, i) => {
+    const sp: [number, number][] = [[WEIGHTS.stylometry, stylo.sentenceP[i]]];
+    const j = judge?.sentenceP.get(i);
+    if (j !== undefined) sp.push([WEIGHTS.judge, j]);
+    const e = external?.sentenceP.get(i);
+    if (e !== undefined) sp.push([WEIGHTS.external, e]);
+    // Keep sentences consistent with the overall verdict.
+    sp.push([1, p]);
+    return { start: s.start, end: s.end, ai: pct(blend(sp)) };
+  });
+
+  // ── Summary ──
+  const words = wordsOf(text).length;
+  const wordsPer = segs.map((s) => wordsOf(s.text).length);
+  const aiWords = sentences.reduce((n, s, i) => n + (s.ai >= 50 ? wordsPer[i] : 0), 0);
+  const ai = pct(p);
+
+  const scores = engines.filter((e) => e.ai !== null).map((e) => e.ai as number);
+  const spread = Math.max(...scores) - Math.min(...scores);
+  const decisive = Math.abs(ai - 50);
+  let confidence: DetectionResult["confidence"] =
+    words < 80 ? "low" : spread > 55 ? "low" : decisive >= 30 && words >= 150 && (scores.length > 1 || decisive >= 40) ? "high" : "medium";
+  if (words < 150 && confidence === "high") confidence = "medium";
+
+  if (words < 80) warnings.push("Short texts are hard to judge reliably. For the most accurate result, scan at least 150 words.");
+  if (stylo.hiddenChars) warnings.push(`${stylo.hiddenChars} hidden character${stylo.hiddenChars === 1 ? "" : "s"} found. Invisible characters like these are sometimes left behind by AI tools.`);
+  if (spread > 55) warnings.push("The engines disagree strongly about this text, so treat the score with caution.");
+
+  return {
+    ai,
+    human: 100 - ai,
+    verdict: verdictFor(ai),
+    confidence,
+    aiShare: words ? Math.round((aiWords * 100) / words) : 0,
+    words,
+    engines,
+    signals: stylo.signals.filter((s) => s.direction !== "neutral").sort((a, b) => b.strength - a.strength),
+    sentences,
+    reasons: judge?.reasons ?? [],
+    hiddenChars: stylo.hiddenChars,
+    warnings,
+  };
+}

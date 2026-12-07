@@ -36,6 +36,8 @@ import PerplexityBurstinessMatrix from "./PerplexityBurstinessMatrix";
 import WatermarkPurgerModal from "./WatermarkPurgerModal";
 import GitDiffViewer from "./GitDiffViewer";
 import LLMProviderSelector from "./LLMProviderSelector";
+import { scanText } from "@/lib/detector/client";
+import type { DetectionResult } from "@/lib/detector/shared";
 import ClaudeAntiWatermark from "./ClaudeAntiWatermark";
 
 export default function HumanizerWorkspace() {
@@ -45,6 +47,8 @@ export default function HumanizerWorkspace() {
   const [inputText, setInputText] = useState("");
   const [originalInputText, setOriginalInputText] = useState("");
   const [detectionScore, setDetectionScore] = useState<number | null>(null);
+  const [detection, setDetection] = useState<DetectionResult | null>(null);
+  const [scanError, setScanError] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [isHumanizing, setIsHumanizing] = useState(false);
 
@@ -84,15 +88,18 @@ export default function HumanizerWorkspace() {
   const handleScan = async () => {
     if (!inputText.trim()) return;
     setIsScanning(true);
-    if (!(await gate("scan", inputText))) {
-      setIsScanning(false);
+    setScanError("");
+    setDetectionScore(null);
+    setDetection(null);
+    // The detector API counts the scan against the plan itself.
+    const r = await scanText(inputText);
+    setIsScanning(false);
+    if (!r.ok) {
+      setScanError(r.error);
       return;
     }
-    setDetectionScore(null);
-    await new Promise((resolve) => setTimeout(resolve, isTurboMode ? 800 : 1800));
-    const score = Math.floor(Math.random() * 15) + 85;
-    setDetectionScore(score);
-    setIsScanning(false);
+    setDetection(r.result);
+    setDetectionScore(r.result.human);
   };
 
   const handleHumanize = async () => {
@@ -134,7 +141,8 @@ export default function HumanizerWorkspace() {
 
     setInputText(modified);
     setIsHumanizing(false);
-    setDetectionScore(99.2);
+    setDetectionScore(null);
+    setDetection(null);
   };
 
   const handleSendToHumanizer = (text: string) => {
@@ -221,6 +229,8 @@ export default function HumanizerWorkspace() {
               {/* Detection report, below the document */}
               <DetectionScore
                 score={detectionScore}
+                result={detection}
+                error={scanError}
                 isScanning={isScanning}
                 onScan={handleScan}
               />
