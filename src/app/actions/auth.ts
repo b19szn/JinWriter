@@ -1,10 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { getSiteSettings } from "@/lib/settings";
+import { attributeSignup, REF_COOKIE } from "@/lib/affiliate/server";
 
 export interface AuthFormState {
   error?: string;
@@ -43,6 +45,11 @@ export async function signUp(_prev: AuthFormState | undefined, form: FormData): 
     returning id
   `;
   if (!rows[0]) return { error: "An account with this email already exists. Try signing in.", email, name };
+
+  // Credit the affiliate whose link brought this person here, if any.
+  const store = await cookies();
+  await attributeSignup(rows[0].id, store.get(REF_COOKIE)?.value);
+  store.delete(REF_COOKIE);
 
   await createSession(rows[0].id);
   redirect(safeNext(form.get("next")));

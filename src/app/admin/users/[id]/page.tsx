@@ -27,6 +27,10 @@ import { listPayments } from "@/lib/admin/billing-queries";
 import { formatUsd, STATUS_LABELS } from "@/lib/billing/shared";
 import { methodLabel, STATUS_TONE } from "@/lib/billing/display";
 import UserPlanForm from "@/components/admin/UserPlanForm";
+import { db } from "@/lib/db";
+import { addAffiliate } from "@/app/actions/affiliate-admin";
+import { ReferrerForm } from "@/components/admin/AffiliateForms";
+import { AFFILIATE_STATUS_LABELS, type AffiliateStatus } from "@/lib/affiliate/shared";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -60,12 +64,32 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const user = await getUser(id);
   if (!user) notFound();
 
-  const [{ rows: sessions }, { rows: history }, ent, plans, { rows: payments }] = await Promise.all([
+  const [{ rows: sessions }, { rows: history }, ent, plans, { rows: payments }, [aff]] = await Promise.all([
     listSessions({ userId: user.id, pageSize: 50 }),
     listAudit({ targetId: user.id, pageSize: 15 }),
     getEntitlement(user.id),
     getPlans(),
     listPayments({ userId: user.id, pageSize: 8 }),
+    db()<
+      {
+        own_id: string | null;
+        own_status: AffiliateStatus | null;
+        ref_id: string | null;
+        ref_name: string | null;
+        ref_email: string | null;
+        ref_code: string | null;
+        referred_at: Date | null;
+      }[]
+    >`
+      select own.id as own_id, own.status as own_status, ra.id as ref_id, ru.name as ref_name, ru.email as ref_email,
+             rl.code as ref_code, u.referred_at
+      from users u
+      left join affiliates own on own.user_id = u.id
+      left join affiliates ra on ra.id = u.referred_by
+      left join users ru on ru.id = ra.user_id
+      left join affiliate_links rl on rl.id = u.referred_link_id
+      where u.id = ${user.id}
+    `,
   ]);
   const sourceLabel = !ent.paid
     ? "No paid plan"
@@ -359,6 +383,52 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               currentPlanId={ent.plan.id}
               hasSubscription={Boolean(ent.subscription && !ent.subscription.cancel_at_period_end)}
             />
+          </Card>
+
+          <Card title="Affiliate">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[13px] text-stone-600">
+                  {aff?.own_id ? (
+                    <>
+                      This user is an affiliate ({AFFILIATE_STATUS_LABELS[aff.own_status!]}).{" "}
+                      <Link href={`/admin/affiliates/${aff.own_id}`} className="font-medium text-ink-700 hover:underline">
+                        Open affiliate
+                      </Link>
+                    </>
+                  ) : (
+                    "Not an affiliate."
+                  )}
+                </p>
+                {!aff?.own_id && (
+                  <ActionButton action={addAffiliate} fields={{ email: user.email }} size="sm">
+                    Make affiliate
+                  </ActionButton>
+                )}
+              </div>
+              <div className="border-t border-stone-100 pt-4">
+                <p className="mb-2 text-[13px] text-stone-600">
+                  {aff?.ref_id ? (
+                    <>
+                      Referred by{" "}
+                      <Link href={`/admin/affiliates/${aff.ref_id}`} className="font-medium text-ink-700 hover:underline">
+                        {aff.ref_name}
+                      </Link>
+                      {aff.ref_code ? ` via /r/${aff.ref_code}` : " (set by an admin)"}
+                      {aff.referred_at && (
+                        <>
+                          , <Time value={aff.referred_at} />
+                        </>
+                      )}
+                      .
+                    </>
+                  ) : (
+                    "Not referred by an affiliate."
+                  )}
+                </p>
+                <ReferrerForm userId={user.id} current={aff?.ref_code ?? aff?.ref_email ?? ""} />
+              </div>
+            </div>
           </Card>
 
           <Card title="Profile">

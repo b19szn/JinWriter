@@ -6,6 +6,7 @@ import { UserProvider } from "@/components/auth/UserProvider";
 import { requireUser } from "@/lib/auth/session";
 import { getSiteSettings } from "@/lib/settings";
 import { getEntitlement, getUsageToday } from "@/lib/billing/entitlements";
+import { getAffiliateByUser, getProgram } from "@/lib/affiliate/server";
 
 export default async function DashboardLayout({
   children,
@@ -15,11 +16,14 @@ export default async function DashboardLayout({
   // Loads the user for the header. Access itself is enforced in each page with
   // requireUser(): layouts don't re-run on client navigation, so they can't be the gate.
   const user = await requireUser();
-  const [{ maintenance, announcement }, ent, usage] = await Promise.all([
+  const [{ maintenance, announcement }, ent, usage, aff, program] = await Promise.all([
     getSiteSettings(),
     getEntitlement(user.id),
     getUsageToday(user.id),
+    getAffiliateByUser(user.id),
+    getProgram(),
   ]);
+  const affiliateMenu = aff?.status === "active" ? "Affiliate dashboard" : aff || program.applicationsOpen ? "Affiliate program" : null;
   const blocked = maintenance.enabled && !user.isAdmin;
 
   return (
@@ -28,6 +32,7 @@ export default async function DashboardLayout({
         name: user.name,
         email: user.email,
         isAdmin: user.isAdmin,
+        affiliateMenu,
         plan: {
           name: ent.plan.name,
           paid: ent.paid,

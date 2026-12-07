@@ -17,7 +17,13 @@ function niceScale(max: number) {
 }
 
 /** Daily sign-ups as thin bars, with a hover/focus tooltip per day. */
-export default function SignupsChart({ data }: { data: DailyCount[] }) {
+export default function SignupsChart({
+  data,
+  unit = { one: "sign-up", many: "sign-ups", title: "Sign-ups" },
+}: {
+  data: DailyCount[];
+  unit?: { one: string; many: string; title: string };
+}) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(0, ...data.map((d) => d.count));
   const { top, ticks } = niceScale(max);
@@ -75,7 +81,7 @@ export default function SignupsChart({ data }: { data: DailyCount[] }) {
             >
               <span className="text-stone-300">{dayLabel(shown.day)}</span>{" "}
               <span className="font-semibold tabular-nums">{shown.count}</span>{" "}
-              {shown.count === 1 ? "sign-up" : "sign-ups"}
+              {shown.count === 1 ? unit.one : unit.many}
             </div>
           )}
         </div>
@@ -90,11 +96,11 @@ export default function SignupsChart({ data }: { data: DailyCount[] }) {
 
       {/* Same data as a table, for screen readers */}
       <table className="sr-only">
-        <caption>Sign-ups per day (UTC)</caption>
+        <caption>{unit.title} per day (UTC)</caption>
         <thead>
           <tr>
             <th>Day</th>
-            <th>Sign-ups</th>
+            <th>{unit.title}</th>
           </tr>
         </thead>
         <tbody>

@@ -253,3 +253,95 @@ create table if not exists ai_requests (
 );
 create index if not exists ai_requests_created_idx on ai_requests (created_at desc);
 create index if not exists ai_requests_model_idx   on ai_requests (model_id, created_at desc);
+
+-- ---- Affiliate program ----
+-- Program-wide terms live in site_settings under the key 'affiliate_program' (src/lib/affiliate/program.ts).
+
+-- People allowed to promote JinWriter. Each is a normal user account with an affiliate profile.
+create table if not exists affiliates (
+  id               uuid        primary key default gen_random_uuid(),
+  user_id          uuid        not null unique references users(id) on delete cascade,
+  status           text        not null default 'active', -- pending | active | suspended | rejected
+  -- Commission terms. custom_terms = false means the program defaults apply.
+  custom_terms     boolean     not null default false,
+  commission_type  text        not null default 'percent', -- percent | fixed
+  commission_value integer     not null default 2000,      -- basis points (2000 = 20%) or cents
+  recurring_mode   text        not null default 'once',    -- once | months | lifetime
+  recurring_months integer     not null default 12,
+  -- Where the affiliate wants to be paid (they edit this).
+  payout_method    text        not null default '',
+  payout_details   text        not null default '',
+  application_note text        not null default '',        -- what they wrote when applying
+  admin_note       text        not null default '',        -- private to admins
+  approved_at      timestamptz,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+create index if not exists affiliates_status_idx on affiliates (status, created_at desc);
+
+-- Tracking links. https://<site>/r/<code> records a click, remembers the affiliate in a cookie and redirects.
+create table if not exists affiliate_links (
+  id           uuid        primary key default gen_random_uuid(),
+  affiliate_id uuid        not null references affiliates(id) on delete cascade,
+  code         text        not null unique,                -- lowercase letters, numbers, dashes
+  label        text        not null default '',
+  destination  text        not null default '/',           -- path on this site
+  active       boolean     not null default true,
+  created_at   timestamptz not null default now()
+);
+create index if not exists affiliate_links_affiliate_idx on affiliate_links (affiliate_id, created_at);
+
+-- Unique visits (one per visitor per link per 24 h). The IP is stored only as a salted hash.
+create table if not exists affiliate_clicks (
+  id           bigint      generated always as identity primary key,
+  link_id      uuid        not null references affiliate_links(id) on delete cascade,
+  affiliate_id uuid        not null references affiliates(id) on delete cascade,
+  visitor      text        not null,
+  created_at   timestamptz not null default now()
+);
+create index if not exists affiliate_clicks_link_idx      on affiliate_clicks (link_id, created_at desc);
+create index if not exists affiliate_clicks_affiliate_idx on affiliate_clicks (affiliate_id, created_at desc);
+
+-- Who referred each customer (set at sign-up from the link cookie, or by an admin).
+alter table users add column if not exists referred_by      uuid references affiliates(id) on delete set null;
+alter table users add column if not exists referred_link_id uuid references affiliate_links(id) on delete set null;
+alter table users add column if not exists referred_at      timestamptz;
+create index if not exists users_referred_by_idx on users (referred_by, referred_at desc);
+
+-- Money sent to affiliates.
+create table if not exists affiliate_payouts (
+  id           uuid        primary key default gen_random_uuid(),
+  affiliate_id uuid        not null references affiliates(id) on delete cascade,
+  amount_cents integer     not null,
+  status       text        not null default 'requested', -- requested | paid | rejected
+  method       text        not null default '',
+  details      text        not null default '',          -- payout details at the time
+  reference    text        not null default '',          -- transaction id from the admin
+  admin_note   text        not null default '',
+  requested_at timestamptz not null default now(),
+  processed_at timestamptz,
+  processed_by uuid        references users(id) on delete set null
+);
+create index if not exists affiliate_payouts_affiliate_idx on affiliate_payouts (affiliate_id, requested_at desc);
+create index if not exists affiliate_payouts_status_idx    on affiliate_payouts (status, requested_at);
+
+-- What each affiliate earned: one row per referred payment, plus manual adjustments.
+create table if not exists affiliate_commissions (
+  id               uuid        primary key default gen_random_uuid(),
+  affiliate_id     uuid        not null references affiliates(id) on delete cascade,
+  payment_id       uuid        unique references payments(id) on delete set null,
+  referred_user_id uuid        references users(id) on delete set null,
+  kind             text        not null default 'sale',      -- sale | adjustment
+  amount_cents     integer     not null,                     -- negative for deductions
+  sale_cents       integer,
+  rate_label       text        not null default '',          -- e.g. "20%" or "$5.00"
+  status           text        not null default 'pending',   -- pending | approved | paid | rejected
+  available_at     timestamptz not null default now(),       -- end of the hold period
+  note             text        not null default '',
+  payout_id        uuid        references affiliate_payouts(id) on delete set null,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+create index if not exists affiliate_commissions_affiliate_idx on affiliate_commissions (affiliate_id, created_at desc);
+create index if not exists affiliate_commissions_status_idx    on affiliate_commissions (status, available_at);
+create index if not exists affiliate_commissions_payout_idx    on affiliate_commissions (payout_id);

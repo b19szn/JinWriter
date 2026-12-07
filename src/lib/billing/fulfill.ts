@@ -2,6 +2,7 @@ import "server-only";
 import type { TransactionSql } from "postgres";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
+import { recordCommission } from "@/lib/affiliate/server";
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 type Tx = TransactionSql<{}>;
@@ -95,6 +96,7 @@ export async function fulfillPayment(paymentId: string, extra: FulfillExtra = {}
         raw = raw || ${sql.json((extra.raw ?? {}) as Parameters<typeof sql.json>[0])}
       where id = ${p.id}
     `;
+    await recordCommission(sql, p.id);
     return { ok: true, already: false };
   });
 }
@@ -171,6 +173,7 @@ export async function recordRenewal(r: {
       on conflict do nothing
       returning id
     `;
+    if (inserted.length) await recordCommission(sql, inserted[0].id as string);
     await sql`
       update subscriptions set current_period_end = greatest(current_period_end, ${r.periodEnd}), status = 'active', updated_at = now()
       where id = ${s.id}

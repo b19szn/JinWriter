@@ -13,6 +13,7 @@ import {
   Layers,
   Plug,
   Bot,
+  Handshake,
   ArrowLeft,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ const NAV: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] 
   { href: "/admin/plans", label: "Plans & pricing", icon: Layers },
   { href: "/admin/gateways", label: "Payment gateways", icon: Plug },
   { href: "/admin/ai", label: "AI models", icon: Bot },
+  { href: "/admin/affiliates", label: "Affiliates", icon: Handshake },
   { href: "/admin/sessions", label: "Sessions", icon: MonitorSmartphone },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/settings", label: "Site settings", icon: SlidersHorizontal },
@@ -38,7 +40,7 @@ const NAV: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] 
 interface ShellProps {
   admin: { name: string; email: string };
   /** Small live indicators shown next to nav items, e.g. maintenance mode. */
-  flags: { maintenance: boolean; signupsClosed: boolean; paymentsToReview: number };
+  flags: { maintenance: boolean; signupsClosed: boolean; paymentsToReview: number; affiliateTodo: number };
   children: React.ReactNode;
 }
 
@@ -87,6 +89,16 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
                 title={`${flags.paymentsToReview} payment(s) waiting for review`}
               >
                 {flags.paymentsToReview}
+              </span>
+            )}
+            {href === "/admin/affiliates" && flags.affiliateTodo > 0 && (
+              <span
+                className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums ${
+                  active ? "bg-white text-ink-800" : "bg-amber-500 text-white"
+                }`}
+                title={`${flags.affiliateTodo} application(s) or payout request(s) waiting`}
+              >
+                {flags.affiliateTodo}
               </span>
             )}
             {flag && (

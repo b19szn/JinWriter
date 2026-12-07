@@ -30,6 +30,17 @@ export const AUDIT_ACTIONS = {
   "ai.model_create": "Added an AI model",
   "ai.model_update": "Changed an AI model",
   "ai.model_delete": "Deleted an AI model",
+  "affiliate.program_update": "Changed affiliate program",
+  "affiliate.create": "Added an affiliate",
+  "affiliate.status": "Changed affiliate status",
+  "affiliate.terms": "Changed affiliate terms",
+  "affiliate.delete": "Deleted an affiliate",
+  "affiliate.link": "Changed an affiliate link",
+  "affiliate.referrer": "Changed a customer's referrer",
+  "affiliate.commission": "Reviewed a commission",
+  "affiliate.adjustment": "Added a commission adjustment",
+  "affiliate.payout_paid": "Paid an affiliate",
+  "affiliate.payout_rejected": "Rejected a payout request",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

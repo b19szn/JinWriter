@@ -15,7 +15,7 @@ try {
   await sql.unsafe(schema);
   // Housekeeping: drop expired sessions.
   const { count } = await sql`delete from sessions where expires_at < now()`;
-  console.log(`Database ready (users, sessions, admin, billing, usage and AI tables). Removed ${count} expired session(s).`);
+  console.log(`Database ready (users, sessions, admin, billing, usage, AI and affiliate tables). Removed ${count} expired session(s).`);
 } catch (err) {
   console.error("Setup failed:", err.message);
   process.exitCode = 1;

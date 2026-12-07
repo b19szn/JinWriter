@@ -6,6 +6,8 @@ export interface SessionUser {
   name: string;
   email: string;
   isAdmin: boolean;
+  /** Label for the affiliate menu item, or null to hide it. */
+  affiliateMenu?: string | null;
   /** Plan and today's usage, for display only (limits are enforced on the server). */
   plan?: {
     name: string;

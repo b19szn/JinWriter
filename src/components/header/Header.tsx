@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Handshake, LogOut, ShieldCheck } from "lucide-react";
 import { useCurrentUser } from "@/components/auth/UserProvider";
 import { signOut } from "@/app/actions/auth";
 import Logo from "@/components/brand/Logo";
@@ -105,6 +105,18 @@ export default function Header() {
                         </Link>
                       ))}
                   </div>
+
+                  {user?.affiliateMenu && (
+                    <div className="border-t border-stone-100 py-1">
+                      <a
+                        href="/affiliate"
+                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                      >
+                        <Handshake size={14} className="text-stone-400" />
+                        {user.affiliateMenu}
+                      </a>
+                    </div>
+                  )}
 
                   {user?.isAdmin && (
                     <div className="border-t border-stone-100 py-1">
