@@ -146,6 +146,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <div className="mt-4 space-y-4">
               <UsageMeter label="Humanizations" used={usage.humanize} limit={ent.plan.humanize_per_day} />
               <UsageMeter label="AI scans" used={usage.scan} limit={ent.plan.scans_per_day} />
+              <UsageMeter label="AI Writer messages" used={usage.write} limit={ent.plan.writes_per_day} />
             </div>
             <p className="mt-4 text-[12.5px] text-stone-500">
               Up to {ent.plan.words_per_input.toLocaleString("en-US")} words per input. Resets daily at midnight UTC.

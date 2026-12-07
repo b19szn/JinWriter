@@ -186,7 +186,70 @@ create table if not exists crypto_scan_state (
 create table if not exists usage_daily (
   user_id uuid    not null references users(id) on delete cascade,
   day     date    not null,
-  kind    text    not null,                               -- humanize | scan
+  kind    text    not null,                               -- humanize | scan | write
   count   integer not null default 0,
   primary key (user_id, day, kind)
 );
+
+-- ---- AI Writer: providers, white-labelled models, request log ----
+
+-- Daily AI Writer messages per plan. Added later, so existing plans get sensible defaults once.
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_name = 'plans' and column_name = 'writes_per_day') then
+    alter table plans add column writes_per_day integer not null default 20;
+    update plans set writes_per_day = case id when 'starter' then 100 when 'plus' then 300 when 'pro' then 1000 else 20 end;
+  end if;
+end $$;
+
+-- API connections (OpenAI, Anthropic, Google, or any OpenAI-compatible endpoint). Edited in /admin/ai.
+-- The API key lives in `secrets`, encrypted like gateway keys (src/lib/billing/secretbox.ts).
+create table if not exists ai_providers (
+  id         uuid        primary key default gen_random_uuid(),
+  name       text        not null,                      -- admin-only label, e.g. "OpenAI main"
+  kind       text        not null,                      -- openai | anthropic | google | openai_compatible
+  base_url   text        not null default '',           -- empty = the provider's standard URL
+  secrets    text,
+  enabled    boolean     not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by uuid        references users(id) on delete set null
+);
+
+-- The models customers see. Each one maps a public name (e.g. "Jin 5.2") to a real model on a provider.
+-- Only slug, display_name and description ever reach the browser.
+create table if not exists ai_models (
+  id                uuid        primary key default gen_random_uuid(),
+  slug              text        not null unique,        -- public id, e.g. jin-5-2
+  display_name      text        not null,               -- e.g. Jin 5.2
+  description       text        not null default '',
+  creator           text        not null default 'JinWriter', -- who the model says made it
+  provider_id       uuid        not null references ai_providers(id) on delete restrict,
+  upstream_model    text        not null,               -- e.g. gpt-5-nano (never shown to customers)
+  instructions      text        not null default '',    -- extra system prompt (tone, rules)
+  max_output_tokens integer     not null default 8192,
+  temperature       real,                               -- null = provider default
+  extra_params      jsonb       not null default '{}'::jsonb, -- merged into the provider request body
+  plan_ids          jsonb       not null default '[]'::jsonb, -- empty = every plan
+  enabled           boolean     not null default false,
+  is_default        boolean     not null default false,
+  sort              integer     not null default 0,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  updated_by        uuid        references users(id) on delete set null
+);
+
+-- One row per AI Writer reply, for cost tracking in /admin/ai.
+create table if not exists ai_requests (
+  id            bigint      generated always as identity primary key,
+  user_id       uuid        references users(id) on delete set null,
+  model_id      uuid        references ai_models(id) on delete set null,
+  model_name    text        not null,                   -- display name at the time
+  status        text        not null,                   -- ok | error | aborted
+  input_tokens  integer,
+  output_tokens integer,
+  duration_ms   integer,
+  error         text,                                   -- provider error (admin-only)
+  created_at    timestamptz not null default now()
+);
+create index if not exists ai_requests_created_idx on ai_requests (created_at desc);
+create index if not exists ai_requests_model_idx   on ai_requests (model_id, created_at desc);

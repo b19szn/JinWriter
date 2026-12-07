@@ -13,7 +13,7 @@ import { useKeepChecked } from "./useKeepChecked";
 
 // ── Small pieces ────────────────────────────────────────────────────────────
 
-function Toggle({ checked, onChange, label, name }: { checked: boolean; onChange: (v: boolean) => void; label: string; name?: string }) {
+export function Toggle({ checked, onChange, label, name }: { checked: boolean; onChange: (v: boolean) => void; label: string; name?: string }) {
   const ref = useKeepChecked(checked);
   return (
     <label className="relative inline-flex shrink-0 cursor-pointer items-center">
@@ -24,7 +24,7 @@ function Toggle({ checked, onChange, label, name }: { checked: boolean; onChange
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="block">
       <span className="mb-1 block text-[12.5px] font-medium text-stone-700">{label}</span>
@@ -35,7 +35,7 @@ function Field({ label, hint, children }: { label: string; hint?: React.ReactNod
 }
 
 /** A secret input: shows that a value is saved (last 4 chars) without ever revealing it. */
-function SecretField({
+export function SecretField({
   name,
   label,
   state,

@@ -26,7 +26,7 @@ export const STATUS_LABELS: Record<PaymentStatus, string> = {
   canceled: "Canceled",
 };
 
-export type UsageKind = "humanize" | "scan";
+export type UsageKind = "humanize" | "scan" | "write";
 
 export interface Plan {
   id: string;
@@ -36,6 +36,7 @@ export interface Plan {
   price_year_cents: number | null;
   humanize_per_day: number;
   scans_per_day: number;
+  writes_per_day: number;
   words_per_input: number;
   features: string[];
   highlighted: boolean;
@@ -52,6 +53,7 @@ export const FALLBACK_FREE_PLAN: Plan = {
   price_year_cents: null,
   humanize_per_day: 10,
   scans_per_day: 10,
+  writes_per_day: 20,
   words_per_input: 1000,
   features: ["V2 Detector", "Deep Scan"],
   highlighted: false,
@@ -82,6 +84,7 @@ export function planBullets(p: Plan): string[] {
   return [
     `${n(p.humanize_per_day)} humanizations/day`,
     `${n(p.scans_per_day)} AI scans/day`,
+    `${n(p.writes_per_day)} AI Writer messages/day`,
     `${n(p.words_per_input)} words per input`,
     ...p.features,
   ];

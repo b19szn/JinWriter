@@ -14,7 +14,7 @@ const toPlan = (r: PlanRow): Plan => ({
 export const getPlans = cache(async (): Promise<Plan[]> => {
   try {
     const rows = await db()<PlanRow[]>`
-      select id, name, description, price_month_cents, price_year_cents, humanize_per_day, scans_per_day,
+      select id, name, description, price_month_cents, price_year_cents, humanize_per_day, scans_per_day, writes_per_day,
              words_per_input, features, highlighted, active, sort
       from plans order by sort, price_month_cents
     `;

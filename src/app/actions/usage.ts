@@ -24,7 +24,7 @@ const MAX_TEXT_CHARS = 200_000;
 export async function consumeUsage(kind: UsageKind, text: string): Promise<UsageResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: "Please sign in again.", used: 0, limit: 0, planName: "", upgrade: false };
-  if (kind !== "humanize" && kind !== "scan") return { ok: false, message: "Unknown tool.", used: 0, limit: 0, planName: "", upgrade: false };
+  if (kind !== "humanize" && kind !== "scan" && kind !== "write") return { ok: false, message: "Unknown tool.", used: 0, limit: 0, planName: "", upgrade: false };
 
   const { plan } = await getEntitlement(user.id);
   const limit = limitFor(plan, kind);
@@ -49,7 +49,7 @@ export async function consumeUsage(kind: UsageKind, text: string): Promise<Usage
     returning count
   `;
   if (!rows.length) {
-    const label = kind === "humanize" ? "humanizations" : "AI scans";
+    const label = kind === "humanize" ? "humanizations" : kind === "write" ? "AI Writer messages" : "AI scans";
     return {
       ...base,
       ok: false,

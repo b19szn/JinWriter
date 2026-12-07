@@ -70,6 +70,7 @@ export async function savePlan(_prev: ActionResult | undefined, form: FormData):
   const year = isFree ? null : dollarsToCents(form.get("priceYear"));
   const humanize = intField(form.get("humanize"), 0, 1_000_000);
   const scans = intField(form.get("scans"), 0, 1_000_000);
+  const writes = intField(form.get("writes"), 0, 1_000_000);
   const words = intField(form.get("words"), 1, 1_000_000);
   const sort = intField(form.get("sort"), 0, 1000) ?? 0;
   const features = String(form.get("features") ?? "")
@@ -83,11 +84,11 @@ export async function savePlan(_prev: ActionResult | undefined, form: FormData):
   if (!name) return fail("Give the plan a name.");
   if (month === null || Number.isNaN(month) || (!isFree && month < 50)) return fail("Enter a monthly price of at least $0.50.");
   if (year !== null && (Number.isNaN(year) || year < 50)) return fail("Enter a valid yearly price, or leave it blank for monthly only.");
-  if (humanize === null || scans === null || words === null) return fail("Daily limits and words per input must be whole numbers.");
+  if (humanize === null || scans === null || writes === null || words === null) return fail("Daily limits and words per input must be whole numbers.");
 
   const rows = await db()<{ id: string }[]>`
     update plans set name = ${name}, description = ${description}, price_month_cents = ${month},
-      price_year_cents = ${year}, humanize_per_day = ${humanize}, scans_per_day = ${scans}, words_per_input = ${words},
+      price_year_cents = ${year}, humanize_per_day = ${humanize}, scans_per_day = ${scans}, writes_per_day = ${writes}, words_per_input = ${words},
       features = ${db().json(features)}, highlighted = ${highlighted}, active = ${active}, sort = ${sort}, updated_at = now()
     where id = ${id} returning id
   `;
@@ -97,6 +98,7 @@ export async function savePlan(_prev: ActionResult | undefined, form: FormData):
     price_year: year === null ? null : year / 100,
     humanize_per_day: humanize,
     scans_per_day: scans,
+    writes_per_day: writes,
     words_per_input: words,
     active,
   });

@@ -33,9 +33,11 @@ export default async function DashboardLayout({
           paid: ent.paid,
           humanizePerDay: ent.plan.humanize_per_day,
           scansPerDay: ent.plan.scans_per_day,
+          writesPerDay: ent.plan.writes_per_day,
           wordsPerInput: ent.plan.words_per_input,
           usedHumanize: usage.humanize,
           usedScans: usage.scan,
+          usedWrites: usage.write,
         },
       }}
     >

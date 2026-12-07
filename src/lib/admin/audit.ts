@@ -24,6 +24,12 @@ export const AUDIT_ACTIONS = {
   "payment.approve": "Approved a payment",
   "payment.reject": "Rejected a payment",
   "payment.verify_tx": "Verified a crypto payment",
+  "ai.provider_create": "Added an AI provider",
+  "ai.provider_update": "Changed an AI provider",
+  "ai.provider_delete": "Deleted an AI provider",
+  "ai.model_create": "Added an AI model",
+  "ai.model_update": "Changed an AI model",
+  "ai.model_delete": "Deleted an AI model",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

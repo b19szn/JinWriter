@@ -12,9 +12,11 @@ export interface SessionUser {
     paid: boolean;
     humanizePerDay: number;
     scansPerDay: number;
+    writesPerDay: number;
     wordsPerInput: number;
     usedHumanize: number;
     usedScans: number;
+    usedWrites: number;
   };
 }
 

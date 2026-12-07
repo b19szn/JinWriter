@@ -46,12 +46,15 @@ export default function PlanEditor({ plan, subscribers }: { plan: Plan; subscrib
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Humanizations per day">
           <input name="humanize" type="number" min={0} defaultValue={plan.humanize_per_day} required className={inputClass} />
         </Field>
         <Field label="AI scans per day">
           <input name="scans" type="number" min={0} defaultValue={plan.scans_per_day} required className={inputClass} />
+        </Field>
+        <Field label="AI Writer messages per day">
+          <input name="writes" type="number" min={0} defaultValue={plan.writes_per_day} required className={inputClass} />
         </Field>
         <Field label="Words per input">
           <input name="words" type="number" min={1} defaultValue={plan.words_per_input} required className={inputClass} />

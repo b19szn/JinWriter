@@ -65,11 +65,13 @@ export const getEntitlement = cache(async (userId: string): Promise<Entitlement>
   }
 });
 
-export const limitFor = (plan: Plan, kind: UsageKind) => (kind === "humanize" ? plan.humanize_per_day : plan.scans_per_day);
+export const limitFor = (plan: Plan, kind: UsageKind) =>
+  kind === "humanize" ? plan.humanize_per_day : kind === "write" ? plan.writes_per_day : plan.scans_per_day;
 
 export interface UsageToday {
   humanize: number;
   scan: number;
+  write: number;
 }
 
 export async function getUsageToday(userId: string): Promise<UsageToday> {
@@ -77,10 +79,10 @@ export async function getUsageToday(userId: string): Promise<UsageToday> {
     const rows = await db()<{ kind: UsageKind; count: number }[]>`
       select kind, count from usage_daily where user_id = ${userId} and day = (now() at time zone 'utc')::date
     `;
-    const out: UsageToday = { humanize: 0, scan: 0 };
+    const out: UsageToday = { humanize: 0, scan: 0, write: 0 };
     for (const r of rows) if (r.kind in out) out[r.kind] = r.count;
     return out;
   } catch {
-    return { humanize: 0, scan: 0 };
+    return { humanize: 0, scan: 0, write: 0 };
   }
 }

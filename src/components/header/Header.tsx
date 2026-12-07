@@ -48,7 +48,7 @@ export default function Header() {
           {user?.plan && (
             <Link
               href="/dashboard/billing"
-              title={`Today: ${user.plan.usedHumanize} of ${user.plan.humanizePerDay} humanizations, ${user.plan.usedScans} of ${user.plan.scansPerDay} AI scans`}
+              title={`Today: ${user.plan.usedHumanize} of ${user.plan.humanizePerDay} humanizations, ${user.plan.usedScans} of ${user.plan.scansPerDay} AI scans, ${user.plan.usedWrites} of ${user.plan.writesPerDay} AI Writer messages`}
               className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white/70 py-1 pl-1 pr-3 text-[12.5px] text-stone-600 hover:border-stone-300 hover:text-stone-900 sm:flex"
             >
               <span
