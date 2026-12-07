@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export default function PublicNav() {
+export default function PublicNav({ signedIn = false }: { signedIn?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -35,25 +35,29 @@ export default function PublicNav() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
-            >
-              <LayoutDashboard size={14} />
-              <span>Dashboard</span>
-            </Link>
-            <Link
-              href="/sign-in"
-              className="px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/sign-up"
-              className="rounded-full bg-ink-700 hover:bg-ink-800 px-5 py-2 text-[13.5px] font-semibold text-white transition-colors"
-            >
-              Get Started
-            </Link>
+            {signedIn && (<>
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
+              >
+                <LayoutDashboard size={14} />
+                <span>Dashboard</span>
+              </Link>
+            </>)}
+            {!signedIn && (<>
+              <Link
+                href="/sign-in"
+                className="px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="rounded-full bg-ink-700 hover:bg-ink-800 px-5 py-2 text-[13.5px] font-semibold text-white transition-colors"
+              >
+                Get Started
+              </Link>
+            </>)}
           </div>
 
           <button
@@ -80,28 +84,32 @@ export default function PublicNav() {
                 {l.label}
               </a>
             ))}
-            <Link
-              href="/dashboard"
-              className="mt-4 flex items-center justify-center gap-2 rounded-full border border-stone-300 px-4 py-3 text-[15px] font-medium text-stone-900"
-              onClick={() => setMobileOpen(false)}
-            >
-              <LayoutDashboard size={16} />
-              Open Dashboard
-            </Link>
-            <Link
-              href="/sign-in"
-              className="text-[15px] font-medium text-stone-700 hover:text-stone-900 py-2 text-center"
-              onClick={() => setMobileOpen(false)}
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/sign-up"
-              className="rounded-full bg-ink-700 hover:bg-ink-800 px-4 py-3 text-center text-[15px] font-semibold text-white"
-              onClick={() => setMobileOpen(false)}
-            >
-              Get Started
-            </Link>
+            {signedIn && (<>
+              <Link
+                href="/dashboard"
+                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-stone-300 px-4 py-3 text-[15px] font-medium text-stone-900"
+                onClick={() => setMobileOpen(false)}
+              >
+                <LayoutDashboard size={16} />
+                Open Dashboard
+              </Link>
+            </>)}
+            {!signedIn && (<>
+              <Link
+                href="/sign-in"
+                className="text-[15px] font-medium text-stone-700 hover:text-stone-900 py-2 text-center"
+                onClick={() => setMobileOpen(false)}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="rounded-full bg-ink-700 hover:bg-ink-800 px-4 py-3 text-center text-[15px] font-semibold text-white"
+                onClick={() => setMobileOpen(false)}
+              >
+                Get Started
+              </Link>
+            </>)}
           </div>
         </div>
       )}

@@ -1,5 +1,7 @@
 import HumanizerWorkspace from "@/components/humanizer/HumanizerWorkspace";
+import { requireUser } from "@/lib/auth/session";
 
-export default function HumanizerPage() {
+export default async function HumanizerPage() {
+  await requireUser();
   return <HumanizerWorkspace />;
 }

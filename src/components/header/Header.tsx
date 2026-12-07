@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Settings } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
+import { useCurrentUser } from "@/components/auth/UserProvider";
+import { signOut } from "@/app/actions/auth";
 import Logo from "@/components/brand/Logo";
-import { NAV_WORKSPACE, NAV_ACCOUNT, NAV_HELP, USER_PROFILE } from "@/lib/constants";
+import { NAV_WORKSPACE, NAV_ACCOUNT, NAV_HELP } from "@/lib/constants";
 
 export default function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const user = useCurrentUser();
+  const displayName = user?.name || user?.email || "Account";
+  const initial = displayName.charAt(0).toUpperCase();
 
   const isActive = (href: string, id: string) =>
     id === "dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
@@ -40,9 +45,25 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-4">
-          <span className="hidden sm:inline text-[12.5px] text-stone-500 tabular-nums">
-            35,750 / 50k credits
-          </span>
+          {user?.plan && (
+            <Link
+              href="/dashboard/billing"
+              title={`Today: ${user.plan.usedHumanize} of ${user.plan.humanizePerDay} humanizations, ${user.plan.usedScans} of ${user.plan.scansPerDay} AI scans`}
+              className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white/70 py-1 pl-1 pr-3 text-[12.5px] text-stone-600 hover:border-stone-300 hover:text-stone-900 sm:flex"
+            >
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  user.plan.paid ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700"
+                }`}
+              >
+                {user.plan.name}
+              </span>
+              <span className="tabular-nums">
+                {user.plan.usedHumanize}/{user.plan.humanizePerDay} today
+              </span>
+              {!user.plan.paid && <span className="font-medium text-ink-700">Upgrade</span>}
+            </Link>
+          )}
 
           <div className="relative">
             <button
@@ -51,7 +72,7 @@ export default function Header() {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
-              {USER_PROFILE.avatar}
+              {initial}
             </button>
 
             {menuOpen && (
@@ -66,8 +87,10 @@ export default function Header() {
                   className="absolute right-0 top-11 z-50 w-60 rounded-lg border border-stone-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(28,25,23,0.2)] animate-fade-in"
                 >
                   <div className="px-3 py-2">
-                    <p className="text-[13.5px] font-medium text-stone-900 truncate">{USER_PROFILE.name}</p>
-                    <p className="mt-0.5 text-[12px] text-stone-500 tabular-nums">Pro · 35.7k / 50k words</p>
+                    <p className="text-[13.5px] font-medium text-stone-900 truncate">{displayName}</p>
+                    {user && displayName !== user.email && (
+                      <p className="mt-0.5 text-[12px] text-stone-500 truncate">{user.email}</p>
+                    )}
                   </div>
 
                   <div className="border-t border-stone-100 py-1">
@@ -83,11 +106,28 @@ export default function Header() {
                       ))}
                   </div>
 
+                  {user?.isAdmin && (
+                    <div className="border-t border-stone-100 py-1">
+                      <a
+                        href="/admin"
+                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium text-ink-700 hover:bg-ink-50"
+                      >
+                        <ShieldCheck size={14} />
+                        Admin panel
+                      </a>
+                    </div>
+                  )}
+
                   <div className="border-t border-stone-100 pt-1">
-                    <button className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900">
-                      <Settings size={14} className="text-stone-400" />
-                      Settings
+                    <form action={signOut}>
+                      <button
+                        type="submit"
+                      className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                    >
+                      <LogOut size={14} className="text-stone-400" />
+                      Sign out
                     </button>
+                    </form>
                   </div>
                 </div>
               </>

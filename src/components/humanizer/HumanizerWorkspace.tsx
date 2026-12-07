@@ -31,7 +31,7 @@ import SentenceHeatmap from "./SentenceHeatmap";
 import BatchUploader from "./BatchUploader";
 import TurboModeToggle from "./TurboModeToggle";
 import AuditCertificateModal from "../dashboard/AuditCertificateModal";
-import PricingModal from "../pricing/PricingModal";
+import { useUsageGate } from "../billing/useUsageGate";
 import PerplexityBurstinessMatrix from "./PerplexityBurstinessMatrix";
 import WatermarkPurgerModal from "./WatermarkPurgerModal";
 import GitDiffViewer from "./GitDiffViewer";
@@ -59,7 +59,7 @@ export default function HumanizerWorkspace() {
 
   // Modals
   const [certModalOpen, setCertModalOpen] = useState(false);
-  const [pricingModalOpen, setPricingModalOpen] = useState(false);
+  const { gate, notice: usageNotice } = useUsageGate();
   const [purgerModalOpen, setPurgerModalOpen] = useState(false);
   
   // Voice Cloning Modal State
@@ -84,6 +84,10 @@ export default function HumanizerWorkspace() {
   const handleScan = async () => {
     if (!inputText.trim()) return;
     setIsScanning(true);
+    if (!(await gate("scan", inputText))) {
+      setIsScanning(false);
+      return;
+    }
     setDetectionScore(null);
     await new Promise((resolve) => setTimeout(resolve, isTurboMode ? 800 : 1800));
     const score = Math.floor(Math.random() * 15) + 85;
@@ -94,6 +98,10 @@ export default function HumanizerWorkspace() {
   const handleHumanize = async () => {
     if (!inputText.trim()) return;
     setIsHumanizing(true);
+    if (!(await gate("humanize", inputText))) {
+      setIsHumanizing(false);
+      return;
+    }
     setOriginalInputText(inputText);
 
     await new Promise((resolve) => setTimeout(resolve, isTurboMode ? 600 : 2200));
@@ -199,6 +207,7 @@ export default function HumanizerWorkspace() {
         {activeTab === "editor" ? (
           <div className="flex flex-1 flex-col p-6 lg:p-8">
             <div className="flex flex-col gap-5 max-w-4xl mx-auto w-full">
+              {usageNotice}
               {/* Document */}
               <div className="flex flex-col min-h-[460px]">
                 <TextEditor
@@ -254,10 +263,6 @@ export default function HumanizerWorkspace() {
       <AuditCertificateModal
         isOpen={certModalOpen}
         onClose={() => setCertModalOpen(false)}
-      />
-      <PricingModal
-        isOpen={pricingModalOpen}
-        onClose={() => setPricingModalOpen(false)}
       />
       <WatermarkPurgerModal
         isOpen={purgerModalOpen}

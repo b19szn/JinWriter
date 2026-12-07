@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Mic, ArrowUp, Plus, User, Bot, FileText, Loader2, Sparkles, Copy } from "lucide-react";
-import { MODELS, USER_PROFILE } from "@/lib/constants";
+import { MODELS } from "@/lib/constants";
+import { useCurrentUser } from "@/components/auth/UserProvider";
 
 interface Message {
   id: string;
@@ -11,6 +12,7 @@ interface Message {
 }
 
 export default function AIWriterWorkspace() {
+  const user = useCurrentUser();
   const [model, setModel] = useState(MODELS[0].id);
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const [input, setInput] = useState("");
@@ -111,7 +113,7 @@ export default function AIWriterWorkspace() {
               <div className="flex items-center justify-center w-6 h-6 rounded bg-ink-600 text-white shadow-sm">
                 <Sparkles size={12} />
               </div>
-              Good Afternoon {USER_PROFILE.name.split(" ")[0]}
+              Good Afternoon{user ? ` ${user.name.split(" ")[0]}` : ""}
             </div>
             <h1 className="text-[28px] font-medium text-stone-900 leading-tight">
               How can I help you today?

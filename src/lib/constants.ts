@@ -20,7 +20,7 @@ export const NAV_WORKSPACE = [
 
 export const NAV_ACCOUNT = [
   { id: "account", label: "Account", icon: User, href: "#" },
-  { id: "plans", label: "Plans & Pricing", icon: CreditCard, href: "#" },
+  { id: "plans", label: "Plans & billing", icon: CreditCard, href: "/dashboard/billing" },
 ];
 
 export const NAV_HELP = [
@@ -71,10 +71,3 @@ export const AI_WRITER_PRESETS = [
   "Social Media",
   "Article",
 ];
-
-export const USER_PROFILE = {
-  name: "Shezan mahmud",
-  email: "shezanmahmud2003@gmail.com",
-  plan: "Free Plan",
-  avatar: "S",
-};

@@ -6,12 +6,15 @@ import CompetitorComparison from "@/components/landing/CompetitorComparison";
 import PricingSection from "@/components/landing/PricingSection";
 import FAQSection from "@/components/landing/FAQSection";
 import FooterSection from "@/components/landing/FooterSection";
+import { hasSessionCookie } from "@/lib/auth/session";
+import { getPlans } from "@/lib/billing/plans";
 
-export default function Home() {
+export default async function Home() {
+  const [signedIn, plans] = await Promise.all([hasSessionCookie(), getPlans()]);
   return (
     <div className="min-h-screen bg-paper text-stone-900 selection:bg-ink-500/20 selection:text-ink-900">
       {/* Top Navbar */}
-      <PublicNav />
+      <PublicNav signedIn={signedIn} />
 
       {/* Main Landing Page Flow */}
       <main>
@@ -19,7 +22,7 @@ export default function Home() {
         <LandingPlayground />
         <FeaturesSection />
         <CompetitorComparison />
-        <PricingSection />
+        <PricingSection plans={plans} signedIn={signedIn} />
         <FAQSection />
       </main>
 

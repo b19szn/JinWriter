@@ -1,26 +1,30 @@
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import AdminHeader from "@/components/admin/AdminHeader";
+import type { Metadata } from "next";
+import AdminShell from "@/components/admin/AdminShell";
+import { AdminToaster } from "@/components/admin/actions-ui";
+import { requireAdmin } from "@/lib/auth/session";
+import { getSiteSettings } from "@/lib/settings";
+import { countAwaitingReview } from "@/lib/admin/billing-queries";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const metadata: Metadata = {
+  title: { default: "Admin | JinWriter", template: "%s | JinWriter Admin" },
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Keeps the admin shell from rendering for non-admins. Each admin page also calls
+  // requireAdmin() itself, because layouts don't re-run on client navigation, and
+  // every server action re-checks too.
+  const admin = await requireAdmin();
+  const [settings, paymentsToReview] = await Promise.all([getSiteSettings(), countAwaitingReview()]);
+
   return (
-    <div className="flex h-screen overflow-hidden bg-[#09090d]">
-      {/* Admin Sidebar */}
-      <AdminSidebar />
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Admin Header */}
-        <AdminHeader />
-
-        {/* Page Content */}
-        <main className="flex-1 overflow-y-auto custom-scrollbar">
-          {children}
-        </main>
-      </div>
-    </div>
+    <AdminToaster>
+      <AdminShell
+        admin={{ name: admin.name, email: admin.email }}
+        flags={{ maintenance: settings.maintenance.enabled, signupsClosed: !settings.signupsEnabled, paymentsToReview }}
+      >
+        {children}
+      </AdminShell>
+    </AdminToaster>
   );
 }

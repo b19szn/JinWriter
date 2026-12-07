@@ -1,21 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowRight, Copy, Check, PenLine, ScanSearch, Sparkles } from "lucide-react";
 import { useState } from "react";
-import PricingModal from "../pricing/PricingModal";
-import { USER_PROFILE } from "@/lib/constants";
+import { useCurrentUser } from "@/components/auth/UserProvider";
 
-const STATS = [
-  { label: "Words humanized", value: "14,250", sub: "of 50,000", progress: 28.5 },
-  { label: "Average human score", value: "99.4%", sub: "Turnitin & GPTZero" },
-  { label: "Active streak", value: "7 days", sub: "Keep it going" },
-];
-
+// Each tool gets its own accent so the cards stand out as the main entry points.
+// Class strings are written out in full so Tailwind can detect them.
 const TOOLS = [
-  { title: "Humanizer", desc: "Rewrite AI text so it reads naturally human.", href: "/dashboard/humanizer" },
-  { title: "AI Detector", desc: "Check text against Turnitin, GPTZero and more.", href: "/dashboard/ai-detector" },
-  { title: "AI Writer", desc: "Draft essays, posts and emails from a prompt.", href: "/dashboard/ai-writer" },
+  {
+    title: "Humanizer",
+    desc: "Rewrite AI text so it reads naturally human.",
+    href: "/dashboard/humanizer",
+    icon: PenLine,
+    card: "border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 hover:border-violet-400 hover:shadow-violet-200/60",
+    tile: "bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-violet-300/50",
+    cta: "bg-violet-600 group-hover:bg-violet-700",
+  },
+  {
+    title: "AI Detector",
+    desc: "Check text against Turnitin, GPTZero and more.",
+    href: "/dashboard/ai-detector",
+    icon: ScanSearch,
+    card: "border-teal-200 bg-gradient-to-br from-teal-50 via-white to-sky-50 hover:border-teal-400 hover:shadow-teal-200/60",
+    tile: "bg-gradient-to-br from-teal-500 to-sky-500 shadow-teal-300/50",
+    cta: "bg-teal-600 group-hover:bg-teal-700",
+  },
+  {
+    title: "AI Writer",
+    desc: "Draft essays, posts and emails from a prompt.",
+    href: "/dashboard/ai-writer",
+    icon: Sparkles,
+    card: "border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 hover:border-amber-400 hover:shadow-amber-200/60",
+    tile: "bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-300/50",
+    cta: "bg-amber-600 group-hover:bg-amber-700",
+  },
 ];
 
 const RECENT = [
@@ -50,8 +69,31 @@ const RECENT = [
 
 export default function DashboardHome() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [pricingModalOpen, setPricingModalOpen] = useState(false);
-  const firstName = USER_PROFILE.name.split(" ")[0];
+  const user = useCurrentUser();
+  const firstName = user?.name.split(" ")[0] ?? "";
+  const plan = user?.plan;
+  const pct = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 100);
+  const STATS: { label: string; value: string; sub: string; progress?: number }[] = plan
+    ? [
+        {
+          label: "Humanizations today",
+          value: plan.usedHumanize.toLocaleString("en-US"),
+          sub: `of ${plan.humanizePerDay.toLocaleString("en-US")}`,
+          progress: pct(plan.usedHumanize, plan.humanizePerDay),
+        },
+        {
+          label: "AI scans today",
+          value: plan.usedScans.toLocaleString("en-US"),
+          sub: `of ${plan.scansPerDay.toLocaleString("en-US")}`,
+          progress: pct(plan.usedScans, plan.scansPerDay),
+        },
+        {
+          label: "Your plan",
+          value: plan.name,
+          sub: `Up to ${plan.wordsPerInput.toLocaleString("en-US")} words per input`,
+        },
+      ]
+    : [];
 
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -67,19 +109,20 @@ export default function DashboardHome() {
         <section className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[32px] font-medium text-stone-900 leading-tight">
-              Welcome back, {firstName}
+              Welcome back{firstName ? `, ${firstName}` : ""}
             </h1>
             <p className="mt-2 text-[15px] text-stone-500">What would you like to work on today?</p>
           </div>
-          <button
-            onClick={() => setPricingModalOpen(true)}
+          <Link
+            href="/dashboard/billing"
             className="text-[13.5px] font-medium text-ink-700 hover:text-ink-800 underline-offset-4 hover:underline"
           >
-            Upgrade plan
-          </button>
+            {user?.plan?.paid ? "Plan & billing" : "Upgrade plan"}
+          </Link>
         </section>
 
         {/* Stats */}
+        {STATS.length > 0 && (
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-px overflow-hidden rounded-lg border border-stone-200 bg-stone-200">
           {STATS.map((s) => (
             <div key={s.label} className="bg-white p-6">
@@ -100,27 +143,37 @@ export default function DashboardHome() {
             </div>
           ))}
         </section>
+        )}
 
         {/* Tools */}
         <section>
           <h2 className="text-[20px] font-medium text-stone-900">Tools</h2>
+          <p className="mt-1 text-[13.5px] text-stone-500">Pick a tool to start working.</p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {TOOLS.map((t) => (
-              <Link
-                key={t.href}
-                href={t.href}
-                className="group rounded-lg border border-stone-200 bg-white p-6 hover:border-ink-300 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[15px] font-medium text-stone-900">{t.title}</span>
-                  <ArrowRight
-                    size={16}
-                    className="text-stone-300 group-hover:text-ink-700 group-hover:translate-x-0.5 transition"
-                  />
-                </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-stone-500">{t.desc}</p>
-              </Link>
-            ))}
+            {TOOLS.map((t) => {
+              const Icon = t.icon;
+              return (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className={`group flex flex-col rounded-xl border p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg ${t.card}`}
+                >
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-lg text-white shadow-md ${t.tile}`}
+                  >
+                    <Icon size={20} strokeWidth={2.2} />
+                  </span>
+                  <span className="mt-4 text-[16px] font-semibold text-stone-900">{t.title}</span>
+                  <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-stone-600">{t.desc}</p>
+                  <span
+                    className={`mt-5 inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-colors ${t.cta}`}
+                  >
+                    Open {t.title}
+                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -156,7 +209,6 @@ export default function DashboardHome() {
         </section>
       </div>
 
-      <PricingModal isOpen={pricingModalOpen} onClose={() => setPricingModalOpen(false)} />
     </div>
   );
 }
