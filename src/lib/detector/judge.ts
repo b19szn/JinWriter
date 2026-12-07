@@ -1,8 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { modelExtra, providerConn, type ModelRow, type ProviderRow } from "@/lib/ai/models";
+import { modelExtra, providerConn, resolveAdminModel } from "@/lib/ai/models";
 import { streamChat, ProviderError } from "@/lib/ai/providers";
-import type { ProviderKind } from "@/lib/ai/shared";
 import { clamp, type Segment } from "./shared";
 
 // The neural judge: one of the admin's AI models, asked to act as a forensic linguist and
@@ -31,25 +30,6 @@ export interface JudgeResult {
   modelName: string;
 }
 
-type Resolved = { model: ModelRow; provider: ProviderRow };
-
-async function resolveJudge(judge: string): Promise<Resolved | null> {
-  if (judge === "off") return null;
-  const rows = await db()<(ModelRow & { p_name: string; p_kind: ProviderKind; p_base_url: string; p_secrets: string | null })[]>`
-    select m.*, p.name as p_name, p.kind as p_kind, p.base_url as p_base_url, p.secrets as p_secrets
-    from ai_models m join ai_providers p on p.id = m.provider_id
-    where p.enabled and (${judge === "auto"} and m.enabled or m.id::text = ${judge})
-    order by (m.id::text = ${judge}) desc, m.is_default desc, m.sort, m.created_at
-    limit 1
-  `;
-  const r = rows[0];
-  if (!r) return null;
-  return {
-    model: r,
-    provider: { id: r.provider_id, name: r.p_name, kind: r.p_kind, base_url: r.p_base_url, secrets: r.p_secrets, enabled: true },
-  };
-}
-
 /** Pulls the first JSON object out of a reply, tolerating code fences and stray prose. */
 function parseJson(raw: string): Record<string, unknown> | null {
   const s = raw.indexOf("{");
@@ -66,7 +46,7 @@ function parseJson(raw: string): Record<string, unknown> | null {
 const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN);
 
 export async function runJudge(judge: string, segs: Segment[], userId: string, signal?: AbortSignal): Promise<JudgeResult | null> {
-  const resolved = await resolveJudge(judge);
+  const resolved = await resolveAdminModel(judge);
   if (!resolved) return null;
   const { model, provider } = resolved;
   const conn = providerConn(provider);

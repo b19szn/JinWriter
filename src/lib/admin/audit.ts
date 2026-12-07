@@ -31,6 +31,7 @@ export const AUDIT_ACTIONS = {
   "ai.model_update": "Changed an AI model",
   "ai.model_delete": "Deleted an AI model",
   "ai.detector_update": "Changed the AI Detector settings",
+  "ai.humanizer_update": "Changed the AI Humanizer settings",
   "affiliate.program_update": "Changed affiliate program",
   "affiliate.create": "Added an affiliate",
   "affiliate.status": "Changed affiliate status",

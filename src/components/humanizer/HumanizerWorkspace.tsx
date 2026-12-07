@@ -1,98 +1,87 @@
 "use client";
 
-import { useState } from "react";
-import {
-  CircleHelp,
-  Zap,
-  PanelLeft,
-  Mic,
-  ShieldCheck,
-  GraduationCap,
-  Layers,
-  FileText,
-  Award,
-  Crown,
-  ShieldAlert,
-  GitCompare,
-  Cpu,
-  ChevronDown,
-  Wand2,
-  ScanSearch,
-  CheckCircle2,
-  Settings2
-} from "lucide-react";
-import LevelSelector from "./LevelSelector";
-import ModelSelector from "./ModelSelector";
+import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, ArrowRight, Check, Copy, GitCompare, Loader2, PenLine, RotateCcw, ShieldCheck, Sparkles, X } from "lucide-react";
 import TextEditor from "./TextEditor";
 import DetectionScore from "./DetectionScore";
-
-import VoiceCloningModal, { VoiceProfile } from "./VoiceCloningModal";
-import SentenceHeatmap from "./SentenceHeatmap";
-import BatchUploader from "./BatchUploader";
-import TurboModeToggle from "./TurboModeToggle";
-import AuditCertificateModal from "../dashboard/AuditCertificateModal";
-import { useUsageGate } from "../billing/useUsageGate";
-import PerplexityBurstinessMatrix from "./PerplexityBurstinessMatrix";
-import WatermarkPurgerModal from "./WatermarkPurgerModal";
 import GitDiffViewer from "./GitDiffViewer";
-import LLMProviderSelector from "./LLMProviderSelector";
 import { scanText } from "@/lib/detector/client";
 import type { DetectionResult } from "@/lib/detector/shared";
-import ClaudeAntiWatermark from "./ClaudeAntiWatermark";
+import { humanizeText } from "@/lib/humanizer/client";
+import { HUMANIZE_MIN_WORDS, MODES, STRENGTHS, type HumanizeMode, type HumanizeStrength } from "@/lib/humanizer/shared";
+
+interface Output {
+  text: string;
+  source: string;
+  before: number;
+  after: number;
+  kept: number;
+  total: number;
+}
+
+const countWords = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
 export default function HumanizerWorkspace() {
-  const [level, setLevel] = useState(8);
-  const [model, setModel] = useState("jin-mini");
-  const [llmProvider, setLlmProvider] = useState("jin-v5");
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [inputText, setInputText] = useState("");
-  const [originalInputText, setOriginalInputText] = useState("");
+  const [mode, setMode] = useState<HumanizeMode>("academic");
+  const [strength, setStrength] = useState<HumanizeStrength>("balanced");
+  const [output, setOutput] = useState<Output | null>(null);
+  const [outputText, setOutputText] = useState("");
+  const [isHumanizing, setIsHumanizing] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [error, setError] = useState<{ message: string; upgrade?: boolean } | null>(null);
+  const [activeTab, setActiveTab] = useState<"editor" | "compare">("editor");
+  const [copied, setCopied] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
   const [detectionScore, setDetectionScore] = useState<number | null>(null);
   const [detection, setDetection] = useState<DetectionResult | null>(null);
   const [scanError, setScanError] = useState("");
   const [isScanning, setIsScanning] = useState(false);
-  const [isHumanizing, setIsHumanizing] = useState(false);
 
-  const [showHowTo, setShowHowTo] = useState(false);
-  const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
-
-  // New Features State
-  const [activeTab, setActiveTab] = useState<"editor" | "heatmap" | "diff" | "watermark">("editor");
-  const [citationSafeguard, setCitationSafeguard] = useState(true);
-  const [audienceGrade, setAudienceGrade] = useState("university");
-  const [isTurboMode, setIsTurboMode] = useState(true);
-
-  // Modals
-  const [certModalOpen, setCertModalOpen] = useState(false);
-  const { gate, notice: usageNotice } = useUsageGate();
-  const [purgerModalOpen, setPurgerModalOpen] = useState(false);
-  
-  // Voice Cloning Modal State
-  const [voiceModalOpen, setVoiceModalOpen] = useState(false);
-  const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
-  const [voiceProfiles, setVoiceProfiles] = useState<VoiceProfile[]>([
-    {
-      id: "voice-1",
-      name: "Academic Research Voice",
-      dna: {
-        complexity: "High Density Vocabulary",
-        rhythm: "Long Academic Burstiness",
-        tone: "Analytical & Objective",
-        formality: "96% Academic Grade",
-      },
-    },
-  ]);
-
-  // Batch Uploader State
-  const [batchModalOpen, setBatchModalOpen] = useState(false);
-
-  const handleScan = async () => {
-    if (!inputText.trim()) return;
-    setIsScanning(true);
-    setScanError("");
+  const resetScan = () => {
     setDetectionScore(null);
     setDetection(null);
-    // The detector API counts the scan against the plan itself.
-    const r = await scanText(inputText);
+    setScanError("");
+  };
+
+  const handleHumanize = async () => {
+    if (!inputText.trim() || isHumanizing) return;
+    if (countWords(inputText) < HUMANIZE_MIN_WORDS) {
+      setError({ message: `Add a little more text. The humanizer needs at least ${HUMANIZE_MIN_WORDS} words.` });
+      return;
+    }
+    setError(null);
+    setIsHumanizing(true);
+    setProgress(null);
+    resetScan();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const source = inputText;
+    const r = await humanizeText(source, mode, strength, (done, total) => setProgress({ done, total }), ctrl.signal);
+    abortRef.current = null;
+    setIsHumanizing(false);
+    setProgress(null);
+    if (!r.ok) {
+      if (r.error !== "Cancelled.") setError({ message: r.error, upgrade: r.upgrade });
+      return;
+    }
+    setOutput({ text: r.text, source, before: r.before, after: r.after, kept: r.kept, total: r.total });
+    setOutputText(r.text);
+    startTransition(() => router.refresh()); // update the usage counter in the header
+  };
+
+  // The AI check looks at the humanized text once there is one, otherwise at the input.
+  const scanTarget = outputText.trim() ? outputText : inputText;
+  const handleScan = async () => {
+    if (!scanTarget.trim()) return;
+    setIsScanning(true);
+    resetScan();
+    const r = await scanText(scanTarget);
     setIsScanning(false);
     if (!r.ok) {
       setScanError(r.error);
@@ -100,186 +89,249 @@ export default function HumanizerWorkspace() {
     }
     setDetection(r.result);
     setDetectionScore(r.result.human);
+    startTransition(() => router.refresh());
   };
 
-  const handleHumanize = async () => {
-    if (!inputText.trim()) return;
-    setIsHumanizing(true);
-    if (!(await gate("humanize", inputText))) {
-      setIsHumanizing(false);
-      return;
-    }
-    setOriginalInputText(inputText);
-
-    await new Promise((resolve) => setTimeout(resolve, isTurboMode ? 600 : 2200));
-
-    let modified = inputText;
-
-    if (audienceGrade === "academic") {
-      modified = modified
-        .replace(/significantly/g, "substantially")
-        .replace(/indicates/g, "corroborates")
-        .replace(/Furthermore/g, "Moreover")
-        .replace(/In conclusion/g, "Ultimately");
-    } else if (audienceGrade === "executive") {
-      modified = modified
-        .replace(/significantly/g, "markedly")
-        .replace(/indicates/g, "demonstrates")
-        .replace(/Furthermore/g, "In addition")
-        .replace(/In conclusion/g, "In summary");
-    } else {
-      modified = modified
-        .replace(/significantly/g, "notably")
-        .replace(/indicates/g, "suggests")
-        .replace(/Furthermore/g, "Additionally")
-        .replace(/In conclusion/g, "To wrap up");
-    }
-
-    if (modified === inputText) {
-      modified = inputText + "\n\n[Humanized Text]";
-    }
-
-    setInputText(modified);
-    setIsHumanizing(false);
-    setDetectionScore(null);
-    setDetection(null);
+  const copyOutput = async () => {
+    await navigator.clipboard.writeText(outputText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSendToHumanizer = (text: string) => {
-    setInputText(text);
-    setDetectionScore(null);
+  const humanizeAgain = () => {
+    setInputText(outputText);
+    setOutput(null);
+    setOutputText("");
+    resetScan();
   };
 
-  const handleSaveVoiceProfile = (profile: VoiceProfile) => {
-    setVoiceProfiles((prev) => [profile, ...prev]);
-  };
-
-  const handleDeleteVoiceProfile = (id: string) => {
-    setVoiceProfiles((prev) => prev.filter((p) => p.id !== id));
-    if (activeVoiceId === id) setActiveVoiceId(null);
-  };
-
-  const handleReplaceSentence = (oldText: string, newText: string) => {
-    setInputText((prev) => prev.replace(oldText, newText));
-  };
-
-  const activeVoice = voiceProfiles.find((v) => v.id === activeVoiceId);
+  const modeInfo = MODES.find((m) => m.id === mode)!;
+  const strengthInfo = STRENGTHS.find((s) => s.id === strength)!;
 
   return (
     <div className="flex flex-1 flex-col overflow-y-auto bg-paper">
       {/* Page header */}
-      <div className="border-b border-stone-200/80 px-6 lg:px-8 py-5">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[28px] font-medium text-stone-900 leading-tight flex items-baseline gap-2">
-              AI Humanizer
-              <span className="font-sans text-[11px] font-medium text-ink-700 bg-ink-50 rounded-full px-2 py-0.5">
-                v5.2
-              </span>
-            </h1>
-            <p className="mt-1 text-[14px] text-stone-500">
-              Make your writing sound natural and human.
-            </p>
+      <div className="border-b border-stone-200/80 px-5 lg:px-8 py-5">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-[26px] sm:text-[28px] font-medium text-stone-900 leading-tight">AI Humanizer</h1>
+              <p className="mt-1 text-[14px] text-stone-500">
+                Rewrite AI-generated text so it reads naturally, without changing what it says. Citations, quotes, numbers and data stay exactly as they are.
+              </p>
+            </div>
+            <div className="inline-flex rounded-full border border-stone-200 bg-white/70 p-1">
+              {([
+                ["editor", "Humanize", PenLine],
+                ["compare", "Compare", GitCompare],
+              ] as const).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] transition-colors ${
+                    activeTab === id ? "bg-ink-700 text-white font-medium" : "text-stone-500 hover:text-stone-900"
+                  }`}
+                >
+                  <Icon size={14} />
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-          <LLMProviderSelector selectedProvider={llmProvider} onProviderChange={setLlmProvider} />
-        </div>
 
-        <div className="mx-auto mt-5 max-w-4xl">
-          <div className="inline-flex rounded-full border border-stone-200 bg-white/70 p-1">
-            {(
-              [
-                ["editor", "Editor"],
-                ["watermark", "AI Check"],
-                ["heatmap", "Heatmap"],
-                ["diff", "Compare"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`rounded-full px-4 py-1.5 text-[13px] transition-colors ${
-                  activeTab === id
-                    ? "bg-ink-700 text-white font-medium"
-                    : "text-stone-500 hover:text-stone-900"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          {/* Settings */}
+          <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
+            <div>
+              <span className="mb-1.5 block text-[11.5px] font-medium uppercase tracking-wider text-stone-400">Writing style</span>
+              <div className="flex flex-wrap gap-1.5">
+                {MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMode(m.id)}
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+                      mode === m.id ? "border-ink-700 bg-ink-700 text-white font-medium" : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[12px] text-stone-500">{modeInfo.hint}</p>
+            </div>
+            <div>
+              <span className="mb-1.5 block text-[11.5px] font-medium uppercase tracking-wider text-stone-400">Rewrite strength</span>
+              <div className="inline-flex rounded-full border border-stone-200 bg-white p-1">
+                {STRENGTHS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setStrength(s.id)}
+                    className={`rounded-full px-3.5 py-1 text-[13px] transition-colors ${
+                      strength === s.id ? "bg-ink-700 text-white font-medium" : "text-stone-500 hover:text-stone-900"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[12px] text-stone-500">{strengthInfo.hint}</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Area */}
-      <div className="flex flex-1">
-        {activeTab === "editor" ? (
-          <div className="flex flex-1 flex-col p-6 lg:p-8">
-            <div className="flex flex-col gap-5 max-w-4xl mx-auto w-full">
-              {usageNotice}
-              {/* Document */}
-              <div className="flex flex-col min-h-[460px]">
+      {/* Main area */}
+      {activeTab === "editor" ? (
+        <div className="flex-1 p-5 lg:p-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-5">
+            {error && (
+              <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950 animate-fade-in">
+                <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
+                <p className="flex-1 leading-snug">
+                  {error.message}{" "}
+                  {error.upgrade && (
+                    <Link href="/dashboard/billing#plans" className="font-semibold text-ink-700 underline underline-offset-2 hover:text-ink-800">
+                      Upgrade your plan
+                    </Link>
+                  )}
+                </p>
+                <button type="button" onClick={() => setError(null)} className="text-amber-700 hover:text-amber-950" aria-label="Dismiss">
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              {/* Input */}
+              <div className="flex min-h-[460px] flex-col">
                 <TextEditor
                   text={inputText}
                   onTextChange={setInputText}
                   onHumanize={handleHumanize}
                   isHumanizing={isHumanizing}
+                  onError={(message) => setError({ message })}
                 />
               </div>
 
-              {/* Detection report, below the document */}
-              <DetectionScore
-                score={detectionScore}
-                result={detection}
-                error={scanError}
-                isScanning={isScanning}
-                onScan={handleScan}
-              />
+              {/* Output */}
+              <section className="flex min-h-[460px] flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_#e7e5e4,0_20px_40px_-28px_rgba(28,25,23,0.25)]">
+                <div className="flex items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/50 px-6 py-5">
+                  <h2 className="flex items-center gap-2 text-[16px] font-semibold text-stone-900">
+                    <ShieldCheck size={16} className="text-emerald-600" />
+                    Humanized text
+                  </h2>
+                  {output && !isHumanizing && (
+                    <span className="text-[12px] text-stone-500" title="Quick estimate from the built-in detector. Click 'Check for AI' below for a full scan.">
+                      AI estimate{" "}
+                      <span className="font-semibold text-rose-700 tabular-nums">{output.before}%</span>
+                      <ArrowRight size={12} className="mx-1 inline -mt-0.5" />
+                      <span className={`font-semibold tabular-nums ${output.after < 38 ? "text-emerald-700" : output.after < 62 ? "text-amber-700" : "text-rose-700"}`}>
+                        {output.after}%
+                      </span>
+                    </span>
+                  )}
+                </div>
+
+                {isHumanizing ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
+                    <Loader2 size={28} className="animate-spin text-ink-600" />
+                    <div className="w-full max-w-xs">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                        <div
+                          className="h-full rounded-full bg-ink-600 transition-all duration-500"
+                          style={{ width: `${progress && progress.total ? Math.max(8, (progress.done / progress.total) * 100) : 8}%` }}
+                        />
+                      </div>
+                      <p className="mt-3 text-[13px] text-stone-600">
+                        {progress && progress.total > 1
+                          ? `Rewriting part ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+                          : "Rewriting your text…"}
+                      </p>
+                      <p className="mt-1 text-[11.5px] text-stone-400">Checking that every citation, number and quote stays the same.</p>
+                    </div>
+                    <button type="button" onClick={() => abortRef.current?.abort()} className="text-[12.5px] text-stone-500 hover:text-stone-900">
+                      Cancel
+                    </button>
+                  </div>
+                ) : output ? (
+                  <>
+                    <textarea
+                      value={outputText}
+                      onChange={(e) => setOutputText(e.target.value)}
+                      className="flex-1 w-full min-h-[340px] resize-none bg-transparent px-8 py-7 font-heading text-[17px] leading-[1.75] text-stone-900 focus:outline-none"
+                      spellCheck={false}
+                      aria-label="Humanized text"
+                    />
+                    {output.kept > 0 && (
+                      <p className="mx-6 mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                        {output.kept} of {output.total} paragraph{output.total === 1 ? "" : "s"} could not be rewritten safely without changing the meaning, so {output.kept === 1 ? "it was" : "they were"} kept as written.
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-6 py-4">
+                      <span className="text-[12px] text-stone-500">{countWords(outputText).toLocaleString("en-US")} words</span>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={humanizeAgain}
+                          className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-2 text-[12px] font-medium text-stone-700 hover:bg-stone-100 transition-colors shadow-sm"
+                          title="Move this result into the input box to humanize it again"
+                        >
+                          <RotateCcw size={14} /> Humanize again
+                        </button>
+                        <button
+                          type="button"
+                          onClick={copyOutput}
+                          className="flex items-center gap-1.5 rounded-md bg-ink-700 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-ink-800 transition-colors"
+                        >
+                          {copied ? <Check size={14} /> : <Copy size={14} />}
+                          {copied ? "Copied" : "Copy text"}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-stone-200 bg-stone-50">
+                      <Sparkles size={24} className="text-ink-600" />
+                    </div>
+                    <p className="text-[14px] font-semibold text-stone-900">Your humanized text will appear here</p>
+                    <ol className="max-w-xs space-y-1 text-left text-[12.5px] text-stone-500">
+                      <li>1. Paste your text on the left.</li>
+                      <li>2. Choose a writing style and strength above.</li>
+                      <li>
+                        3. Click <span className="font-medium text-stone-700">Humanize Text</span>.
+                      </li>
+                    </ol>
+                  </div>
+                )}
+              </section>
             </div>
-          </div>
-        ) : activeTab === "watermark" ? (
-          <div className="flex-1 p-6 overflow-y-auto">
-            <ClaudeAntiWatermark text={inputText} onTextNeutralized={setInputText} />
-          </div>
-        ) : activeTab === "heatmap" ? (
-          <div className="flex-1 p-6 overflow-y-auto">
-            <SentenceHeatmap fullText={inputText} onReplaceSentence={handleReplaceSentence} />
-          </div>
-        ) : (
-          <div className="flex-1 p-6 overflow-y-auto">
-            <GitDiffViewer
-              originalText={originalInputText || inputText}
-              humanizedText={inputText}
-              onRestoreOriginal={setInputText}
+
+            <DetectionScore
+              score={detectionScore}
+              result={detection}
+              error={scanError}
+              isScanning={isScanning}
+              onScan={handleScan}
+              target={outputText.trim() ? "humanized" : "input"}
             />
           </div>
-        )}
-      </div>
-
-      {/* Modals */}
-      <VoiceCloningModal
-        isOpen={voiceModalOpen}
-        onClose={() => setVoiceModalOpen(false)}
-        profiles={voiceProfiles}
-        activeProfileId={activeVoiceId}
-        onSelectProfile={setActiveVoiceId}
-        onSaveProfile={handleSaveVoiceProfile}
-        onDeleteProfile={handleDeleteVoiceProfile}
-      />
-      <BatchUploader
-        isOpen={batchModalOpen}
-        onClose={() => setBatchModalOpen(false)}
-        onImportText={setInputText}
-      />
-      <AuditCertificateModal
-        isOpen={certModalOpen}
-        onClose={() => setCertModalOpen(false)}
-      />
-      <WatermarkPurgerModal
-        isOpen={purgerModalOpen}
-        onClose={() => setPurgerModalOpen(false)}
-        inputText={inputText}
-        onCleanedText={setInputText}
-      />
+        </div>
+      ) : (
+        <div className="flex-1 p-5 lg:p-8 overflow-y-auto">
+          <div className="mx-auto max-w-7xl">
+            <GitDiffViewer
+              originalText={output?.source ?? ""}
+              humanizedText={outputText}
+              onRestoreOriginal={(original) => {
+                setInputText(original);
+                setActiveTab("editor");
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

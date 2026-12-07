@@ -11,12 +11,14 @@ interface DetectionScoreProps {
   error?: string;
   isScanning: boolean;
   onScan: () => void;
+  /** Which text the check runs on, shown in the header. */
+  target?: "input" | "humanized";
 }
 
 const verdict = (s: number) =>
   s >= 80 ? "Undetectable Human" : s >= 50 ? "Mixed AI Pattern" : "High AI Detected";
 
-export default function DetectionScore({ score, result, error, isScanning, onScan }: DetectionScoreProps) {
+export default function DetectionScore({ score, result, error, isScanning, onScan, target }: DetectionScoreProps) {
   const tone = score !== null ? scoreTone(score) : null;
 
   return (
@@ -25,7 +27,9 @@ export default function DetectionScore({ score, result, error, isScanning, onSca
       <div className="flex items-center justify-between gap-4 border-b border-stone-100 px-6 py-3.5">
         <div className="flex items-center gap-2">
           <ScanSearch size={15} className="text-ink-600" />
-          <h3 className="text-[13px] font-semibold text-stone-900">AI Detection Report</h3>
+          <h3 className="text-[13px] font-semibold text-stone-900">
+            AI check{target && <span className="ml-1.5 font-normal text-stone-500">· {target === "humanized" ? "humanized text" : "your input"}</span>}
+          </h3>
         </div>
         <button
           onClick={onScan}

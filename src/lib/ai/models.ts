@@ -149,6 +149,28 @@ export async function resolveModel(
   };
 }
 
+/**
+ * The model behind an admin setting used by a built-in tool (AI Detector, Humanizer):
+ * "auto" = the AI Writer default model, "off" = none, otherwise an ai_models id
+ * (which may be hidden from AI Writer).
+ */
+export async function resolveAdminModel(choice: string): Promise<{ model: ModelRow; provider: ProviderRow } | null> {
+  if (choice === "off") return null;
+  const rows = await db()<(ModelRow & { p_name: string; p_kind: ProviderKind; p_base_url: string; p_secrets: string | null })[]>`
+    select m.*, p.name as p_name, p.kind as p_kind, p.base_url as p_base_url, p.secrets as p_secrets
+    from ai_models m join ai_providers p on p.id = m.provider_id
+    where p.enabled and (${choice === "auto"} and m.enabled or m.id::text = ${choice})
+    order by (m.id::text = ${choice}) desc, m.is_default desc, m.sort, m.created_at
+    limit 1
+  `;
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    model: r,
+    provider: { id: r.provider_id, name: r.p_name, kind: r.p_kind, base_url: r.p_base_url, secrets: r.p_secrets, enabled: true },
+  };
+}
+
 export const modelExtra = (m: ModelRow) => asObject(m.extra_params);
 
 /**

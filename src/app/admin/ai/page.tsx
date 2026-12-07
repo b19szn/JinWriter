@@ -6,13 +6,20 @@ import { getAdminData } from "@/lib/ai/models";
 import { PageHeader } from "@/components/admin/ui";
 import AISettings from "@/components/admin/AISettings";
 import DetectorSettings from "@/components/admin/DetectorSettings";
+import HumanizerSettings from "@/components/admin/HumanizerSettings";
+import { getHumanizerConfig } from "@/lib/humanizer/config";
 import { getDetectorAdminView } from "@/lib/detector/config";
 
 export const metadata = { title: "AI models" };
 
 export default async function AdminAIPage() {
   await requireAdmin();
-  const [{ providers, models }, plans, detector] = await Promise.all([getAdminData(), getPlans(), getDetectorAdminView()]);
+  const [{ providers, models }, plans, detector, humanizer] = await Promise.all([
+    getAdminData(),
+    getPlans(),
+    getDetectorAdminView(),
+    getHumanizerConfig(),
+  ]);
   const live = models.filter((m) => m.enabled && providers.find((p) => p.id === m.providerId)?.enabled);
 
   return (
@@ -37,6 +44,8 @@ export default async function AdminAIPage() {
       )}
 
       <AISettings providers={providers} models={models} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
+
+      <HumanizerSettings model={humanizer.model} models={models} />
 
       <DetectorSettings config={detector} models={models} />
     </>

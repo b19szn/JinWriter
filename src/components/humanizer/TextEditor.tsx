@@ -1,17 +1,33 @@
 "use client";
 
 import { Copy, Trash2, Check, Sparkles, Upload, Wand2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ACCEPTED_FILES, readDocument } from "@/lib/detector/client";
 
 interface TextEditorProps {
   text: string;
   onTextChange: (text: string) => void;
   onHumanize?: () => void;
   isHumanizing?: boolean;
+  onError?: (message: string) => void;
 }
 
-export default function TextEditor({ text, onTextChange, onHumanize, isHumanizing }: TextEditorProps) {
+export default function TextEditor({ text, onTextChange, onHumanize, isHumanizing, onError }: TextEditorProps) {
   const [copied, setCopied] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const content = await readDocument(file);
+      if (!content.trim()) throw new Error("No text found in that file.");
+      onTextChange(content);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : "That file couldn't be read.");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const charCount = text.length;
 
@@ -77,14 +93,20 @@ export default function TextEditor({ text, onTextChange, onHumanize, isHumanizin
         />
         
         <div className="absolute bottom-4 right-6 text-[11.5px] font-medium text-stone-400">
-          {wordCount} / 50,000 words
+          {wordCount.toLocaleString("en-US")} words
         </div>
       </div>
 
       {/* Bottom Action Bar */}
       <div className="flex items-center justify-between border-t border-stone-200 px-6 py-4 bg-stone-50/80 sticky bottom-0 z-10 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-2 text-[12px] font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors shadow-sm">
+          <input ref={fileRef} type="file" accept={ACCEPTED_FILES} className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            title="Upload a .docx, .txt or .md file"
+            className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-2 text-[12px] font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors shadow-sm"
+          >
             <Upload size={14} />
             <span className="hidden sm:inline">Upload</span>
           </button>
@@ -129,7 +151,7 @@ export default function TextEditor({ text, onTextChange, onHumanize, isHumanizin
             {isHumanizing ? (
               <>
                 <div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                <span>Processing...</span>
+                <span>Humanizing…</span>
               </>
             ) : (
               <>
