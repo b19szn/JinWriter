@@ -12,6 +12,8 @@ export const PADDLE_EVENTS = [
   "subscription.updated",
   "subscription.canceled",
   "subscription.past_due",
+  "adjustment.created",
+  "adjustment.updated",
 ];
 
 type Json = Record<string, unknown>;

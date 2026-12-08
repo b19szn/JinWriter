@@ -15,7 +15,7 @@ import {
 } from "@/lib/billing/gateways";
 import { looksLikeAddress, networkById } from "@/lib/billing/networks";
 import { PROVIDERS, type ProviderId } from "@/lib/billing/shared";
-import { fulfillPayment } from "@/lib/billing/fulfill";
+import { fulfillPayment, recordRefund } from "@/lib/billing/fulfill";
 import { getPayment, refreshPayment } from "@/lib/billing/reconcile";
 import { chainCtx, verifySubmittedTx } from "@/lib/billing/crypto";
 import { pingNetwork, tronToHex } from "@/lib/billing/providers/chain";
@@ -298,6 +298,32 @@ export async function rejectPayment(_prev: ActionResult | undefined, form: FormD
   revalidatePayment(p.id, p.user_id);
   return ok(`${p.ref} rejected.`);
 }
+
+/**
+ * Records a refund made outside the app (or one a webhook missed). The affiliate's share of the
+ * refunded amount is taken back automatically. The customer's plan is not changed here.
+ */
+export async function recordPaymentRefund(_prev: ActionResult | undefined, form: FormData): Promise<ActionResult> {
+  const admin = await adminOrNull();
+  if (!admin) return DENIED();
+  const p = await loadPayment(form);
+  if (!p) return fail("Payment not found.");
+  if (p.status !== "paid") return fail("Only paid payments can be refunded.");
+  const raw = String(form.get("amount") ?? "").replace(/[$,\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return fail("Enter the refunded amount, e.g. 20 or 9.99.");
+  const cents = Math.round(Number(raw) * 100);
+  const already = p.refunded_cents ?? 0;
+  if (cents <= 0) return fail("Enter an amount above zero.");
+  if (already + cents > p.amount_cents) return fail(`At most ${formatCents(p.amount_cents - already)} can still be refunded.`);
+  const r = await recordRefund(p.id, `admin:${Date.now()}:${admin.id}`, cents);
+  if (r !== "recorded") return fail("Only paid payments can be refunded.");
+  await writeAudit(db(), admin, "payment.refund", { id: p.id, label: `${p.ref} · ${p.user_email}` }, { amount: cents / 100 });
+  revalidatePayment(p.id, p.user_id);
+  revalidatePath("/affiliate", "layout");
+  return ok(`Refund of ${formatCents(cents)} recorded on ${p.ref}. Any affiliate commission was adjusted.`);
+}
+
+const formatCents = (c: number) => `$${(c / 100).toFixed(2)}`;
 
 export async function adminVerifyTx(_prev: ActionResult | undefined, form: FormData): Promise<ActionResult> {
   const admin = await adminOrNull();

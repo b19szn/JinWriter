@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Handshake, MousePointerClick, UserPlus, Wallet, BadgeDollarSign } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/session";
-import { getProgram, getProgramTotals, listAffiliatesAdmin, releaseMatured, type AdminAffiliateRow } from "@/lib/affiliate/server";
+import { getProgram, getProgramTotals, listAffiliatesAdmin, syncCommissions, type AdminAffiliateRow } from "@/lib/affiliate/server";
 import { AFFILIATE_STATUS_LABELS, AFFILIATE_STATUSES, money, termsLabel, type AffiliateStatus } from "@/lib/affiliate/shared";
 import { formatNumber } from "@/lib/admin/format";
 import { Avatar, Badge, Card, EmptyState, PageHeader, StatCard, Time, param } from "@/components/admin/ui";
@@ -19,7 +19,7 @@ const termsOf = (a: AdminAffiliateRow) =>
 
 export default async function AdminAffiliatesPage({ searchParams }: { searchParams: SP }) {
   await requireAdmin();
-  await releaseMatured();
+  await syncCommissions();
   const sp = await searchParams;
   const status = (AFFILIATE_STATUSES as string[]).includes(param(sp.status)) ? (param(sp.status) as AffiliateStatus) : null;
   const q = param(sp.q).slice(0, 100);

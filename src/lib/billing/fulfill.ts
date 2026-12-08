@@ -2,7 +2,7 @@ import "server-only";
 import type { TransactionSql } from "postgres";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
-import { recordCommission } from "@/lib/affiliate/server";
+import { recordCommission, reverseCommission } from "@/lib/affiliate/server";
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 type Tx = TransactionSql<{}>;
@@ -46,6 +46,10 @@ export interface PaymentRow {
   period_end: Date | null;
   expires_at: Date | null;
   paid_at: Date | null;
+  refunded_cents: number;
+  refunds: Record<string, number>;
+  refunded_at: Date | null;
+  affiliate_checked_at: Date | null;
   raw: Record<string, unknown>;
   created_at: Date;
   updated_at: Date;
@@ -220,6 +224,40 @@ export async function syncSubscription(s: {
       `;
     }
     return true;
+  });
+}
+
+/**
+ * Records a refund or chargeback on a paid payment and takes back the affiliate's share of it.
+ * `refundId` identifies the refund at the provider (e.g. "stripe:charge:ch_…", "paddle:adj_…"):
+ * the same id sent again replaces its amount instead of adding to it, so retries can't double-count.
+ * The payment's refunded total never exceeds what was paid. Plan access is not changed here.
+ */
+export async function recordRefund(
+  paymentId: string,
+  refundId: string,
+  cents: number
+): Promise<"recorded" | "not_paid" | "not_found"> {
+  return db().begin(async (sql) => {
+    const [p] = await sql<{ id: string; status: string; amount_cents: number; refunds: Record<string, number>; affiliate_checked_at: Date | null }[]>`
+      select id, status, amount_cents, refunds, affiliate_checked_at from payments where id = ${paymentId} for update
+    `;
+    if (!p) return "not_found";
+    if (p.status !== "paid") return "not_paid";
+    const refunds = { ...(p.refunds ?? {}), [refundId]: Math.max(0, Math.round(cents)) };
+    const total = Math.min(
+      p.amount_cents,
+      Object.values(refunds).reduce((n, v) => n + (Number.isFinite(v) ? Number(v) : 0), 0)
+    );
+    await sql`
+      update payments set refunds = ${sql.json(refunds)}, refunded_cents = ${total},
+        refunded_at = case when ${total} > 0 then coalesce(refunded_at, now()) else null end, updated_at = now()
+      where id = ${p.id}
+    `;
+    // If the commission decision is still missing (a failed earlier attempt), make it first.
+    if (!p.affiliate_checked_at) await recordCommission(sql, p.id);
+    await reverseCommission(sql, p.id);
+    return "recorded";
   });
 }
 

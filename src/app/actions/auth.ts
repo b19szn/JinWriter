@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { getSiteSettings } from "@/lib/settings";
-import { attributeSignup, REF_COOKIE } from "@/lib/affiliate/server";
+import { resolveReferral, REF_COOKIE } from "@/lib/affiliate/server";
 
 export interface AuthFormState {
   error?: string;
@@ -38,17 +38,17 @@ export async function signUp(_prev: AuthFormState | undefined, form: FormData): 
   if (password.length > 200) return { error: "Password is too long.", email, name };
 
   const passwordHash = await hashPassword(password);
+  // Credit the affiliate whose link brought this person here, if any. Saved in the same insert as
+  // the account, so a new customer can never end up without the credit they came with.
+  const store = await cookies();
+  const ref = await resolveReferral(store.get(REF_COOKIE)?.value);
   const rows = await db()<{ id: string }[]>`
-    insert into users (email, name, password_hash)
-    values (${email}, ${name}, ${passwordHash})
+    insert into users (email, name, password_hash, referred_by, referred_link_id, referred_at)
+    values (${email}, ${name}, ${passwordHash}, ${ref?.affiliateId ?? null}, ${ref?.linkId ?? null}, ${ref ? new Date() : null})
     on conflict (email) do nothing
     returning id
   `;
   if (!rows[0]) return { error: "An account with this email already exists. Try signing in.", email, name };
-
-  // Credit the affiliate whose link brought this person here, if any.
-  const store = await cookies();
-  await attributeSignup(rows[0].id, store.get(REF_COOKIE)?.value);
   store.delete(REF_COOKIE);
 
   await createSession(rows[0].id);

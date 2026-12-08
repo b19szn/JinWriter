@@ -1,6 +1,6 @@
 import { Wallet } from "lucide-react";
 import { requireActiveAffiliate } from "@/lib/affiliate/guard";
-import { getAffiliateStats, getProgram, listPayouts, releaseMatured } from "@/lib/affiliate/server";
+import { getAffiliateStats, getProgram, listPayouts, syncCommissions } from "@/lib/affiliate/server";
 import { money, PAYOUT_STATUS_LABELS } from "@/lib/affiliate/shared";
 import { cancelPayoutRequest } from "@/app/actions/affiliate";
 import { ActionButton } from "@/components/admin/actions-ui";
@@ -12,7 +12,7 @@ export const metadata = { title: "Payouts" };
 
 export default async function AffiliatePayoutsPage() {
   const aff = await requireActiveAffiliate();
-  await releaseMatured();
+  await syncCommissions();
   const [stats, payouts, program] = await Promise.all([getAffiliateStats(aff.id), listPayouts(aff.id), getProgram()]);
   const open = payouts.find((p) => p.status === "requested");
 

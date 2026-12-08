@@ -345,3 +345,40 @@ create table if not exists affiliate_commissions (
 create index if not exists affiliate_commissions_affiliate_idx on affiliate_commissions (affiliate_id, created_at desc);
 create index if not exists affiliate_commissions_status_idx    on affiliate_commissions (status, available_at);
 create index if not exists affiliate_commissions_payout_idx    on affiliate_commissions (payout_id);
+
+-- ---- Affiliate tracking hardening (safe to re-run) ----
+
+-- Refunds and chargebacks, so a refunded sale stops earning commission.
+-- refunds = {"<refund id>": cents, ...} (one entry per provider refund/dispute or admin entry), refunded_cents = their total, capped at amount_cents.
+alter table payments add column if not exists refunded_cents integer not null default 0;
+alter table payments add column if not exists refunds        jsonb   not null default '{}'::jsonb;
+alter table payments add column if not exists refunded_at    timestamptz;
+
+-- When the commission decision was made for a paid payment. A paid payment with this still null
+-- (because recording failed) is retried automatically, so no referred sale is ever silently lost.
+-- Payments that were already paid when this column was added keep the decision made at the time.
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_name = 'payments' and column_name = 'affiliate_checked_at') then
+    alter table payments add column affiliate_checked_at timestamptz;
+    update payments set affiliate_checked_at = coalesce(paid_at, now()) where status = 'paid';
+  end if;
+end $$;
+create index if not exists payments_affiliate_unchecked_idx on payments (paid_at) where status = 'paid' and affiliate_checked_at is null;
+
+-- How much of a sale commission has been taken back because of refunds (in cents).
+alter table affiliate_commissions add column if not exists reversed_cents integer not null default 0;
+
+-- 50/50 revenue split: affiliates earn 50% of every payment their referred customers make.
+-- Applied once to the program settings; admins can still change it later in /admin/affiliates/settings.
+alter table affiliates alter column commission_value set default 5000;
+alter table affiliates alter column recurring_mode   set default 'lifetime';
+do $$ begin
+  if not exists (select 1 from site_settings where key = 'affiliate_split_50_applied') then
+    insert into site_settings (key, value) values ('affiliate_program', '{}'::jsonb) on conflict (key) do nothing;
+    update site_settings
+      set value = jsonb_set(value, '{terms}', '{"type":"percent","value":5000,"recurring":"lifetime","months":12}'::jsonb, true),
+          updated_at = now()
+      where key = 'affiliate_program';
+    insert into site_settings (key, value) values ('affiliate_split_50_applied', 'true'::jsonb);
+  end if;
+end $$;

@@ -9,7 +9,7 @@ import { networkById } from "@/lib/billing/networks";
 import { formatUsd, networkLabel, STATUS_LABELS, type PaymentStatus } from "@/lib/billing/shared";
 import { methodLabel, STATUS_TONE } from "@/lib/billing/display";
 import { Badge, Card, PageHeader, Time } from "@/components/admin/ui";
-import PaymentReviewActions from "@/components/admin/PaymentReviewActions";
+import PaymentReviewActions, { RefundForm } from "@/components/admin/PaymentReviewActions";
 
 export const metadata = { title: "Payment" };
 
@@ -78,6 +78,12 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
               </Row>
             )}
             {p.paid_at && <Row label="Paid">{formatDateTime(p.paid_at)}</Row>}
+            {p.refunded_cents > 0 && (
+              <Row label="Refunded">
+                <span className="font-medium text-rose-700">{formatUsd(p.refunded_cents)}</span>
+                {p.refunded_at && <span className="text-stone-500"> · {formatDateTime(p.refunded_at)}</span>}
+              </Row>
+            )}
             {p.period_end && <Row label="Plan access until">{formatDateTime(p.period_end)}</Row>}
 
             {p.provider === "crypto" && (
@@ -138,10 +144,15 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
         <Card title="Actions" description={open ? "Changes are recorded in the audit log." : undefined}>
           {open ? (
             <PaymentReviewActions paymentId={p.id} provider={p.provider} status={status} />
+          ) : status === "paid" ? (
+            <div className="space-y-4">
+              <p className="text-[13.5px] text-stone-600">This payment is complete. To change the customer&apos;s plan, open their profile.</p>
+              <div className="border-t border-stone-100 pt-4">
+                <RefundForm paymentId={p.id} remainingCents={p.amount_cents - p.refunded_cents} />
+              </div>
+            </div>
           ) : (
-            <p className="text-[13.5px] text-stone-600">
-              {status === "paid" ? "This payment is complete. To change the customer's plan, open their profile." : "This payment was canceled by the customer."}
-            </p>
+            <p className="text-[13.5px] text-stone-600">This payment was canceled by the customer.</p>
           )}
         </Card>
       </div>

@@ -1,8 +1,10 @@
 import { getGatewayFresh } from "@/lib/billing/gateways";
-import { claimEvent, fulfillPayment, recordRenewal, releaseEvent, syncSubscription } from "@/lib/billing/fulfill";
+import { claimEvent, fulfillPayment, recordRefund, recordRenewal, releaseEvent, syncSubscription } from "@/lib/billing/fulfill";
+import { db } from "@/lib/db";
 import { getPayment } from "@/lib/billing/reconcile";
 import {
   getPaddleSubscription,
+  getPaddleTransaction,
   paddleSubscriptionInfo,
   paddleTxnAmount,
   paddleTxnPaid,
@@ -53,6 +55,35 @@ async function handle(g: Awaited<ReturnType<typeof getGatewayFresh<"paddle">>>, 
           raw: { paddle: { transaction_id: data.id, origin: data.origin } },
         });
       }
+      return;
+    }
+    // Refunds and chargebacks: the affiliate's share of the refunded part is taken back.
+    case "adjustment.created":
+    case "adjustment.updated": {
+      const action = String(data.action ?? "");
+      const txnId = typeof data.transaction_id === "string" ? data.transaction_id : null;
+      if (!txnId || !["refund", "chargeback", "chargeback_reverse"].includes(action)) return;
+      if (data.status !== "approved") return; // refunds wait for Paddle's approval
+      const [p] = await db()<{ id: string; amount_cents: number }[]>`
+        select id, amount_cents from payments where provider = 'paddle' and provider_ref = ${txnId} limit 1
+      `;
+      if (!p) {
+        console.warn(`[paddle webhook] adjustment ${String(data.id)}: no payment for transaction ${txnId}`);
+        return;
+      }
+      // A chargeback and its reversal share one entry, so a won dispute clears the refunded amount
+      // (an admin can then re-approve the commission from the affiliate's page).
+      const key = action === "refund" ? `paddle:refund:${String(data.id)}` : `paddle:chargeback:${txnId}`;
+      if (action === "chargeback_reverse") {
+        await recordRefund(p.id, key, 0);
+        return;
+      }
+      const totals = data.totals as Record<string, unknown> | undefined;
+      const adjusted = Number(totals?.total ?? 0);
+      const txnTotal = paddleTxnAmount(await getPaddleTransaction(g, txnId));
+      if (!(adjusted > 0)) return;
+      const cents = data.type === "full" || !(txnTotal > 0) || adjusted >= txnTotal ? p.amount_cents : Math.round((p.amount_cents * adjusted) / txnTotal);
+      await recordRefund(p.id, key, cents);
       return;
     }
     case "subscription.updated":

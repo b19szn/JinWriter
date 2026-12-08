@@ -38,12 +38,13 @@ export default async function AffiliateLinksPage() {
                   {l.label && <span className="font-medium text-stone-700">{l.label} · </span>}
                   Sends to {DESTINATIONS.find((d) => d.path === l.destination)?.label ?? l.destination}
                 </p>
-                <dl className="grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-4">
+                <dl className="grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-5">
                   {[
                     ["Clicks", formatNumber(l.clicks)],
                     ["Sign-ups", formatNumber(l.signups)],
                     ["Paying customers", formatNumber(l.customers)],
-                    ["Earned", money(l.earned_cents)],
+                    ["Sales generated", money(l.sales_cents)],
+                    ["You earned", money(l.earned_cents)],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-lg bg-stone-50 px-3 py-2">
                       <dt className="text-stone-500">{k}</dt>

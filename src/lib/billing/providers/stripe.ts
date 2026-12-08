@@ -13,6 +13,8 @@ export const STRIPE_EVENTS = [
   "invoice.paid",
   "customer.subscription.updated",
   "customer.subscription.deleted",
+  "charge.refunded",
+  "charge.dispute.created",
 ];
 
 // Lets local tests point at a mock server; ignored in production builds.
@@ -110,8 +112,40 @@ export async function getStripeSession(g: Gateway<"stripe">, sessionId: string) 
     expired: s.status === "expired",
     paymentId: (s.client_reference_id as string) ?? ((s.metadata as Json | undefined)?.payment_id as string) ?? null,
     subscription: sub ? stripeSubscriptionInfo(sub) : null,
-    raw: { session_id: s.id, customer: s.customer, amount_total: s.amount_total },
+    raw: { session_id: s.id, customer: s.customer, amount_total: s.amount_total, invoice: typeof s.invoice === "string" ? s.invoice : null },
   };
+}
+
+export async function getStripeCharge(g: Gateway<"stripe">, id: string): Promise<Json> {
+  return call<Json>(g, "GET", `/v1/charges/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Where a charge's money belongs in our records: the invoice it paid (and, for a subscription's
+ * first invoice, the Checkout Session that created it). Older API versions put `invoice` on the
+ * charge; newer ones link them through invoice payments.
+ */
+export async function stripeChargeRefs(g: Gateway<"stripe">, charge: Json): Promise<{ invoiceId: string | null; sessionIds: string[] }> {
+  let invoiceId = typeof charge.invoice === "string" ? charge.invoice : null;
+  const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
+  if (!invoiceId && pi) {
+    const list = await call<{ data?: Json[] }>(g, "GET", "/v1/invoice_payments", {
+      payment: { type: "payment_intent", payment_intent: pi },
+      limit: 1,
+    }).catch(() => ({ data: [] as Json[] }));
+    const inv = list.data?.[0]?.invoice;
+    invoiceId = typeof inv === "string" ? inv : inv && typeof inv === "object" ? String((inv as Json).id) : null;
+  }
+  const sessionIds: string[] = [];
+  if (invoiceId) {
+    const inv = await call<Json>(g, "GET", `/v1/invoices/${encodeURIComponent(invoiceId)}`).catch(() => null);
+    const subId = inv ? invoiceSubscriptionId(inv) : null;
+    if (inv?.billing_reason === "subscription_create" && subId) {
+      const sessions = await call<{ data?: Json[] }>(g, "GET", "/v1/checkout/sessions", { subscription: subId, limit: 3 }).catch(() => ({ data: [] as Json[] }));
+      for (const s of sessions.data ?? []) if (typeof s.id === "string") sessionIds.push(s.id);
+    }
+  }
+  return { invoiceId, sessionIds };
 }
 
 export async function getStripeSubscription(g: Gateway<"stripe">, id: string): Promise<Json> {

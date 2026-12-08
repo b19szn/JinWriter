@@ -14,7 +14,7 @@ import {
   listLinks,
   listPayouts,
   listReferrals,
-  releaseMatured,
+  syncCommissions,
 } from "@/lib/affiliate/server";
 import {
   AFFILIATE_STATUS_LABELS,
@@ -42,7 +42,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
   await requireAdmin();
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
-  await releaseMatured();
+  await syncCommissions();
   const a = await getAffiliate(id);
   if (!a) notFound();
 

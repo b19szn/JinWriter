@@ -1,9 +1,12 @@
 import { getGatewayFresh } from "@/lib/billing/gateways";
-import { claimEvent, fulfillPayment, recordRenewal, releaseEvent, syncSubscription } from "@/lib/billing/fulfill";
+import { claimEvent, fulfillPayment, recordRefund, recordRenewal, releaseEvent, syncSubscription } from "@/lib/billing/fulfill";
+import { db } from "@/lib/db";
 import { getPayment } from "@/lib/billing/reconcile";
 import {
+  getStripeCharge,
   getStripeSession,
   getStripeSubscription,
+  stripeChargeRefs,
   invoiceSubscriptionId,
   stripePeriodEnd,
   stripeSubscriptionInfo,
@@ -62,6 +65,17 @@ async function handle(g: Awaited<ReturnType<typeof getGatewayFresh<"stripe">>>, 
       });
       return;
     }
+    // Refunds and chargebacks: the affiliate's share of the refunded part is taken back.
+    case "charge.refunded": {
+      await refundCharge(g, obj, `stripe:charge:${String(obj.id)}`, Number(obj.amount_refunded ?? 0));
+      return;
+    }
+    case "charge.dispute.created": {
+      if (typeof obj.charge !== "string") return;
+      const charge = await getStripeCharge(g, obj.charge);
+      await refundCharge(g, charge, `stripe:dispute:${String(obj.id)}`, Number(obj.amount ?? 0));
+      return;
+    }
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const info = stripeSubscriptionInfo(obj);
@@ -76,4 +90,28 @@ async function handle(g: Awaited<ReturnType<typeof getGatewayFresh<"stripe">>>, 
       return;
     }
   }
+}
+
+/** Finds our payment for a Stripe charge and records `refunded` (in the charge's currency units) against it. */
+async function refundCharge(g: Awaited<ReturnType<typeof getGatewayFresh<"stripe">>>, charge: Json, refundId: string, refunded: number) {
+  const chargeAmount = Number(charge.amount ?? 0);
+  if (!(refunded > 0) || !(chargeAmount > 0)) return;
+  const { invoiceId, sessionIds } = await stripeChargeRefs(g, charge);
+  const refs = [invoiceId, ...sessionIds].filter((r): r is string => !!r);
+  if (!refs.length) {
+    console.warn(`[stripe webhook] refund ${refundId}: no invoice found for charge ${String(charge.id)}`);
+    return;
+  }
+  const [p] = await db()<{ id: string; amount_cents: number }[]>`
+    select id, amount_cents from payments
+    where provider = 'stripe' and (provider_ref in ${db()(refs)} or raw->'stripe'->>'invoice' in ${db()(refs)})
+    order by created_at limit 1
+  `;
+  if (!p) {
+    console.warn(`[stripe webhook] refund ${refundId}: no payment matches ${refs.join(", ")}`);
+    return;
+  }
+  // Scale to our USD amount, in case the charge was in another currency.
+  const cents = refunded >= chargeAmount ? p.amount_cents : Math.round((p.amount_cents * refunded) / chargeAmount);
+  await recordRefund(p.id, refundId, cents);
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BadgeDollarSign } from "lucide-react";
 import { requireActiveAffiliate } from "@/lib/affiliate/guard";
-import { listCommissions, releaseMatured } from "@/lib/affiliate/server";
+import { listCommissions, syncCommissions } from "@/lib/affiliate/server";
 import { COMMISSION_STATUS_LABELS, maskEmail, money, type CommissionStatus } from "@/lib/affiliate/shared";
 import { Badge, Card, EmptyState, PageHeader, Pagination, Time, pageParam, param } from "@/components/admin/ui";
 import { COMMISSION_TONE } from "@/components/admin/AffiliateTabs";
@@ -19,7 +19,7 @@ const FILTERS: { key: CommissionStatus | ""; label: string }[] = [
 
 export default async function AffiliateCommissionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const aff = await requireActiveAffiliate();
-  await releaseMatured();
+  await syncCommissions();
   const sp = await searchParams;
   const page = pageParam(sp.page);
   const status = (FILTERS.find((f) => f.key && f.key === param(sp.status))?.key || undefined) as CommissionStatus | undefined;
@@ -29,7 +29,7 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
     <>
       <PageHeader
         title="Commissions"
-        description="Every sale you earned from. New commissions are on hold for a while in case of refunds, then become ready to pay."
+        description="Every sale you earned from and your share of it. New commissions are on hold for a while in case of refunds, then become ready to pay."
       />
       <Card padded={false}>
         <div className="flex flex-wrap gap-2 border-b border-stone-100 px-5 py-3">
@@ -74,6 +74,9 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
                         </>
                       )}
                       {c.kind === "sale" && c.status === "rejected" && c.note && ` · ${c.note}`}
+                      {c.kind === "sale" && c.status !== "rejected" && c.refunded_cents > 0 && (
+                        <span className="text-rose-700"> · customer refunded {money(c.refunded_cents)}, {money(c.reversed_cents)} deducted</span>
+                      )}
                     </p>
                   </div>
                   <Badge tone={COMMISSION_TONE[c.status]}>{c.payout_status === "requested" ? "Requested" : COMMISSION_STATUS_LABELS[c.status]}</Badge>

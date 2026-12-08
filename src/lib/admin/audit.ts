@@ -23,6 +23,7 @@ export const AUDIT_ACTIONS = {
   "gateway.webhook": "Set up a webhook",
   "payment.approve": "Approved a payment",
   "payment.reject": "Rejected a payment",
+  "payment.refund": "Recorded a refund",
   "payment.verify_tx": "Verified a crypto payment",
   "ai.provider_create": "Added an AI provider",
   "ai.provider_update": "Changed an AI provider",

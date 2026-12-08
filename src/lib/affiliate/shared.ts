@@ -20,6 +20,9 @@ export const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
   paid: "Paid",
   rejected: "Rejected",
 };
+
+/** Percent with up to two decimals, e.g. 0.5 → "50%". */
+export const pct = (ratio: number) => `${trimNum(Math.round(ratio * 10_000) / 100)}%`;
 export const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
   requested: "Requested",
   paid: "Paid",
@@ -58,14 +61,15 @@ export interface ProgramSettings {
 export const DEFAULT_PROGRAM: ProgramSettings = {
   enabled: true,
   applicationsOpen: false,
-  terms: { type: "percent", value: 2000, recurring: "once", months: 12 },
+  // 50/50 revenue split: the affiliate keeps half of every payment their customers make.
+  terms: { type: "percent", value: 5000, recurring: "lifetime", months: 12 },
   cookieDays: 30,
   holdDays: 30,
   autoApprove: true,
   minPayoutCents: 5000,
   payoutMethods: ["PayPal", "Bank transfer", "USDT (TRC20)"],
   termsText:
-    "Share your links anywhere your audience is. Don't bid on JinWriter brand keywords, send spam, or refer yourself. Commissions are held for the hold period in case of refunds, then paid on request once you reach the minimum.",
+    "You earn 50% of every payment made by customers who sign up through your links, for as long as they stay subscribed. Share your links anywhere your audience is. Don't bid on JinWriter brand keywords, send spam, or refer yourself. Refunded or charged-back sales don't earn commission. Commissions are held for the hold period in case of refunds, then paid on request once you reach the minimum.",
 };
 
 export const CODE_RE = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;

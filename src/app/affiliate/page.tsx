@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeDollarSign, Clock, Handshake, MousePointerClick, UserPlus, Wallet } from "lucide-react";
+import { BadgeDollarSign, Clock, Handshake, MousePointerClick, Receipt, ShoppingCart, TrendingUp, UserPlus, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import {
   effectiveTerms,
@@ -7,13 +7,15 @@ import {
   getAffiliateStats,
   getDailyActivity,
   getProgram,
+  listCommissions,
   listLinks,
-  releaseMatured,
+  syncCommissions,
 } from "@/lib/affiliate/server";
-import { money, termsLabel } from "@/lib/affiliate/shared";
+import { COMMISSION_STATUS_LABELS, maskEmail, money, pct, termsLabel } from "@/lib/affiliate/shared";
 import { siteUrl } from "@/lib/billing/http";
 import { formatNumber } from "@/lib/admin/format";
-import { Card, StatCard } from "@/components/admin/ui";
+import { Badge, Card, EmptyState, StatCard, Time } from "@/components/admin/ui";
+import { COMMISSION_TONE } from "@/components/admin/AffiliateTabs";
 import SignupsChart from "@/components/admin/SignupsChart";
 import { ApplyForm, CopyLink } from "@/components/affiliate/AffiliateForms";
 
@@ -72,10 +74,19 @@ export default async function AffiliateHome() {
     );
   }
 
-  await releaseMatured();
-  const [stats, links, activity, site] = await Promise.all([getAffiliateStats(aff.id), listLinks(aff.id), getDailyActivity(aff.id, 30), siteUrl()]);
+  await syncCommissions();
+  const [stats, links, activity, recent, site] = await Promise.all([
+    getAffiliateStats(aff.id),
+    listLinks(aff.id),
+    getDailyActivity(aff.id, 30),
+    listCommissions(aff.id, { pageSize: 6 }),
+    siteUrl(),
+  ]);
   const main = links.find((l) => l.active);
   const terms = effectiveTerms(aff, program);
+  const share = terms.type === "percent" ? `${terms.value / 100}%` : money(terms.value);
+  const signupRate = stats.clicks ? pct(stats.signups / stats.clicks) : "—";
+  const buyRate = stats.signups ? pct(stats.customers / stats.signups) : "—";
 
   return (
     <>
@@ -93,7 +104,7 @@ export default async function AffiliateHome() {
       )}
 
       {main && (
-        <Card title="Your link" description={`Share it anywhere. Sign-ups within ${program.cookieDays} days of a click are credited to you.`}>
+        <Card title="Your link" description={`Share it anywhere. Anyone who signs up within ${program.cookieDays} days of clicking is your customer, and you earn on their payments.`}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
               <CopyLink url={`${site}/r/${main.code}`} />
@@ -106,20 +117,58 @@ export default async function AffiliateHome() {
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Clicks · 30 days" value={formatNumber(stats.clicks30)} icon={MousePointerClick} accent="sky" hint={`${formatNumber(stats.clicks)} all time`} />
-        <StatCard label="Sign-ups · 30 days" value={formatNumber(stats.signups30)} icon={UserPlus} hint={`${formatNumber(stats.signups)} all time · ${formatNumber(stats.customers)} paying`} />
-        <StatCard label="Earned" value={money(stats.earnedCents)} icon={BadgeDollarSign} accent="emerald" hint={`${money(stats.pendingCents)} on hold`} />
+        <StatCard
+          label="Sales you generated"
+          value={money(stats.salesCents)}
+          icon={ShoppingCart}
+          accent="sky"
+          hint={`${money(stats.sales30Cents)} in the last 30 days`}
+        />
+        <StatCard
+          label={terms.type === "percent" ? `Your earnings (${share})` : "Your earnings"}
+          value={money(stats.earnedCents)}
+          icon={BadgeDollarSign}
+          accent="emerald"
+          href="/affiliate/commissions"
+          hint={`${money(stats.earned30Cents)} in the last 30 days`}
+        />
         <StatCard
           label="Ready to pay"
           value={money(stats.balanceCents)}
           icon={Wallet}
           accent="amber"
           href="/affiliate/payouts"
-          hint={stats.requestedCents ? `${money(stats.requestedCents)} requested` : `${money(stats.paidCents)} paid so far`}
+          hint={`${money(stats.pendingCents)} on hold${stats.requestedCents ? ` · ${money(stats.requestedCents)} requested` : ""}`}
         />
+        <StatCard label="Paid to you" value={money(stats.paidCents)} icon={Receipt} href="/affiliate/payouts" hint="All payouts sent so far" />
       </div>
 
+      <Card title="Your funnel" description="All time. Clicks are unique visitors per day.">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { k: "Clicks", v: formatNumber(stats.clicks), sub: `${formatNumber(stats.clicks30)} in 30 days`, Icon: MousePointerClick },
+            { k: "Sign-ups", v: formatNumber(stats.signups), sub: `${signupRate} of clicks`, Icon: UserPlus },
+            { k: "Paying customers", v: formatNumber(stats.customers), sub: `${buyRate} of sign-ups`, Icon: TrendingUp },
+            { k: "Sales", v: formatNumber(stats.salesCount), sub: "Payments incl. renewals", Icon: ShoppingCart },
+          ].map(({ k, v, sub, Icon }) => (
+            <div key={k} className="rounded-lg bg-stone-50 px-4 py-3">
+              <dt className="flex items-center gap-1.5 text-[12.5px] text-stone-500">
+                <Icon size={13} aria-hidden="true" /> {k}
+              </dt>
+              <dd className="mt-1 text-[22px] font-medium tabular-nums text-stone-900">{v}</dd>
+              <dd className="text-[12px] text-stone-500">{sub}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Your earnings" description="Commission from sales per day, last 30 days (UTC).">
+          <SignupsChart data={activity.map((d) => ({ day: d.day, count: d.earned_cents }))} unit={{ one: "earned", many: "earned", title: "Earnings" }} money />
+        </Card>
+        <Card title="Sales you generated" description="What your customers paid per day, last 30 days (UTC).">
+          <SignupsChart data={activity.map((d) => ({ day: d.day, count: d.sales_cents }))} unit={{ one: "in sales", many: "in sales", title: "Sales" }} money />
+        </Card>
         <Card title="Clicks" description="Unique visitors per day, last 30 days (UTC).">
           <SignupsChart data={activity.map((d) => ({ day: d.day, count: d.clicks }))} unit={{ one: "click", many: "clicks", title: "Clicks" }} />
         </Card>
@@ -127,6 +176,50 @@ export default async function AffiliateHome() {
           <SignupsChart data={activity.map((d) => ({ day: d.day, count: d.signups }))} />
         </Card>
       </div>
+
+      <Card
+        title="Latest sales"
+        padded={false}
+        action={
+          <Link href="/affiliate/commissions" className="text-[13px] font-medium text-ink-700 hover:underline">
+            See all
+          </Link>
+        }
+      >
+        {recent.rows.length === 0 ? (
+          <EmptyState icon={ShoppingCart} title="No sales yet">When someone you referred pays, the sale and your share appear here.</EmptyState>
+        ) : (
+          <ul className="divide-y divide-stone-100">
+            {recent.rows.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] text-stone-900">
+                    {c.kind === "sale" ? (
+                      <>
+                        {c.renewal ? "Renewal" : "Sale"} of {money(c.sale_cents ?? 0)} · {c.customer_email ? maskEmail(c.customer_email) : "customer"}
+                      </>
+                    ) : (
+                      <>{c.amount_cents >= 0 ? "Bonus" : "Deduction"} · {c.note}</>
+                    )}
+                  </p>
+                  <p className="text-[12px] text-stone-500">
+                    <Time value={c.created_at} />
+                  </p>
+                </div>
+                <Badge tone={COMMISSION_TONE[c.status]}>{c.payout_status === "requested" ? "Requested" : COMMISSION_STATUS_LABELS[c.status]}</Badge>
+                <span
+                  className={`w-24 text-right text-[14px] font-medium tabular-nums ${
+                    c.status === "rejected" ? "text-stone-400 line-through" : c.amount_cents < 0 ? "text-rose-700" : "text-emerald-700"
+                  }`}
+                >
+                  {c.amount_cents >= 0 && c.status !== "rejected" ? "+" : ""}
+                  {money(c.amount_cents)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card title="How it works">
         <ol className="grid gap-4 text-[13.5px] text-stone-600 sm:grid-cols-3">

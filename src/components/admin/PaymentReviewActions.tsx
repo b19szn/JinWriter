@@ -1,6 +1,6 @@
 "use client";
 
-import { approvePayment, adminVerifyTx, checkPaymentNow, rejectPayment } from "@/app/actions/billing-admin";
+import { approvePayment, adminVerifyTx, checkPaymentNow, recordPaymentRefund, rejectPayment } from "@/app/actions/billing-admin";
 import { ActionButton, AdminForm, SubmitButton, inputClass } from "./actions-ui";
 
 /** Review tools for one open payment, depending on how it was paid. */
@@ -79,5 +79,32 @@ export default function PaymentReviewActions({
         </AdminForm>
       )}
     </div>
+  );
+}
+
+/** For a paid payment: record a refund or chargeback, which also takes back any affiliate commission on it. */
+export function RefundForm({ paymentId, remainingCents }: { paymentId: string; remainingCents: number }) {
+  if (remainingCents <= 0) return <p className="text-[13.5px] text-stone-600">This payment has been fully refunded.</p>;
+  return (
+    <AdminForm action={recordPaymentRefund} fields={{ paymentId }} className="space-y-2">
+      <label className="block text-[12.5px] text-stone-600" htmlFor="refund-amount">
+        Record a refund (USD)
+      </label>
+      <input
+        id="refund-amount"
+        name="amount"
+        required
+        inputMode="decimal"
+        defaultValue={(remainingCents / 100).toFixed(2)}
+        className={`${inputClass} tabular-nums`}
+      />
+      <p className="text-[11.5px] text-stone-500">
+        Use this after refunding in your payment provider (Stripe and Paddle refunds are recorded automatically). The referring
+        affiliate&apos;s commission is reduced by the same share. The customer&apos;s plan isn&apos;t changed.
+      </p>
+      <SubmitButton size="sm" variant="danger-outline">
+        Record refund
+      </SubmitButton>
+    </AdminForm>
   );
 }

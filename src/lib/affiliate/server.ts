@@ -140,22 +140,24 @@ export function visitorId(ip: string, ua: string): string {
 export const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|curl|wget|python|headless/i;
 
 /**
- * Called when someone signs up: credits the affiliate whose link they came from.
- * Silent on any problem so sign-up never fails because of tracking.
+ * Called just before a new account is created: returns the affiliate (and link) whose tracking
+ * cookie this visitor carries, so the credit is saved in the same insert as the account itself.
+ * Returns null on any problem, so sign-up never fails because of tracking.
  */
-export async function attributeSignup(userId: string, linkId: string | undefined): Promise<void> {
-  if (!linkId || !/^[0-9a-f-]{36}$/i.test(linkId)) return;
+export async function resolveReferral(linkId: string | undefined): Promise<{ affiliateId: string; linkId: string } | null> {
+  if (!linkId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(linkId)) return null;
   try {
     const program = await getProgram();
-    if (!program.enabled) return;
-    await db()`
-      update users u set referred_by = l.affiliate_id, referred_link_id = l.id, referred_at = now()
-      from affiliate_links l join affiliates a on a.id = l.affiliate_id
-      where u.id = ${userId} and u.referred_by is null and l.id = ${linkId}
-        and a.status = 'active' and a.user_id <> ${userId}
+    if (!program.enabled) return null;
+    // The link may have been turned off since the click; the visitor still came from this affiliate.
+    const [row] = await db()<{ affiliate_id: string; link_id: string }[]>`
+      select l.affiliate_id, l.id as link_id from affiliate_links l join affiliates a on a.id = l.affiliate_id
+      where l.id = ${linkId} and a.status = 'active'
     `;
+    return row ? { affiliateId: row.affiliate_id, linkId: row.link_id } : null;
   } catch (err) {
-    console.error("[affiliate] Could not attribute sign-up", err);
+    console.error("[affiliate] Could not resolve referral cookie", linkId, err);
+    return null;
   }
 }
 
@@ -163,63 +165,163 @@ export async function attributeSignup(userId: string, linkId: string | undefined
 
 interface PaymentAffRow {
   payment_id: string;
-  user_id: string;
+  status: string;
+  user_id: string | null;
   amount_cents: number;
-  referred_at: Date | string | null;
-  aff: AffiliateRow;
+  paid_at: Date | null;
+  refunded_cents: number;
+  referred_by: string | null;
+  referred_at: Date | null;
+  aff: AffiliateRow | null;
 }
 
 /**
  * Records the commission for a paid payment, if the customer was referred by an active
  * affiliate and the terms cover this payment. Runs inside the payment's transaction (in a
  * savepoint), so it happens exactly once and can never block the payment itself.
+ *
+ * Every decision (commission or not) is stamped on the payment as affiliate_checked_at. If anything
+ * fails, the stamp is rolled back with the savepoint and retryUncheckedPayments() tries again later,
+ * so a referred sale can't be lost to a temporary error.
  */
 export async function recordCommission(sql: Tx, paymentId: string): Promise<void> {
   try {
     await sql.savepoint(async (sp) => {
-      const rows = await sp<PaymentAffRow[]>`
-        select p.id as payment_id, p.user_id, p.amount_cents, u.referred_at, row_to_json(a.*) as aff
+      const [r] = await sp<PaymentAffRow[]>`
+        select p.id as payment_id, p.status, p.user_id, p.amount_cents, p.paid_at, p.refunded_cents, u.referred_by, u.referred_at,
+               case when a.id is null then null else row_to_json(a.*) end as aff
         from payments p
-        join users u on u.id = p.user_id
-        join affiliates a on a.id = u.referred_by
-        where p.id = ${paymentId} and p.status = 'paid'
+        left join users u on u.id = p.user_id
+        left join affiliates a on a.id = u.referred_by
+        where p.id = ${paymentId}
       `;
-      const r = rows[0];
-      if (!r || r.amount_cents <= 0) return;
-      const aff = r.aff;
-      if (aff.status !== "active" || aff.user_id === r.user_id) return;
-
-      const program = await readProgram(sp);
-      if (!program.enabled) return;
-      const terms = effectiveTerms(aff, program);
-
-      if (terms.recurring === "once") {
-        const prior = await sp`
-          select 1 from affiliate_commissions
-          where affiliate_id = ${aff.id} and referred_user_id = ${r.user_id} and kind = 'sale' and status <> 'rejected' limit 1
-        `;
-        if (prior.length) return;
-      } else if (terms.recurring === "months" && r.referred_at) {
-        const until = new Date(r.referred_at);
-        until.setUTCMonth(until.getUTCMonth() + terms.months);
-        if (until < new Date()) return;
-      }
-
-      const amount =
-        terms.type === "percent" ? Math.round((r.amount_cents * terms.value) / 10_000) : Math.min(terms.value, r.amount_cents);
-      if (amount <= 0) return;
-
-      await sp`
-        insert into affiliate_commissions (affiliate_id, payment_id, referred_user_id, kind, amount_cents, sale_cents,
-                                           rate_label, status, available_at)
-        values (${aff.id}, ${r.payment_id}, ${r.user_id}, 'sale', ${amount}, ${r.amount_cents}, ${rateLabel(terms)},
-                'pending', now() + make_interval(days => ${program.holdDays}))
-        on conflict (payment_id) do nothing
-      `;
+      if (!r || r.status !== "paid") return; // not paid (yet): nothing to decide
+      await decideCommission(sp, r);
+      // Recorded late (by the retry) on a payment that has since been refunded: take that part back too.
+      if (r.refunded_cents > 0) await reverseCommission(sp, r.payment_id);
+      await sp`update payments set affiliate_checked_at = now() where id = ${paymentId}`;
     });
   } catch (err) {
-    console.error("[affiliate] Could not record commission for payment", paymentId, err);
+    console.error("[affiliate] Could not record commission for payment (will retry)", paymentId, err);
   }
+}
+
+async function decideCommission(sp: SqlLike, r: PaymentAffRow): Promise<void> {
+  const aff = r.aff;
+  if (!aff || !r.user_id || r.amount_cents <= 0) return;
+  if (aff.status !== "active" || aff.user_id === r.user_id) return;
+  const paidAt = r.paid_at ? new Date(r.paid_at) : new Date();
+  // Only payments made after the customer was credited to this affiliate count.
+  if (r.referred_at && paidAt.getTime() < new Date(r.referred_at).getTime() - 60_000) return;
+
+  const program = await readProgram(sp);
+  if (!program.enabled) return;
+  const terms = effectiveTerms(aff, program);
+
+  if (terms.recurring === "once") {
+    const prior = await sp`
+      select 1 from affiliate_commissions
+      where affiliate_id = ${aff.id} and referred_user_id = ${r.user_id} and kind = 'sale' and status <> 'rejected' limit 1
+    `;
+    if (prior.length) return;
+  } else if (terms.recurring === "months" && r.referred_at) {
+    const until = new Date(r.referred_at);
+    until.setUTCMonth(until.getUTCMonth() + terms.months);
+    if (until < paidAt) return;
+  }
+
+  const amount = commissionFor(terms, r.amount_cents);
+  if (amount <= 0) return;
+
+  await sp`
+    insert into affiliate_commissions (affiliate_id, payment_id, referred_user_id, kind, amount_cents, sale_cents,
+                                       rate_label, status, available_at)
+    values (${aff.id}, ${r.payment_id}, ${r.user_id}, 'sale', ${amount}, ${r.amount_cents}, ${rateLabel(terms)},
+            'pending', now() + make_interval(days => ${program.holdDays}))
+    on conflict (payment_id) do nothing
+  `;
+}
+
+/** The affiliate's share of a sale, in cents. Half a cent rounds in the affiliate's favour. */
+export function commissionFor(terms: CommissionTerms, saleCents: number): number {
+  if (saleCents <= 0) return 0;
+  return terms.type === "percent" ? Math.round((saleCents * terms.value) / 10_000) : Math.min(terms.value, saleCents);
+}
+
+/**
+ * Safety net: paid payments whose commission decision never got saved (e.g. the database hiccuped
+ * mid-payment) are decided now. Cheap when there's nothing to do; runs on affiliate and admin pages.
+ */
+export async function retryUncheckedPayments(limit = 50): Promise<void> {
+  try {
+    const ids = await db()<{ id: string }[]>`
+      select id from payments where status = 'paid' and affiliate_checked_at is null
+      order by paid_at nulls first limit ${limit}
+    `;
+    for (const { id } of ids) {
+      await db().begin(async (sql) => {
+        // Skip a payment another request is completing right now; it records its own commission.
+        const [p] = await sql`select id from payments where id = ${id} and affiliate_checked_at is null for update skip locked`;
+        if (p) await recordCommission(sql, id);
+      });
+    }
+  } catch (err) {
+    console.error("[affiliate] Could not retry unchecked payments", err);
+  }
+}
+
+/** Keeps commissions up to date: records any missed ones, then releases those past their hold. */
+export async function syncCommissions(): Promise<void> {
+  await retryUncheckedPayments();
+  await releaseMatured();
+}
+
+/**
+ * Takes back the commission on a (partly) refunded or charged-back payment, in proportion to the
+ * amount refunded. Safe to call again with a bigger refund: only the difference is taken back.
+ * - Not yet paid out and fully refunded: the commission is rejected.
+ * - Otherwise: a deduction is added, which comes out of the affiliate's next payout.
+ */
+export async function reverseCommission(sql: Tx, paymentId: string): Promise<void> {
+  const [c] = await sql<{
+    id: string;
+    affiliate_id: string;
+    amount_cents: number;
+    sale_cents: number | null;
+    reversed_cents: number;
+    status: CommissionStatus;
+    payout_id: string | null;
+    refunded_cents: number;
+    ref: string;
+  }[]>`
+    select c.id, c.affiliate_id, c.amount_cents, c.sale_cents, c.reversed_cents, c.status, c.payout_id, p.refunded_cents, p.ref
+    from affiliate_commissions c join payments p on p.id = c.payment_id
+    where c.payment_id = ${paymentId} and c.kind = 'sale'
+    for update of c
+  `;
+  if (!c || c.status === "rejected" || c.amount_cents <= 0) return;
+  const sale = c.sale_cents && c.sale_cents > 0 ? c.sale_cents : c.amount_cents;
+  const refunded = Math.min(Math.max(c.refunded_cents, 0), sale);
+  const target = refunded >= sale ? c.amount_cents : Math.round((c.amount_cents * refunded) / sale);
+  const delta = target - c.reversed_cents;
+  if (delta <= 0) return;
+
+  const fullyRefunded = target >= c.amount_cents;
+  const untouched = (c.status === "pending" || c.status === "approved") && !c.payout_id && c.reversed_cents === 0;
+  if (fullyRefunded && untouched) {
+    await sql`
+      update affiliate_commissions set status = 'rejected', reversed_cents = ${target}, updated_at = now(),
+        note = ${`Refunded (${c.ref})`}
+      where id = ${c.id}
+    `;
+    return;
+  }
+  await sql`update affiliate_commissions set reversed_cents = ${target}, updated_at = now() where id = ${c.id}`;
+  await sql`
+    insert into affiliate_commissions (affiliate_id, kind, amount_cents, status, note)
+    values (${c.affiliate_id}, 'adjustment', ${-delta}, 'approved',
+            ${`${fullyRefunded ? "Refund" : "Partial refund"} of sale ${c.ref}`})
+  `;
 }
 
 // ── Stats and lists ─────────────────────────────────────────────────────────
@@ -230,29 +332,43 @@ export interface AffiliateStats {
   signups: number;
   signups30: number;
   customers: number;
+  /** What customers you referred paid (after refunds), on sales that earned you commission. */
   salesCents: number;
+  sales30Cents: number;
+  salesCount: number;
   pendingCents: number;
-  balanceCents: number; // approved, not yet in a payout
+  balanceCents: number; // approved, not yet in a payout (deductions included)
   requestedCents: number; // in an open payout request
   paidCents: number;
-  earnedCents: number; // everything not rejected
+  earnedCents: number; // everything not rejected, after refund deductions
+  earned30Cents: number;
 }
 
 export async function getAffiliateStats(affiliateId: string): Promise<AffiliateStats> {
   const [row] = await db()<AffiliateStats[]>`
+    with sales as (
+      select c.referred_user_id, c.created_at,
+             greatest(coalesce(c.sale_cents, 0) - least(coalesce(p.refunded_cents, 0), coalesce(c.sale_cents, 0)), 0) as net
+      from affiliate_commissions c left join payments p on p.id = c.payment_id
+      where c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'
+    )
     select
       (select count(*)::int from affiliate_clicks where affiliate_id = ${affiliateId}) as clicks,
       (select count(*)::int from affiliate_clicks where affiliate_id = ${affiliateId} and created_at > now() - interval '30 days') as "clicks30",
       (select count(*)::int from users where referred_by = ${affiliateId}) as signups,
       (select count(*)::int from users where referred_by = ${affiliateId} and referred_at > now() - interval '30 days') as "signups30",
-      (select count(distinct referred_user_id)::int from affiliate_commissions where affiliate_id = ${affiliateId} and kind = 'sale' and status <> 'rejected') as customers,
-      coalesce((select sum(sale_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and kind = 'sale' and status <> 'rejected'), 0)::int as "salesCents",
+      (select count(distinct referred_user_id)::int from sales) as customers,
+      (select count(*)::int from sales) as "salesCount",
+      coalesce((select sum(net) from sales), 0)::int as "salesCents",
+      coalesce((select sum(net) from sales where created_at > now() - interval '30 days'), 0)::int as "sales30Cents",
       coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status = 'pending'), 0)::int as "pendingCents",
       coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status = 'approved' and payout_id is null), 0)::int as "balanceCents",
       coalesce((select sum(c.amount_cents) from affiliate_commissions c join affiliate_payouts p on p.id = c.payout_id
                 where c.affiliate_id = ${affiliateId} and p.status = 'requested'), 0)::int as "requestedCents",
       coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status = 'paid'), 0)::int as "paidCents",
-      coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status <> 'rejected'), 0)::int as "earnedCents"
+      coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status <> 'rejected'), 0)::int as "earnedCents",
+      coalesce((select sum(amount_cents) from affiliate_commissions where affiliate_id = ${affiliateId} and status <> 'rejected'
+                and created_at > now() - interval '30 days'), 0)::int as "earned30Cents"
   `;
   return row;
 }
@@ -267,6 +383,7 @@ export interface LinkRow {
   clicks: number;
   signups: number;
   customers: number;
+  sales_cents: number;
   earned_cents: number;
 }
 
@@ -274,11 +391,14 @@ export async function listLinks(affiliateId: string): Promise<LinkRow[]> {
   return db()<LinkRow[]>`
     select l.id, l.code, l.label, l.destination, l.active, l.created_at,
       (select count(*)::int from affiliate_clicks c where c.link_id = l.id) as clicks,
-      (select count(*)::int from users u where u.referred_link_id = l.id) as signups,
+      (select count(*)::int from users u where u.referred_link_id = l.id and u.referred_by = ${affiliateId}) as signups,
       (select count(distinct c.referred_user_id)::int from affiliate_commissions c join users u on u.id = c.referred_user_id
-        where u.referred_link_id = l.id and c.kind = 'sale' and c.status <> 'rejected') as customers,
-      coalesce((select sum(c.amount_cents) from affiliate_commissions c join users u on u.id = c.referred_user_id
-        where u.referred_link_id = l.id and c.status <> 'rejected'), 0)::int as earned_cents
+        where u.referred_link_id = l.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected') as customers,
+      coalesce((select sum(greatest(coalesce(c.sale_cents, 0) - least(coalesce(p.refunded_cents, 0), coalesce(c.sale_cents, 0)), 0))
+        from affiliate_commissions c join users u on u.id = c.referred_user_id left join payments p on p.id = c.payment_id
+        where u.referred_link_id = l.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'), 0)::int as sales_cents,
+      coalesce((select sum(c.amount_cents - c.reversed_cents) from affiliate_commissions c join users u on u.id = c.referred_user_id
+        where u.referred_link_id = l.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'), 0)::int as earned_cents
     from affiliate_links l where l.affiliate_id = ${affiliateId}
     order by l.created_at
   `;
@@ -287,7 +407,6 @@ export async function listLinks(affiliateId: string): Promise<LinkRow[]> {
 export interface ReferralRow {
   id: string;
   email: string;
-  name: string;
   referred_at: Date | null;
   link_code: string | null;
   plan_id: string;
@@ -299,10 +418,12 @@ export interface ReferralRow {
 export async function listReferrals(affiliateId: string, page = 1, pageSize = 25): Promise<{ rows: ReferralRow[]; total: number }> {
   const [rows, [{ total }]] = await Promise.all([
     db()<ReferralRow[]>`
-      select u.id, u.email, u.name, u.referred_at, l.code as link_code, u.plan_id,
+      select u.id, u.email, u.referred_at, l.code as link_code, u.plan_id,
         (u.plan_id <> 'free' and (u.plan_expires_at is null or u.plan_expires_at > now())) as paid_plan,
-        coalesce((select sum(sale_cents) from affiliate_commissions c where c.referred_user_id = u.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'), 0)::int as sales_cents,
-        coalesce((select sum(amount_cents) from affiliate_commissions c where c.referred_user_id = u.id and c.affiliate_id = ${affiliateId} and c.status <> 'rejected'), 0)::int as earned_cents
+        coalesce((select sum(greatest(coalesce(c.sale_cents, 0) - least(coalesce(p.refunded_cents, 0), coalesce(c.sale_cents, 0)), 0))
+          from affiliate_commissions c left join payments p on p.id = c.payment_id
+          where c.referred_user_id = u.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'), 0)::int as sales_cents,
+        coalesce((select sum(c.amount_cents - c.reversed_cents) from affiliate_commissions c where c.referred_user_id = u.id and c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'), 0)::int as earned_cents
       from users u left join affiliate_links l on l.id = u.referred_link_id
       where u.referred_by = ${affiliateId}
       order by u.referred_at desc nulls last
@@ -329,6 +450,8 @@ export interface CommissionRow {
   plan_id: string | null;
   payment_ref: string | null;
   renewal: boolean;
+  reversed_cents: number;
+  refunded_cents: number;
 }
 
 export async function listCommissions(
@@ -342,7 +465,7 @@ export async function listCommissions(
     db()<CommissionRow[]>`
       select c.id, c.kind, c.amount_cents, c.sale_cents, c.rate_label, c.status, c.available_at, c.note, c.created_at,
              c.payout_id, po.status as payout_status, u.email as customer_email, p.plan_id, p.ref as payment_ref,
-             coalesce((p.raw->>'renewal')::boolean, false) as renewal
+             coalesce((p.raw->>'renewal')::boolean, false) as renewal, c.reversed_cents, coalesce(p.refunded_cents, 0)::int as refunded_cents
       from affiliate_commissions c
       left join users u on u.id = c.referred_user_id
       left join payments p on p.id = c.payment_id
@@ -380,16 +503,32 @@ export async function listPayouts(affiliateId: string, limit = 50): Promise<Payo
   `;
 }
 
-/** Daily clicks and sign-ups for the last `days` days (UTC), oldest first. */
-export async function getDailyActivity(affiliateId: string, days = 30): Promise<{ day: string; clicks: number; signups: number }[]> {
-  return db()<{ day: string; clicks: number; signups: number }[]>`
-    select to_char(d, 'YYYY-MM-DD') as day,
+export interface DailyActivity {
+  day: string;
+  clicks: number;
+  signups: number;
+  sales_cents: number;
+  earned_cents: number;
+}
+
+/** Daily clicks, sign-ups, sales and earnings for the last `days` days (UTC), oldest first. */
+export async function getDailyActivity(affiliateId: string, days = 30): Promise<DailyActivity[]> {
+  return db()<DailyActivity[]>`
+    select to_char(d.t at time zone 'utc', 'YYYY-MM-DD') as day,
       (select count(*)::int from affiliate_clicks c where c.affiliate_id = ${affiliateId}
-         and c.created_at >= d and c.created_at < d + interval '1 day') as clicks,
+         and c.created_at >= d.t and c.created_at < d.t + interval '1 day') as clicks,
       (select count(*)::int from users u where u.referred_by = ${affiliateId}
-         and u.referred_at >= d and u.referred_at < d + interval '1 day') as signups
-    from generate_series((now() at time zone 'utc')::date - ${days - 1}::int, (now() at time zone 'utc')::date, interval '1 day') d
-    order by d
+         and u.referred_at >= d.t and u.referred_at < d.t + interval '1 day') as signups,
+      coalesce((select sum(greatest(coalesce(c.sale_cents, 0) - least(coalesce(p.refunded_cents, 0), coalesce(c.sale_cents, 0)), 0))
+         from affiliate_commissions c left join payments p on p.id = c.payment_id
+         where c.affiliate_id = ${affiliateId} and c.kind = 'sale' and c.status <> 'rejected'
+           and c.created_at >= d.t and c.created_at < d.t + interval '1 day'), 0)::int as sales_cents,
+      coalesce((select sum(greatest(c.amount_cents - c.reversed_cents, 0)) from affiliate_commissions c where c.affiliate_id = ${affiliateId}
+         and c.kind = 'sale' and c.status <> 'rejected' and c.created_at >= d.t and c.created_at < d.t + interval '1 day'), 0)::int as earned_cents
+    -- Each day starts at UTC midnight, whatever the database session's time zone is.
+    from (select g at time zone 'utc' as t
+          from generate_series(((now() at time zone 'utc')::date - ${days - 1}::int)::timestamp, (now() at time zone 'utc')::date::timestamp, interval '1 day') g) d
+    order by d.t
   `;
 }
 
