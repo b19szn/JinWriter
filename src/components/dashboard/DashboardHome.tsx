@@ -81,7 +81,7 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
   });
 
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto">
+    <div className="relative min-w-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:py-12">
         {/* ── Header ── */}
         <header className="flex flex-wrap items-end justify-between gap-4 pb-2">

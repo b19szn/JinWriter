@@ -30,7 +30,7 @@ export default function ActivityChart({ days }: { days: Day[] }) {
   const H = 216;
 
   return (
-    <div>
+    <div className="relative">
       {/* Legend */}
       <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-stone-600">
         {SERIES.map((s) => (
