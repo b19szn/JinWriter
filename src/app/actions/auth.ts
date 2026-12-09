@@ -58,17 +58,19 @@ export async function signUp(_prev: AuthFormState | undefined, form: FormData): 
 export async function signIn(_prev: AuthFormState | undefined, form: FormData): Promise<AuthFormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  const wrong = { error: "Incorrect email or password.", email };
+  const wrong = { error: "Incorrect email or password. If you signed up with Google, use Continue with Google.", email };
 
   if (!email || !password) return { error: "Enter your email and password.", email };
 
   const rows = await db()<
-    { id: string; password_hash: string; locked_until: Date | null; suspended_at: Date | null }[]
+    { id: string; password_hash: string | null; locked_until: Date | null; suspended_at: Date | null }[]
   >`
     select id, password_hash, locked_until, suspended_at from users where email = ${email}
   `;
   const user = rows[0];
-  if (!user) {
+  // Accounts created with Google have no password: treat them like an unknown email, so this
+  // can't reveal which addresses have accounts. The error mentions Google for those people.
+  if (!user || !user.password_hash) {
     await burnPasswordCheck(password);
     return wrong;
   }

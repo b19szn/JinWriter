@@ -16,6 +16,7 @@ export const AUDIT_ACTIONS = {
   "session.revoke": "Revoked a session",
   "sessions.purge_expired": "Cleared expired sessions",
   "settings.update": "Changed site settings",
+  "auth.google_update": "Changed Google sign-in",
   "user.set_plan": "Changed plan",
   "plan.update": "Edited a plan",
   "plan.create": "Added a plan",

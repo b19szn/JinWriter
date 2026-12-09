@@ -382,3 +382,10 @@ do $$ begin
     insert into site_settings (key, value) values ('affiliate_split_50_applied', 'true'::jsonb);
   end if;
 end $$;
+
+-- ---- Google sign-in ----
+-- Accounts created with Google have no password until the owner (or an admin) sets one.
+alter table users alter column password_hash drop not null;
+-- Google's stable account id ("sub"). Links a Google account to exactly one JinWriter user.
+alter table users add column if not exists google_sub text;
+create unique index if not exists users_google_sub_idx on users (google_sub) where google_sub is not null;
