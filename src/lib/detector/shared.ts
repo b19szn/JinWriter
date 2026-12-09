@@ -19,8 +19,9 @@ export interface DetectorAdminView {
   externalKey: { set: boolean; hint: string };
 }
 
-/** The public names of the three engines. Customers never see which vendor is behind one. */
+/** The public names of the engines. Customers never see which vendor is behind one. */
 export const ENGINE_LABELS = {
+  classifier: "Deep-learning classifier",
   stylometry: "Stylometric analysis",
   judge: "Neural forensic judge",
   external: "Reference classifier",

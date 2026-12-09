@@ -107,7 +107,7 @@ export default function AIDetectorWorkspace() {
           <div>
             <h1 className="text-[24px] sm:text-[28px] font-medium text-stone-900 leading-tight">AI Detector</h1>
             <p className="mt-1 text-[13.5px] text-stone-500">
-              Three independent engines (stylometry, a neural forensic judge and a reference classifier) score your text and highlight every AI-like sentence.
+              A trained deep-learning classifier, backed by stylometry and a neural forensic judge, scores your text and highlights every AI-like sentence.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-stone-500">

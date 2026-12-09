@@ -14,7 +14,7 @@ export default function DetectorSettings({ config, models }: { config: DetectorA
   const [externalKind, setExternalKind] = useState<ExternalKind>(config.externalKind);
   const defaultModel = models.find((m) => m.enabled && m.isDefault) ?? models.find((m) => m.enabled);
   const judgeMissing = judge !== "auto" && judge !== "off" && !models.some((m) => m.id === judge);
-  const engines = 1 + (judge === "off" || (judge === "auto" && !defaultModel) ? 0 : 1) + (config.externalKind !== "none" && config.externalKey.set ? 1 : 0);
+  const engines = 2 + (judge === "off" || (judge === "auto" && !defaultModel) ? 0 : 1) + (config.externalKind !== "none" && config.externalKey.set ? 1 : 0);
 
   return (
     <section className="rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
@@ -26,10 +26,10 @@ export default function DetectorSettings({ config, models }: { config: DetectorA
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">AI Detector</h2>
-              <Badge tone={engines === 3 ? "green" : engines === 2 ? "neutral" : "amber"}>{engines} of 3 engines on</Badge>
+              <Badge tone={engines >= 3 ? "green" : "neutral"}>{engines} of 4 engines on</Badge>
             </div>
             <p className="mt-0.5 text-[13px] text-stone-500">
-              The built-in stylometric engine always runs. Add a neural judge and a reference classifier for the most accurate scores.
+              The built-in deep-learning classifier and stylometric engine always run, and the classifier does most of the work. A neural judge and a paid reference classifier add second opinions.
               Customers only see the generic engine names.
             </p>
           </div>
