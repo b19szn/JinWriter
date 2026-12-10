@@ -40,6 +40,17 @@
   --color-ink-950: #121733;
 }
 
+/* Page scale. The design reads best at 110% on desktop and laptop screens, so the whole page is
+   zoomed there (phones and tablets keep 100%). Full-height layouts divide by the zoom so they
+   still fit the window exactly instead of overflowing it. */
+:root { --page-zoom: 1; }
+@media (width >= 64rem) {
+  :root { --page-zoom: 1.1; }
+  html { zoom: var(--page-zoom); }
+}
+.h-screen { height: calc(100vh / var(--page-zoom)); }
+.min-h-screen { min-height: calc(100vh / var(--page-zoom)); }
+
 /* Main Theme Base */
 body {
   background: var(--color-paper);

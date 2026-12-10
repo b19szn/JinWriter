@@ -42,7 +42,7 @@ export default function SignupsChart({
   const shown = active !== null ? data[active] : null;
 
   return (
-    <figure>
+    <figure className="relative">
       <div className="relative flex h-48 gap-3">
         {/* Y axis labels */}
         <div className={`relative ${money ? "w-10" : "w-6"} shrink-0 text-right text-[11px] tabular-nums text-stone-400`} aria-hidden="true">
