@@ -7,6 +7,7 @@ import { Handshake, LogOut, ShieldCheck } from "lucide-react";
 import { useCurrentUser } from "@/components/auth/UserProvider";
 import { signOut } from "@/app/actions/auth";
 import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { NAV_WORKSPACE, NAV_ACCOUNT, NAV_HELP } from "@/lib/constants";
 
 export default function Header() {
@@ -64,6 +65,8 @@ export default function Header() {
               {!user.plan.paid && <span className="font-medium text-ink-700">Upgrade</span>}
             </Link>
           )}
+
+          <ThemeToggle className="-mr-2" />
 
           <div className="relative">
             <button

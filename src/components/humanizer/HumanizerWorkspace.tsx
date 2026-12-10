@@ -215,7 +215,7 @@ export default function HumanizerWorkspace() {
               </div>
 
               {/* Output */}
-              <section className="flex min-h-[460px] flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_#e7e5e4,0_20px_40px_-28px_rgba(28,25,23,0.25)]">
+              <section className="flex min-h-[460px] flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_var(--color-stone-200),0_20px_40px_-28px_rgba(28,25,23,0.25)]">
                 <div className="flex items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/50 px-6 py-5">
                   <h2 className="flex items-center gap-2 text-[16px] font-semibold text-stone-900">
                     <ShieldCheck size={16} className="text-emerald-600" />

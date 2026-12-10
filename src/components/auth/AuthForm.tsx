@@ -38,7 +38,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
   return (
     <form
       action={action}
-      className="w-full max-w-sm space-y-4 rounded-lg border border-stone-200 bg-white p-6 sm:p-7 shadow-[0_1px_0_#e7e5e4,0_20px_40px_-28px_rgba(28,25,23,0.25)]"
+      className="w-full max-w-sm space-y-4 rounded-lg border border-stone-200 bg-white p-6 sm:p-7 shadow-[0_1px_0_var(--color-stone-200),0_20px_40px_-28px_rgba(28,25,23,0.25)]"
     >
       {next && <input type="hidden" name="next" value={next} />}
 

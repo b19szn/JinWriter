@@ -59,7 +59,7 @@ export default function TextEditor({ text, onTextChange, onHumanize, isHumanizin
   ];
 
   return (
-    <div className="flex flex-1 flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_#e7e5e4,0_20px_40px_-28px_rgba(28,25,23,0.25)]">
+    <div className="flex flex-1 flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_var(--color-stone-200),0_20px_40px_-28px_rgba(28,25,23,0.25)]">
       {/* Hero Header */}
       <div className="flex flex-col border-b border-stone-200 px-6 py-5 bg-stone-50/50">
         <h2 className="text-[16px] font-semibold text-stone-900 flex items-center gap-2">

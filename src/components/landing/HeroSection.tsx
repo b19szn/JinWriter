@@ -98,7 +98,7 @@ export default function HeroSection() {
         </div>
 
         {/* Demo: a document card with a live verdict strip */}
-        <div className="mt-16 mx-auto max-w-3xl text-left rounded-lg border border-stone-200 bg-white shadow-[0_1px_0_#e7e5e4,0_24px_48px_-24px_rgba(28,25,23,0.18)]">
+        <div className="mt-16 mx-auto max-w-3xl text-left rounded-lg border border-stone-200 bg-white shadow-[0_1px_0_var(--color-stone-200),0_24px_48px_-24px_rgba(28,25,23,0.18)]">
           <div className="flex items-center justify-between border-b border-stone-100 px-6 py-3">
             <span className="text-[12px] font-medium uppercase tracking-wider text-stone-400">
               Deep Scan Analysis

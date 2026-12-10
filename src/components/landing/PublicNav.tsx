@@ -5,6 +5,7 @@ import { useSignedIn } from "@/lib/auth/useSignedIn";
 import { Menu, X, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
@@ -37,6 +38,7 @@ export default function PublicNav() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2">
+            <ThemeToggle className="h-9 w-9" />
             {signedIn && (<>
               <Link
                 href="/dashboard"
@@ -62,13 +64,16 @@ export default function PublicNav() {
             </>)}
           </div>
 
-          <button
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-600 hover:bg-stone-100"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          <div className="md:hidden flex items-center gap-1">
+            <ThemeToggle className="h-9 w-9" />
+            <button
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-600 hover:bg-stone-100"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
         <div className="h-px bg-gradient-to-r from-transparent via-stone-300 to-transparent" />
       </header>

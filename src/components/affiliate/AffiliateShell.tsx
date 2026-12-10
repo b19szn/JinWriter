@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, LogOut } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { signOut } from "@/app/actions/auth";
 
 const TABS = [
@@ -42,6 +43,7 @@ export default function AffiliateShell({
             <span className="hidden max-w-[200px] truncate px-2 text-[12.5px] text-stone-500 md:inline" title={user.email}>
               {user.name}
             </span>
+            <ThemeToggle className="rounded-md" />
             <form action={signOut}>
               <button type="submit" className="rounded-md p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800" aria-label="Sign out" title="Sign out">
                 <LogOut size={15} />

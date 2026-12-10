@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { signOut } from "@/app/actions/auth";
 import { Avatar } from "./ui";
 
@@ -128,6 +129,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
           <p className="truncate text-[12.5px] font-medium text-stone-900">{admin.name}</p>
           <p className="truncate text-[11.5px] text-stone-500">{admin.email}</p>
         </div>
+        <ThemeToggle className="h-7 w-7 rounded-md" />
         <form action={signOut}>
           <button
             type="submit"
@@ -189,14 +191,17 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
         {/* Mobile top bar */}
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-stone-200 bg-white/80 px-4 lg:hidden">
           {brand}
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="rounded-md p-2 text-stone-600 hover:bg-stone-100"
-            aria-label="Open menu"
-            aria-expanded={drawerOpen}
-          >
-            <Menu size={20} />
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle className="h-9 w-9 rounded-md" />
+            <button
+              onClick={() => setDrawerOpen(true)}
+              className="rounded-md p-2 text-stone-600 hover:bg-stone-100"
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+            >
+              <Menu size={20} />
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto">

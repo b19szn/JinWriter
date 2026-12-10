@@ -20,8 +20,12 @@
   --color-warning: #f59e0b;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-heading: var(--font-display-src), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
 
-  /* JinWriter "Ink & Paper" brand tokens */
+/* JinWriter "Ink & Paper" brand tokens. Not inline, so utilities read them through CSS
+   variables and the dark theme below can swap them. */
+@theme {
   --color-paper: #f7f5f0;
   --color-ink-50: #f2f5fb;
   --color-ink-100: #e3e9f6;
@@ -34,13 +38,12 @@
   --color-ink-800: #263264;
   --color-ink-900: #1d264d;
   --color-ink-950: #121733;
-  --font-mono: var(--font-geist-mono), monospace;
 }
 
 /* Main Theme Base */
 body {
   background: var(--color-paper);
-  color: #1c1917;
+  color: var(--color-stone-900);
   font-family: var(--font-sans);
   min-height: 100%;
   overflow-x: hidden;
@@ -48,7 +51,11 @@ body {
 
 ::selection {
   background: rgba(58, 79, 152, 0.18);
-  color: #1c1917;
+  color: var(--color-stone-900);
+}
+
+:root[data-theme="dark"] ::selection {
+  background: rgba(125, 150, 230, 0.35);
 }
 
 /* Editorial display type for page-level headings */
@@ -64,7 +71,7 @@ body {
 /* Custom Webkit Scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #e7e5e4 transparent;
+  scrollbar-color: var(--color-stone-200) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -77,13 +84,140 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #e7e5e4;
+  background-color: var(--color-stone-200);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #d6d3d1;
+  background-color: var(--color-stone-300);
 }
+
+/* ── Dark theme ──────────────────────────────────────────────────────────────
+   The app is styled with light-theme classes (stone greys, white cards, ink accents).
+   Dark mode swaps the colours behind those classes in one place, so every page follows
+   without per-component dark: classes. The theme is set on <html data-theme="…"> by the
+   inline script in app/layout.tsx and by the ThemeToggle button. */
+
+/* Data-viz colours used in inline styles (dashboard tools and activity chart). */
+:root {
+  --tool-humanize: #3a4f98;
+  --tool-scan: #0f9488;
+  --tool-write: #d97706;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --tool-humanize: #7d93db;
+  --tool-scan: #2dd4bf;
+  --tool-write: #f0a03c;
+
+  /* Surfaces: page < card < inset/hover. */
+  --color-paper: #121110;
+  --surface-card: 27 26 24; /* what bg-white becomes */
+
+  /* Stone runs the other way: light text on dark surfaces. */
+  --color-stone-50: #201e1c;
+  --color-stone-100: #292624;
+  --color-stone-200: #34312e;
+  --color-stone-300: #4a4643;
+  --color-stone-400: #7d7670;
+  --color-stone-500: #9e9791;
+  --color-stone-600: #b5afa9;
+  --color-stone-700: #cbc6c1;
+  --color-stone-800: #dfdbd7;
+  --color-stone-900: #edeae7;
+  --color-stone-950: #f7f5f3;
+
+  /* Ink: solid buttons a touch brighter so they stand out on the dark page; tints dark. */
+  --color-ink-50: #1b2138;
+  --color-ink-700: #3c53a3;
+  --color-ink-800: #4a62b4;
+
+  /* Status colours: pale tints become dark tints, dark text becomes light text. */
+  --color-emerald-50: #0f2a20;
+  --color-emerald-100: #133525;
+  --color-emerald-200: #1f4a37;
+  --color-emerald-300: #2f6d50;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+
+  --color-amber-50: #2a2010;
+  --color-amber-100: #382a12;
+  --color-amber-200: #574116;
+  --color-amber-300: #8a6420;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-amber-950: #fffbeb;
+
+  --color-rose-50: #2d1519;
+  --color-rose-100: #3b1a20;
+  --color-rose-200: #5a2530;
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #ffe4e6;
+
+  --color-red-50: #2d1515;
+  --color-red-100: #3b1a1a;
+  --color-red-200: #5a2525;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-sky-50: #0f2533;
+  --color-sky-700: #7dd3fc;
+  --color-violet-50: #221a36;
+  --color-violet-700: #c4b5fd;
+}
+
+/* White cards and panels. */
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .hover\:bg-white:hover { background-color: rgb(var(--surface-card)); }
+:root[data-theme="dark"] .bg-white\/70 { background-color: rgb(var(--surface-card) / 0.7); }
+:root[data-theme="dark"] .bg-white\/80 { background-color: rgb(var(--surface-card) / 0.8); }
+:root[data-theme="dark"] .bg-white\/90 { background-color: rgb(var(--surface-card) / 0.9); }
+@media (width >= 40rem) {
+  :root[data-theme="dark"] .sm\:bg-white\/95 { background-color: rgb(var(--surface-card) / 0.95); }
+}
+
+/* Dark elements that must stay dark: tooltips and modal backdrops. */
+:root[data-theme="dark"] .bg-stone-900 { background-color: #3a3633; }
+:root[data-theme="dark"] .bg-stone-900\/30 { background-color: rgb(0 0 0 / 0.55); }
+
+/* Solid danger buttons keep white text readable. */
+:root[data-theme="dark"] .bg-rose-600 { background-color: #e11d48; }
+:root[data-theme="dark"] .hover\:bg-rose-700:hover,
+:root[data-theme="dark"] .bg-rose-700 { background-color: #be123c; }
+
+/* Ink text (links, labels) brightened for dark surfaces. Ink backgrounds keep their own colours. */
+:root[data-theme="dark"] .text-ink-500 { color: #8ea2de; }
+:root[data-theme="dark"] .text-ink-600 { color: #9cb0e6; }
+:root[data-theme="dark"] .text-ink-700 { color: #a9bbec; }
+:root[data-theme="dark"] .text-ink-800,
+:root[data-theme="dark"] .hover\:text-ink-700:hover { color: #c2cef2; }
+:root[data-theme="dark"] .text-ink-900,
+:root[data-theme="dark"] .hover\:text-ink-800:hover { color: #d6def7; }
+:root[data-theme="dark"] .text-ink-950 { color: #e6ebfa; }
+:root[data-theme="dark"] .bg-ink-100 { background-color: #232b48; }
+:root[data-theme="dark"] .border-ink-200 { border-color: #34407a; }
+:root[data-theme="dark"] .ring-ink-200 { --tw-ring-color: #34407a; }
+:root[data-theme="dark"] .border-ink-300 { border-color: #3f4c86; }
+/* On ink-filled surfaces the text stays light. */
+:root[data-theme="dark"] :is(.bg-ink-600, .bg-ink-700, .bg-ink-800) :is(.text-ink-700, .text-ink-800) { color: #fff; }
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after { transition: none !important; }
+
+/* Theme toggle shows the icon for the theme you would switch to. */
+.theme-icon-sun { display: none; }
+:root[data-theme="dark"] .theme-icon-sun { display: block; }
+:root[data-theme="dark"] .theme-icon-moon { display: none; }
 
 /* Cyber Glassmorphism & Holographic Utilities */
 .cyber-glass {

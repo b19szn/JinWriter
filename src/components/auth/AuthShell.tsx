@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 interface AuthShellProps {
   title: string;
@@ -23,12 +24,15 @@ export default function AuthShell({
     <div className="min-h-screen flex flex-col bg-paper">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
         <Logo href="/" />
-        <p className="text-[13px] text-stone-500">
-          <span className="hidden sm:inline">{switchText} </span>
-          <Link href={switchHref} className="font-medium text-ink-700 hover:text-ink-800">
-            {switchLabel}
-          </Link>
-        </p>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <p className="text-[13px] text-stone-500">
+            <span className="hidden sm:inline">{switchText} </span>
+            <Link href={switchHref} className="font-medium text-ink-700 hover:text-ink-800">
+              {switchLabel}
+            </Link>
+          </p>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col items-center px-5 pt-8 pb-16 sm:pt-12">

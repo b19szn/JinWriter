@@ -25,8 +25,8 @@ const TOOLS = [
     desc: "Rewrite AI-sounding text so it reads naturally, with your meaning, facts and citations kept.",
     href: "/dashboard/humanizer",
     icon: PenLine,
-    color: "#3a4f98",
-    tint: "bg-[#3a4f98]/[0.07]",
+    color: "var(--tool-humanize)",
+    tint: "bg-(--tool-humanize)/10",
     unit: "rewrites",
   },
   {
@@ -35,8 +35,8 @@ const TOOLS = [
     desc: "See how likely text is to be AI-written, with every AI-like sentence highlighted.",
     href: "/dashboard/ai-detector",
     icon: ScanSearch,
-    color: "#0f9488",
-    tint: "bg-[#0f9488]/[0.08]",
+    color: "var(--tool-scan)",
+    tint: "bg-(--tool-scan)/10",
     unit: "scans",
   },
   {
@@ -45,8 +45,8 @@ const TOOLS = [
     desc: "Draft essays, posts and emails from a prompt, then refine them in a chat.",
     href: "/dashboard/ai-writer",
     icon: Sparkles,
-    color: "#d97706",
-    tint: "bg-[#d97706]/[0.08]",
+    color: "var(--tool-write)",
+    tint: "bg-(--tool-write)/10",
     unit: "messages",
   },
 ] as const;

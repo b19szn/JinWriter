@@ -14,6 +14,8 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+
 export const metadata: Metadata = {
   title: "JinWriter - Undetectable AI Writer",
   description:
@@ -26,7 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
+      <head>
+        {/* Sets the saved theme (or the system's) before the first paint, so dark mode doesn't flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="h-full bg-paper text-stone-900 font-sans">
         {children}
       </body>

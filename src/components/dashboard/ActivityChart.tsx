@@ -6,9 +6,9 @@ import { useState } from "react";
 // as the tool cards above (validated for colour-blind separation and 3:1 contrast on white).
 
 export const SERIES = [
-  { key: "humanize", label: "Humanizer", color: "#3a4f98" },
-  { key: "scan", label: "AI Detector", color: "#0f9488" },
-  { key: "write", label: "AI Writer", color: "#d97706" },
+  { key: "humanize", label: "Humanizer", color: "var(--tool-humanize)" },
+  { key: "scan", label: "AI Detector", color: "var(--tool-scan)" },
+  { key: "write", label: "AI Writer", color: "var(--tool-write)" },
 ] as const;
 
 type Day = { day: string; humanize: number; scan: number; write: number };
