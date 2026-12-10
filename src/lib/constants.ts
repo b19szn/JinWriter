@@ -24,7 +24,7 @@ export const NAV_ACCOUNT = [
 ];
 
 export const NAV_HELP = [
-  { id: "faq", label: "FAQ", icon: CircleHelp, href: "#" },
+  { id: "faq", label: "FAQ", icon: CircleHelp, href: "/dashboard/faq" },
   { id: "support", label: "Support", icon: LifeBuoy, href: "#" },
   { id: "discord", label: "Discord", icon: MessageCircle, href: "#" },
 ];
