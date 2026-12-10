@@ -222,8 +222,8 @@ export default function HumanizerWorkspace() {
                     Humanized text
                   </h2>
                   {output && !isHumanizing && (
-                    <span className="text-[12px] text-stone-500" title="Quick estimate from the built-in detector. Click 'Check for AI' below for a full scan.">
-                      AI estimate{" "}
+                    <span className="text-[12px] text-stone-500" title="Scored by the JinWriter AI Detector before and after humanizing. Results can vary a little between scans.">
+                      AI score{" "}
                       <span className="font-semibold text-rose-700 tabular-nums">{output.before}%</span>
                       <ArrowRight size={12} className="mx-1 inline -mt-0.5" />
                       <span className={`font-semibold tabular-nums ${output.after < 38 ? "text-emerald-700" : output.after < 62 ? "text-amber-700" : "text-rose-700"}`}>

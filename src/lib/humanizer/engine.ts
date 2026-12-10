@@ -2,24 +2,32 @@ import "server-only";
 import { db } from "@/lib/db";
 import { modelExtra, providerConn, resolveAdminModel, type ModelRow, type ProviderRow } from "@/lib/ai/models";
 import { streamChat, ProviderError } from "@/lib/ai/providers";
-import { analyzeStylometry } from "@/lib/detector/stylometry";
-import { wordsOf } from "@/lib/detector/shared";
+import { analyzeStylometry, TRIPLET } from "@/lib/detector/stylometry";
+import { segment, wordsOf } from "@/lib/detector/shared";
 import { getHumanizerConfig } from "./config";
 import { protect, restore, sameNumbers } from "./protect";
-import { systemPrompt } from "./prompt";
+import { feedbackNote, systemPrompt } from "./prompt";
+import { detect } from "@/lib/detector/engine";
 import type { HumanizeMode, HumanizeStrength } from "./shared";
 
 // The humanizer pipeline:
 //  1. Split the text into paragraphs. Headings, tables and very short lines are kept as they are.
 //  2. Group paragraphs into chunks of about 300 words so the model sees enough context.
 //  3. Lock citations, quotes, links, formulas and statistics behind placeholders (protect.ts).
-//  4. Rewrite each chunk, then check it: every placeholder back exactly once, every number
-//     unchanged, same paragraph count, sensible length. A failed check is retried once with a
-//     note about what went wrong; if it fails again, the original paragraphs are kept.
-//  5. If a rewrite still reads machine-like to the built-in detector, rewrite it once more and
-//     keep whichever version reads more human.
+//  4. Rewrite each chunk (several drafts in parallel), then check each draft: every placeholder
+//     back exactly once, every number unchanged, same paragraph count, sensible length. A failed
+//     check is retried once with a note about what went wrong; if no draft passes, the original
+//     paragraphs are kept.
+//  5. Score the drafts with the AI Detector's engines and keep the most human one. While it
+//     still reads machine-like, rewrite it again with the detector's feedback.
 
 const CHUNK_WORDS = 300;
+// Rewrite passes per chunk (first rewrite included), and the detector score that is good enough.
+const ROUNDS: Record<HumanizeStrength, number> = { light: 2, balanced: 4, strong: 5 };
+// Drafts written in parallel each round; the detector picks the most human one.
+const DRAFTS: Record<HumanizeStrength, number> = { light: 1, balanced: 2, strong: 3 };
+const TARGET = 10;
+const ROUND_BUDGET_MS = 200_000;
 const CONCURRENCY = 3;
 
 type Resolved = { model: ModelRow; provider: ProviderRow };
@@ -75,6 +83,15 @@ const CLEANUPS: [RegExp, string | ((m: string) => string)][] = [
   [/\butilization\b/gi, (m) => keepCase(m, "use")],
   [/\bin order to\b/gi, (m) => keepCase(m, "to")],
   [/\ba (?:myriad|plethora) of\b/gi, (m) => keepCase(m, "many")],
+  // Words models overuse, with plain equivalents that don't change the meaning.
+  [/\bcrucial\b/gi, (m) => keepCase(m, "key")],
+  [/\bpivotal\b/gi, (m) => keepCase(m, "central")],
+  [/\bunderscor(e|es|ed|ing)\b/gi, (m) => keepCase(m, { underscore: "show", underscores: "shows", underscored: "showed", underscoring: "showing" }[m.toLowerCase()] ?? m)],
+  [/\bfoster(s|ed|ing)?\b/gi, (m) => keepCase(m, { foster: "encourage", fosters: "encourages", fostered: "encouraged", fostering: "encouraging" }[m.toLowerCase()] ?? m)],
+  [/\bbolster(s|ed|ing)?\b/gi, (m) => keepCase(m, { bolster: "strengthen", bolsters: "strengthens", bolstered: "strengthened", bolstering: "strengthening" }[m.toLowerCase()] ?? m)],
+  [/\bdelv(e|es|ed|ing) into\b/gi, (m) => keepCase(m, { "delve into": "look into", "delves into": "looks into", "delved into": "looked into", "delving into": "looking into" }[m.toLowerCase()] ?? m)],
+  // Formal transition openers: drop them and let the sentence stand on its own.
+  [/(^|[.!?]["'”’)]?\s+)(?:Furthermore|Moreover|Additionally|In addition|Ultimately|Overall|Notably|Consequently|In conclusion|In summary),\s+([a-z])/gm, (m) => m.replace(/(?:Furthermore|Moreover|Additionally|In addition|Ultimately|Overall|Notably|Consequently|In conclusion|In summary),\s+([a-z])/, (_x, c: string) => c.toUpperCase())],
   // Paired dashes become commas; a single dash becomes a comma.
   [/\s*—\s*/g, ", "],
 ];
@@ -89,6 +106,18 @@ function tidy(s: string): string {
   return out.replace(/ ,/g, ",").replace(/,\s*,/g, ",").replace(/,\s*\./g, ".").replace(/[ \t]{2,}/g, " ");
 }
 
+/** Share (0–1) of the draft's three-word sequences copied from the original. */
+function copiedShare(original: string, draft: string): number {
+  const grams = (t: string) => {
+    const w = wordsOf(t.toLowerCase());
+    const out: string[] = [];
+    for (let i = 0; i + 2 < w.length; i++) out.push(`${w[i]} ${w[i + 1]} ${w[i + 2]}`);
+    return out;
+  };
+  const src = new Set(grams(original));
+  const g = grams(draft);
+  return g.length ? g.filter((x) => src.has(x)).length / g.length : 0;
+}
 const paragraphsOf = (s: string) => s.split(/\n[ \t]*\n\s*/).map((p) => p.trim()).filter(Boolean);
 
 async function callModel(r: Resolved, system: string, input: string, userId: string, signal?: AbortSignal): Promise<string> {
@@ -140,7 +169,7 @@ async function attempt(
   userId: string,
   signal: AbortSignal | undefined,
   note?: string
-): Promise<{ ok: true; paras: string[] } | { ok: false; why: string }> {
+): Promise<{ ok: true; paras: string[]; copied: number } | { ok: false; why: string }> {
   const raw = await callModel(r, systemPrompt(mode, strength, paragraphs, note), masked, userId, signal);
   const cleaned = tidy(raw);
   if (!cleaned) return { ok: false, why: "The previous answer was empty." };
@@ -153,8 +182,64 @@ async function attempt(
   const [lo, hi] = strength === "light" ? [0.75, 1.35] : [0.6, 1.6];
   if (ratio < lo) return { ok: false, why: "The previous answer was much shorter than the original, so content was probably lost. Keep every idea." };
   if (ratio > hi) return { ok: false, why: "The previous answer was much longer than the original. Don't add anything new." };
-  return { ok: true, paras };
+  return { ok: true, paras, copied: copiedShare(original, restored) };
 }
+
+interface DraftScore {
+  ai: number;
+  reasons: string[];
+  flagged: string[];
+  /** Concrete, measurable fixes: lists of three to break up, sentence lengths to vary. */
+  fixes: string[];
+}
+
+/** Measurable style problems in a draft, phrased as instructions the model can act on. */
+function concreteFixes(text: string): string[] {
+  const fixes: string[] = [];
+  const triplets = [...new Set(text.match(TRIPLET) ?? [])].slice(0, 6);
+  if (triplets.length)
+    fixes.push(`Restructure these lists of three so they are no longer "X, Y, and Z" series (keep every item): ${triplets.map((t) => `"${t}"`).join("; ")}.`);
+  const lengths = segment(text).map((s) => wordsOf(s.text).length).filter((n) => n >= 3);
+  if (lengths.length >= 3) {
+    const short = lengths.filter((n) => n <= 8).length;
+    const long = lengths.filter((n) => n >= 30).length;
+    if (short < 2 || long < 1)
+      fixes.push(`Sentence lengths in words were: ${lengths.join(", ")}. That is too even. Include at least ${Math.max(2, Math.round(lengths.length / 5))} sentences of 8 words or fewer and at least one of 30 words or more, by splitting or merging existing sentences only (never add a new statement).`);
+  }
+  return fixes;
+}
+
+/** Scores a draft with stylometry and the AI judge (not the paid external classifier). */
+async function scoreDraft(text: string, userId: string, signal?: AbortSignal): Promise<DraftScore | null> {
+  try {
+    const r = await detect(text, userId, signal, { external: false });
+    const flagged = r.sentences
+      .map((s) => ({ ai: s.ai, t: text.slice(s.start, s.end).replace(/\s+/g, " ").trim() }))
+      .filter((s) => s.ai >= 50 && wordsOf(s.t).length >= 4)
+      .sort((a, b) => b.ai - a.ai)
+      .slice(0, 6)
+      .map((s) => s.t);
+    const styleReasons = r.signals.filter((g) => g.direction === "ai").slice(0, 3).map((g) => `${g.label}: ${g.detail}`);
+    return { ai: r.ai, reasons: [...r.reasons, ...styleReasons].slice(0, 7), flagged, fixes: concreteFixes(text) };
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    console.error("[humanizer] Could not score a draft:", err);
+    return null;
+  }
+}
+
+/** The full AI Detector score (0–100), falling back to stylometry if the detector fails. */
+async function fullScore(text: string, userId: string, signal?: AbortSignal): Promise<number> {
+  try {
+    return (await detect(text, userId, signal)).ai;
+  } catch {
+    return Math.round(analyzeStylometry(text).p * 100);
+  }
+}
+
+/** Shows a sentence the way the model sees it: protected pieces replaced by their placeholders. */
+const maskLike = (sentence: string, tokens: string[]) =>
+  tokens.reduce((s, tok, i) => s.split(tok.replace(/\s+/g, " ")).join(`[[P${i + 1}]]`), sentence);
 
 export interface HumanizeResult {
   text: string;
@@ -177,6 +262,10 @@ export async function humanize(
   if (!resolved) throw new HumanizerUnavailable("No AI model is set up for the humanizer.");
 
   const text = input.replace(/\r\n?/g, "\n");
+  // Scored while the rewrite runs (fullScore never rejects).
+  // Extra feedback rounds stop once this passes, so long documents finish within the route limit.
+  const deadline = Date.now() + ROUND_BUDGET_MS;
+  const beforeP = fullScore(text, userId, signal);
   const blocks = splitBlocks(text);
   const chunks = chunk(blocks);
   const out = blocks.map((b) => b.text);
@@ -189,26 +278,53 @@ export async function humanize(
     const original = originalParas.join("\n\n");
     const { masked, tokens } = protect(original);
 
-    let best: string[] | null = null;
-    let res = await attempt(resolved, masked, tokens, original, idx.length, mode, strength, userId, signal);
-    if (!res.ok) res = await attempt(resolved, masked, tokens, original, idx.length, mode, strength, userId, signal, res.why);
+    const words = wordsOf(original).length;
+    // One safe draft: rewrite, and if a check fails, retry once with the reason.
+    const draft = async (src: { masked: string; tokens: string[] }, note?: string) => {
+      let r = await attempt(resolved, src.masked, src.tokens, original, idx.length, mode, strength, userId, signal, note);
+      if (!r.ok) r = await attempt(resolved, src.masked, src.tokens, original, idx.length, mode, strength, userId, signal, note ? `${r.why}\n${note}` : r.why);
+      return r.ok ? r : null;
+    };
+    // Several drafts in parallel, each scored by the detector; returns the lowest-scoring one.
+    // Very short chunks give the detector too little to go on, so they get one unscored draft.
+    const scored = words >= 40;
+    const round = async (src: { masked: string; tokens: string[] }, n: number, note?: string) => {
+      const drafts = await Promise.all(
+        Array.from({ length: n }, async () => {
+          const d = await draft(src, note).catch((err) => {
+            if (err instanceof HumanizerUnavailable || signal?.aborted) throw err;
+            failure ??= err;
+            return null;
+          });
+          if (!d) return null;
+          const score = scored ? await scoreDraft(d.paras.join("\n\n"), userId, signal) : null;
+          return { paras: d.paras, copied: d.copied, score };
+        })
+      );
+      const ok = drafts.filter((d): d is NonNullable<typeof d> => d !== null);
+      ok.sort((x, y) => (x.score?.ai ?? 101) - (y.score?.ai ?? 101) || x.copied - y.copied);
+      return ok[0] ?? null;
+    };
 
-    if (res.ok) {
-      best = res.paras;
-      // Second pass when the rewrite still reads machine-like.
-      const words = wordsOf(original).length;
-      const p1 = analyzeStylometry(best.join("\n\n")).p;
-      if (strength !== "light" && words >= 40 && p1 > 0.6) {
-        const again = protect(best.join("\n\n"));
-        const res2 = await attempt(
-          resolved, again.masked, again.tokens, original, idx.length, mode, strength, userId, signal,
-          "This draft still reads as machine-written: sentence rhythm is too even and the wording too generic. Rewrite it further, varying sentence length and structure much more, while keeping the meaning exactly."
-        ).catch(() => null);
-        if (res2?.ok && analyzeStylometry(res2.paras.join("\n\n")).p < p1) best = res2.paras;
-      }
+    const n = scored ? DRAFTS[strength] : 1;
+    // A provider error that left no usable draft is rethrown, so an outage is reported
+    // instead of silently returning the original text.
+    let failure: unknown = null;
+    let best = await round({ masked, tokens }, n);
+    if (!best && failure) throw failure;
+
+    // Detector-guided passes: rewrite the best draft again with the detector's reasons and the
+    // most machine-like sentences as feedback, keeping whichever draft scores lowest.
+    for (let r = 1; r < ROUNDS[strength] && best?.score && best.score.ai > TARGET && Date.now() < deadline; r++) {
+      if (signal?.aborted) break;
+      const text = best.paras.join("\n\n");
+      const cur = protect(text);
+      const note = feedbackNote(best.score.ai, best.score.reasons, best.score.flagged.map((f) => maskLike(f, cur.tokens)), best.copied, best.score.fixes);
+      const next = await round(cur, n, note);
+      if (next?.score && next.score.ai < best.score.ai) best = next;
     }
 
-    if (best) idx.forEach((i, k) => (out[i] = best![k]));
+    if (best) idx.forEach((i, k) => (out[i] = best!.paras[k]));
     else kept += idx.length;
     onProgress(++done, chunks.length);
   };
@@ -236,10 +352,12 @@ export async function humanize(
   if (firstError && kept === total) throw firstError instanceof Error ? firstError : new ProviderError(String(firstError));
 
   const result = blocks.map((b, i) => out[i] + b.sep).join("");
+  // Scored by the full AI Detector so the numbers match what users see when they scan.
+  const [before, after] = await Promise.all([beforeP, fullScore(result, userId, signal)]);
   return {
     text: result,
-    before: Math.round(analyzeStylometry(text).p * 100),
-    after: Math.round(analyzeStylometry(result).p * 100),
+    before,
+    after,
     kept,
     total,
   };

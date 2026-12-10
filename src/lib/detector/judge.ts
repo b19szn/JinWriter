@@ -15,10 +15,12 @@ const SYSTEM = `You are a forensic linguist who specialises in telling AI-genera
 
 You will receive a text split into numbered sentences. Judge how likely it is that each sentence, and the text as a whole, was produced by a large language model (ChatGPT, Claude, Gemini, Llama and similar), including AI text that was lightly edited or run through a "humanizer" or paraphraser.
 
-Evidence for AI: uniform sentence rhythm; generic, abstract claims without lived detail; stock vocabulary (delve, pivotal, tapestry, crucial, foster, landscape, seamless, robust); stock phrases ("it's important to note", "plays a crucial role", "in today's world"); formal transition openers (Furthermore, Moreover, Additionally, Overall); balanced "not only… but also" and rule-of-three lists; tidy summary conclusions; markdown-style bold lead-ins; overly even paragraph sizes; hedged, inoffensive tone; em-dash heavy cadence; synonym-swapped awkward wording typical of paraphrasing tools.
+Evidence for AI: uniform sentence rhythm; generic, abstract claims without lived detail; stock vocabulary (delve, pivotal, tapestry, crucial, foster, landscape, seamless, robust); stock phrases ("it's important to note", "plays a crucial role", "in today's world"); formal transition openers (Furthermore, Moreover, Additionally, Overall); balanced "not only… but also" and rule-of-three lists; tidy summary conclusions; markdown-style bold lead-ins; template academic phrasing ("This study investigates", "These findings highlight the importance of", "Future research should explore", "plays a key role", "sheds light on") and generic implications or recommendations tacked on at the end; overly even paragraph sizes; hedged, inoffensive tone; em-dash heavy cadence; synonym-swapped awkward wording typical of paraphrasing tools.
 Evidence for human: specific personal experience, names, numbers and dates; uneven rhythm and fragments; humour, sarcasm, digressions, strong or idiosyncratic opinions; slang, typos, inconsistent punctuation or capitalisation; domain jargon used naturally; abrupt endings.
 
-Formal or academic writing is NOT evidence of AI by itself. Non-native English is NOT evidence of AI. Be calibrated: use values near 50 when unsure, and reserve values below 10 or above 90 for clear cases.
+These are NOT evidence of AI, because human essays, papers, textbooks, legal and historical writing have them all the time: formal or academic register; abstract argument without anecdotes, names or dates; an impersonal tone; correct grammar; long sentences; old-fashioned style. Non-native English is NOT evidence of AI either. Judge only by the specific fingerprints of modern language models listed above. Formal text that has few of those fingerprints should get a low score, even if it is abstract and polished. Text that is clearly a careful human rewrite (uneven rhythm, natural connectors, plain wording, none of the stock vocabulary or phrasing) should also score low.
+
+Be calibrated: use values near 50 when unsure, and reserve values below 10 or above 90 for clear cases.
 
 Respond with ONLY a JSON object, no prose, no code fence:
 {"ai_probability": <0-100 integer for the whole text>, "confidence": "low"|"medium"|"high", "reasons": [<2 to 5 short strings citing concrete evidence>], "sentences": [{"i": <sentence number>, "p": <0-100 AI probability>}, ...one entry for EVERY sentence]}`;
@@ -67,20 +69,30 @@ export async function runJudge(judge: string, segs: Segment[], userId: string, s
   let status: "ok" | "error" = "ok";
   let error: string | null = null;
   try {
-    for await (const ev of streamChat(conn, {
-      model: model.upstream_model,
-      system: SYSTEM,
-      messages: [{ role: "user", content: `Analyse this text (${lines.length} sentences):\n\n${lines.join("\n")}` }],
-      maxTokens: Math.max(2000, model.max_output_tokens),
-      temperature: model.temperature === null ? null : 0,
-      extra: modelExtra(model),
-      signal,
-    })) {
-      if (ev.type === "text") out += ev.text;
-      else if (ev.type === "usage") {
-        if (ev.input !== undefined) tokens.input = ev.input;
-        if (ev.output !== undefined) tokens.output = ev.output;
+    // Temperature 0 keeps verdicts steady from scan to scan. Some models (OpenAI's reasoning
+    // models called directly) only accept their default temperature, so fall back to it.
+    const run = async (temperature: number | null) => {
+      for await (const ev of streamChat(conn, {
+        model: model.upstream_model,
+        system: SYSTEM,
+        messages: [{ role: "user", content: `Analyse this text (${lines.length} sentences):\n\n${lines.join("\n")}` }],
+        maxTokens: Math.max(2000, model.max_output_tokens),
+        temperature,
+        extra: modelExtra(model),
+        signal,
+      })) {
+        if (ev.type === "text") out += ev.text;
+        else if (ev.type === "usage") {
+          if (ev.input !== undefined) tokens.input = ev.input;
+          if (ev.output !== undefined) tokens.output = ev.output;
+        }
       }
+    };
+    try {
+      await run(0);
+    } catch (err) {
+      if (!(err instanceof ProviderError && err.status === 400 && /temperature/i.test(err.message)) || out) throw err;
+      await run(null);
     }
   } catch (err) {
     status = "error";

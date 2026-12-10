@@ -30,7 +30,7 @@ export type HumanizeStreamLine =
   | {
       t: "done";
       text: string;
-      /** Quick built-in estimate of AI probability (0–100) before and after. */
+      /** AI Detector score (0–100) before and after. */
       before: number;
       after: number;
       /** Paragraphs kept as they were because a safe rewrite wasn't possible. */
