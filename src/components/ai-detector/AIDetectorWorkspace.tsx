@@ -100,7 +100,7 @@ export default function AIDetectorWorkspace() {
   const stale = result !== null && text.replace(/\r\n?/g, "\n") !== scannedText;
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto lg:overflow-hidden">
+    <div className="flex flex-1 flex-col overflow-y-auto">
       {/* Header */}
       <div className="border-b border-stone-200/80 px-5 py-5 lg:px-8">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -124,7 +124,7 @@ export default function AIDetectorWorkspace() {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-5 p-5 lg:flex-row lg:gap-6 lg:p-8 lg:overflow-hidden">
+      <div className="flex flex-1 flex-col gap-5 p-5 lg:min-h-[600px] lg:flex-row lg:gap-6 lg:p-8 lg:overflow-hidden">
         {/* Text input / highlighted view */}
         <div className="flex flex-1 flex-col gap-4 min-w-0 lg:overflow-hidden">
           {error && (
