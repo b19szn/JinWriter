@@ -140,7 +140,7 @@ function phraseScore(text: string): { score: number; hits: string[] } {
 }
 
 /** "X, Y, and Z" lists: the rule of three models lean on. */
-export const TRIPLET = /\b[\w-]+(?: [\w-]+){0,3}, [\w-]+(?: [\w-]+){0,3},? and [\w-]+/gi;
+const TRIPLET = /\b[\w-]+(?: [\w-]+){0,3}, [\w-]+(?: [\w-]+){0,3},? and [\w-]+/gi;
 
 export interface StylometryResult {
   /** 0–1 AI probability for the whole text. */
@@ -183,8 +183,7 @@ export function analyzeStylometry(raw: string): StylometryResult {
       "burstiness",
       "Burstiness (sentence-length variation)",
       fmt(cv),
-      // Few sentences make the spread noisy, so it counts for less.
-      clamp((0.45 - cv) * 5.5, -1.8, 1.6) * clamp((prose.length - 2) / 6, 0.4, 1),
+      clamp((0.45 - cv) * 5.5, -1.8, 1.6),
       cv < 0.35
         ? "Sentences are unusually uniform in length, a hallmark of machine-generated text."
         : cv > 0.6
@@ -196,18 +195,16 @@ export function analyzeStylometry(raw: string): StylometryResult {
   // 2. Average sentence length: models settle around 18–26 words.
   if (prose.length >= 3) {
     const m = mean(prose);
-    const c = m >= 16 && m <= 28 ? 0.35 : m < 10 ? -0.6 : m > 34 ? -0.7 : 0;
+    const c = m >= 16 && m <= 28 ? 0.35 : m < 10 ? -0.6 : m > 36 ? -0.2 : 0;
     add("length", "Average sentence length", `${fmt(m, 1)} words`, c,
-      c > 0 ? "Sentence length sits in the band language models favour."
-        : m < 10 ? "Short, clipped sentences are typical of human writing."
-        : c < 0 ? "Very long, complex sentences, which language models rarely produce." : "Neutral.");
+      c > 0 ? "Sentence length sits in the band language models favour." : c < 0 ? "Short, clipped sentences are typical of human writing." : "Neutral.");
   }
 
   // 3. Model vocabulary.
   const vocab = vocabScore(allWords);
   const vd = per100(vocab.score, W);
   const uniqueHits = [...new Set(vocab.hits)];
-  add("vocabulary", "AI-typical vocabulary", `${fmt(vd, 1)} per 100 words`, clamp(1.6 * Math.log1p(vd) - 0.8, -0.45, 2.6),
+  add("vocabulary", "AI-typical vocabulary", `${fmt(vd, 1)} per 100 words`, clamp(1.5 * Math.log1p(vd) - 0.45, -0.45, 2.6),
     uniqueHits.length ? `Found: ${uniqueHits.slice(0, 8).join(", ")}${uniqueHits.length > 8 ? "…" : ""}.` : "Little of the vocabulary models overuse.");
 
   // 4. Stock phrases.

@@ -29,9 +29,9 @@ const STYLE: Record<HumanizeMode, string> = {
 };
 
 const DEPTH: Record<HumanizeStrength, string> = {
-  light: `REWRITE DEPTH: light. Keep the structure of the paragraphs, but rework the wording of most sentences: replace AI-sounding words, phrases and openers, and split or merge a few sentences so their lengths vary. Reuse no more than about half of the original wording.`,
-  balanced: `REWRITE DEPTH: balanced. Don't edit the original sentence by sentence. Read each paragraph, then write it again in your own words, as if from your notes: same points in roughly the same order, but new sentence structures, new sentence boundaries and new phrasing. Reuse as little of the original wording as you can (apart from technical terms and names); at most about a quarter of any sentence should match the original word for word.`,
-  strong: `REWRITE DEPTH: strong. Write each paragraph completely afresh from its ideas, the way a human author would draft it: new sentence structures and boundaries, ideas regrouped where it reads better within the paragraph, and almost none of the original phrasing (apart from technical terms and names).`,
+  light: `REWRITE DEPTH: light. Make targeted edits only: replace AI-sounding words, phrases and sentence openers, and vary the length of a few sentences. Keep most of the original wording.`,
+  balanced: `REWRITE DEPTH: balanced. Rewrite sentence by sentence: restructure most sentences, change their rhythm and openings, and replace generic phrasing, while keeping the same order of ideas.`,
+  strong: `REWRITE DEPTH: strong. Rewrite each paragraph thoroughly: restructure, split or combine sentences, and reorder clauses where it reads more naturally, while keeping every idea and the paragraph's line of argument.`,
 };
 
 const AVOID_WORDS =
@@ -39,23 +39,9 @@ const AVOID_WORDS =
 
 const AVOID_PATTERNS = `"it is important to note", "it is worth noting", "plays a crucial/pivotal/vital role", "in today's (fast-paced/digital) world", "not only ... but also", "a testament to", "serves as a", "in the realm of", "a wide range of", "when it comes to", "in conclusion" (unless the original paragraph is clearly a conclusion, then say it differently), "overall,", "by leveraging", "the power of", "paving the way", "stands as"`;
 
-/** Feedback for another pass, built from what the detector still flagged. */
-export function feedbackNote(ai: number, reasons: string[], flagged: string[], copied: number, fixes: string[]): string {
-  const parts = [
-    `An AI detector still rates this draft ${ai}% likely to be machine-written. Rewrite it again, more boldly, so it reads like a real person wrote it, keeping the meaning exactly.`,
-  ];
-  if (reasons.length) parts.push(`The detector's reasons: ${reasons.map((r) => r.replace(/\s+/g, " ").trim()).join(" | ")}. Fix each of these.`);
-  if (flagged.length)
-    parts.push(`These sentences look most machine-written; restructure them completely (different length, different opening, different construction):\n${flagged.map((f) => `- "${f}"`).join("\n")}`);
-  if (fixes.length) parts.push(`Required fixes:\n${fixes.map((f) => `- ${f}`).join("\n")}`);
-  if (copied > 0.2) parts.push(`${Math.round(copied * 100)}% of the draft's wording is still copied from the AI original. Rephrase far more of it in your own words.`);
-  parts.push("Change the sentence rhythm much more than last time: mix very short sentences with long ones, and avoid any steady pattern.");
-  return parts.join("\n");
-}
-
 export function systemPrompt(mode: HumanizeMode, strength: HumanizeStrength, paragraphs: number, retryNote?: string): string {
   return [
-    `You are a skilled human writer. You take a passage that was drafted by an AI and write it again in your own words, so that it reads like natural human writing, while saying exactly the same things. You output only the new text.`,
+    `You are an expert editor. You rewrite text so that it reads as if a skilled human wrote it, while keeping its meaning exactly the same. You output only the rewritten text.`,
     "",
     STYLE[mode],
     "",
@@ -69,20 +55,14 @@ export function systemPrompt(mode: HumanizeMode, strength: HumanizeStrength, par
 - Keep the same language as the input (and its spelling variety, e.g. British or American English).
 - Keep the paragraph structure: the input has ${paragraphs} paragraph${paragraphs === 1 ? "" : "s"} separated by blank lines, so return exactly ${paragraphs}, in the same order. Keep list items as list items with the same markers.`,
     "",
-    `HOW HUMAN WRITING DIFFERS (apply all of these; detectors measure exactly these things):
-- Rhythm is the biggest tell. Machine text keeps sentences at a steady 18 to 25 words. In every paragraph, include at least one short sentence (under 9 words) and at least one long, layered sentence (over 30 words, e.g. with a subordinate clause, a semicolon or a parenthetical). Never let three sentences in a row have similar length or the same structure.
-- Make short sentences only by splitting or trimming what the text already says. Never add a new statement, comment or emphasis to create one (no "The evidence is clear.", "This matters.", "Commitment is essential."), and never turn a description into a recommendation ("is central" must not become "must be central").
-- Predictability is the second tell. Machine text always picks the most expected word and the most expected next sentence. Choose precise, slightly less obvious wording a knowledgeable person would use, and vary how sentences are built: start some with the subject, some with a short clause ("When the war ended, ..."), some with a plain connector ("But", "Yet", "Still", "So", "And").
-- Use plain, short words where they say the same thing ("use", "show", "help", "about", "main", "key" instead of "utilize", "demonstrate", "facilitate", "regarding", "primary", "crucial").
-- Let the writer's reasoning show: link ideas the way a person thinks them through ("which is why", "even so", "that said", "in practice", "at least in part"), rather than stacking parallel statements.
-- Occasionally use parentheses or a semicolon. Use commas and full stops naturally. Don't use em dashes (—).
-- Don't open sentences with formal transition words (Furthermore, Moreover, Additionally, Overall, In conclusion, Notably, Ultimately, Consequently).
+    `HOW HUMAN WRITING DIFFERS (apply these):
+- Vary sentence length noticeably: mix short, direct sentences with longer ones. Avoid a steady, even rhythm.
+- Vary sentence openings. Don't start consecutive sentences the same way, and don't open sentences with formal transition words; connect ideas through the logic of the sentences or with plain connectors ("but", "so", "yet", "still", "this", "that").
+- Prefer specific, concrete wording over generic or grand phrasing. Cut filler, empty intensifiers and decorative adjectives.
 - Avoid these overused words unless they are technical terms in the original: ${AVOID_WORDS}.
 - Avoid these stock phrases: ${AVOID_PATTERNS}.
-- Neat lists of three ("X, Y, and Z") are a strong machine tell. When the original has one, keep every item but don't write it as a tidy series: pair two items and give the third its own clause or sentence, or work the items into the sentence in a less symmetrical way. Avoid "not only ... but also" and other balanced pairs.
-- Avoid grand, generic framings such as "one of the most pressing/important challenges", "plays a key role", "in an increasingly ... world", "has become more important than ever". Say the plain point directly.
-- Don't end paragraphs with a tidy summary or moral. If the original paragraph ends with a concluding sentence, keep its point but state it plainly and specifically, not as a polished wrap-up.
-- Paragraphs shouldn't all feel the same; let one be more compact and another more developed, without adding or dropping content.
+- Don't use em dashes (—). Use commas, colons, parentheses or separate sentences instead.
+- Avoid formulaic lists of three ("X, Y, and Z") unless the original lists exactly those items. Don't add summary sentences or wrap-up lines.
 - Don't add headings, bullet points, bold text or any formatting that isn't in the input.`,
     retryNote ? `\nNOTE: ${retryNote}` : "",
     "",
