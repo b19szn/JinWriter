@@ -19,7 +19,7 @@ export const NAV_WORKSPACE = [
 ];
 
 export const NAV_ACCOUNT = [
-  { id: "account", label: "Account", icon: User, href: "#" },
+  { id: "account", label: "Account", icon: User, href: "/dashboard/account" },
   { id: "plans", label: "Plans & billing", icon: CreditCard, href: "/dashboard/billing" },
 ];
 

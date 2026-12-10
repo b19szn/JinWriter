@@ -45,6 +45,12 @@ export async function createSession(userId: string): Promise<void> {
   (await cookies()).set(SIGNED_IN_HINT, "1", { sameSite: "lax", path: "/", expires: expiresAt, secure: process.env.NODE_ENV === "production" });
 }
 
+/** Hash of this request's session token (as stored in sessions.token_hash), or null. */
+export async function currentSessionHash(): Promise<string | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function deleteSession(): Promise<void> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
