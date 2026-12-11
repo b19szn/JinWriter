@@ -4,10 +4,9 @@ import { modelExtra, providerConn, resolveAdminModel, type ModelRow, type Provid
 import { streamChat, ProviderError } from "@/lib/ai/providers";
 import { analyzeStylometry } from "@/lib/detector/stylometry";
 import { wordsOf } from "@/lib/detector/shared";
-import { getHumanizerConfig } from "./config";
 import { protect, restore, sameNumbers } from "./protect";
 import { systemPrompt } from "./prompt";
-import type { HumanizeMode, HumanizeStrength } from "./shared";
+import type { HumanizeLevel, HumanizeMode } from "./shared";
 
 // The humanizer pipeline:
 //  1. Split the text into paragraphs. Headings, tables and very short lines are kept as they are.
@@ -16,8 +15,8 @@ import type { HumanizeMode, HumanizeStrength } from "./shared";
 //  4. Rewrite each chunk, then check it: every placeholder back exactly once, every number
 //     unchanged, same paragraph count, sensible length. A failed check is retried once with a
 //     note about what went wrong; if it fails again, the original paragraphs are kept.
-//  5. If a rewrite still reads machine-like to the built-in detector, rewrite it once more and
-//     keep whichever version reads more human.
+//  5. If a rewrite still reads machine-like to the built-in detector, rewrite it again and keep
+//     whichever version reads more human. Higher levels and "thorough" models try harder.
 
 const CHUNK_WORDS = 300;
 const CONCURRENCY = 3;
@@ -91,7 +90,7 @@ function tidy(s: string): string {
 
 const paragraphsOf = (s: string) => s.split(/\n[ \t]*\n\s*/).map((p) => p.trim()).filter(Boolean);
 
-async function callModel(r: Resolved, system: string, input: string, userId: string, signal?: AbortSignal): Promise<string> {
+async function callModel(r: Resolved, label: string, system: string, input: string, userId: string, signal?: AbortSignal): Promise<string> {
   const { model, provider } = r;
   const conn = providerConn(provider);
   if (!conn.apiKey && provider.kind !== "openai_compatible") throw new HumanizerUnavailable("No API key saved for the humanizer's provider.");
@@ -122,7 +121,7 @@ async function callModel(r: Resolved, system: string, input: string, userId: str
   } finally {
     await db()`
       insert into ai_requests (user_id, model_id, model_name, status, input_tokens, output_tokens, duration_ms, error)
-      values (${userId}, ${model.id}, ${`${model.display_name} (Humanizer)`}, ${error ? "error" : "ok"}, ${tokens.input ?? null},
+      values (${userId}, ${model.id}, ${`${model.display_name} (Humanizer · ${label})`}, ${error ? "error" : "ok"}, ${tokens.input ?? null},
               ${tokens.output ?? null}, ${Date.now() - started}, ${error})
     `.catch((e) => console.error("[humanizer] Could not log request", e));
   }
@@ -131,17 +130,18 @@ async function callModel(r: Resolved, system: string, input: string, userId: str
 /** One attempt: rewrite, restore, validate. Returns the restored paragraphs or a reason it failed. */
 async function attempt(
   r: Resolved,
+  label: string,
   masked: string,
   tokens: string[],
   original: string,
   paragraphs: number,
   mode: HumanizeMode,
-  strength: HumanizeStrength,
+  level: HumanizeLevel,
   userId: string,
   signal: AbortSignal | undefined,
   note?: string
 ): Promise<{ ok: true; paras: string[] } | { ok: false; why: string }> {
-  const raw = await callModel(r, systemPrompt(mode, strength, paragraphs, note), masked, userId, signal);
+  const raw = await callModel(r, label, systemPrompt(mode, level, paragraphs, note), masked, userId, signal);
   const cleaned = tidy(raw);
   if (!cleaned) return { ok: false, why: "The previous answer was empty." };
   const restored = restore(cleaned, tokens);
@@ -150,10 +150,31 @@ async function attempt(
   const paras = paragraphsOf(restored);
   if (paras.length !== paragraphs) return { ok: false, why: `The previous answer had ${paras.length} paragraphs instead of ${paragraphs}. Keep exactly ${paragraphs}, separated by blank lines.` };
   const ratio = wordsOf(restored).length / Math.max(1, wordsOf(original).length);
-  const [lo, hi] = strength === "light" ? [0.75, 1.35] : [0.6, 1.6];
+  const [lo, hi] = lengthBounds(level);
   if (ratio < lo) return { ok: false, why: "The previous answer was much shorter than the original, so content was probably lost. Keep every idea." };
   if (ratio > hi) return { ok: false, why: "The previous answer was much longer than the original. Don't add anything new." };
   return { ok: true, paras };
+}
+
+/** How far the rewrite's length may drift from the original before it counts as lost or added content. */
+const lengthBounds = (level: HumanizeLevel): [number, number] => (level <= 3 ? [0.75, 1.35] : level >= 9 ? [0.55, 1.7] : [0.6, 1.6]);
+
+/**
+ * When a rewrite still reads machine-like, how many extra passes to try and above which AI
+ * probability. Levels 1–3 promise light edits, so they never get one.
+ */
+function polishPlan(level: HumanizeLevel, thorough: boolean): { passes: number; above: number } {
+  if (level <= 3) return { passes: 0, above: 1 };
+  const above = thorough ? 0.35 : level >= 8 ? 0.5 : 0.6;
+  return { passes: thorough || level >= 9 ? 2 : 1, above };
+}
+
+export interface HumanizeOptions {
+  /** The admin's AI model: "auto" = the AI Writer default, otherwise an ai_models id. */
+  model: string;
+  /** The humanizer model's public name, for the request log. */
+  label: string;
+  thorough: boolean;
 }
 
 export interface HumanizeResult {
@@ -167,14 +188,16 @@ export interface HumanizeResult {
 export async function humanize(
   input: string,
   mode: HumanizeMode,
-  strength: HumanizeStrength,
+  level: HumanizeLevel,
+  opts: HumanizeOptions,
   userId: string,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal
 ): Promise<HumanizeResult> {
-  const config = await getHumanizerConfig();
-  const resolved = await resolveAdminModel(config.model);
+  const resolved = await resolveAdminModel(opts.model);
   if (!resolved) throw new HumanizerUnavailable("No AI model is set up for the humanizer.");
+  const { label } = opts;
+  const polish = polishPlan(level, opts.thorough);
 
   const text = input.replace(/\r\n?/g, "\n");
   const blocks = splitBlocks(text);
@@ -190,21 +213,26 @@ export async function humanize(
     const { masked, tokens } = protect(original);
 
     let best: string[] | null = null;
-    let res = await attempt(resolved, masked, tokens, original, idx.length, mode, strength, userId, signal);
-    if (!res.ok) res = await attempt(resolved, masked, tokens, original, idx.length, mode, strength, userId, signal, res.why);
+    let res = await attempt(resolved, label, masked, tokens, original, idx.length, mode, level, userId, signal);
+    if (!res.ok) res = await attempt(resolved, label, masked, tokens, original, idx.length, mode, level, userId, signal, res.why);
 
     if (res.ok) {
       best = res.paras;
-      // Second pass when the rewrite still reads machine-like.
-      const words = wordsOf(original).length;
-      const p1 = analyzeStylometry(best.join("\n\n")).p;
-      if (strength !== "light" && words >= 40 && p1 > 0.6) {
-        const again = protect(best.join("\n\n"));
-        const res2 = await attempt(
-          resolved, again.masked, again.tokens, original, idx.length, mode, strength, userId, signal,
-          "This draft still reads as machine-written: sentence rhythm is too even and the wording too generic. Rewrite it further, varying sentence length and structure much more, while keeping the meaning exactly."
-        ).catch(() => null);
-        if (res2?.ok && analyzeStylometry(res2.paras.join("\n\n")).p < p1) best = res2.paras;
+      // Extra passes while the rewrite still reads machine-like; keep the most human version.
+      if (wordsOf(original).length >= 40) {
+        let p = analyzeStylometry(best.join("\n\n")).p;
+        for (let pass = 0; pass < polish.passes && p > polish.above; pass++) {
+          const again = protect(best.join("\n\n"));
+          const next = await attempt(
+            resolved, label, again.masked, again.tokens, original, idx.length, mode, level, userId, signal,
+            "This draft still reads as machine-written: sentence rhythm is too even and the wording too generic. Rewrite it further, varying sentence length and structure much more, while keeping the meaning exactly."
+          ).catch(() => null);
+          if (!next?.ok) break;
+          const pNext = analyzeStylometry(next.paras.join("\n\n")).p;
+          if (pNext >= p) break;
+          best = next.paras;
+          p = pNext;
+        }
       }
     }
 

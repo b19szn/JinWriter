@@ -14,7 +14,7 @@ const features = [
     icon: PenLine,
     title: "AI Humanizer",
     description:
-      "Rewrites AI text with natural human phrasing. Choose light, medium, or aggressive rewrite levels.",
+      "Rewrites AI text with natural human phrasing. Pick from ten rewrite levels, from a light polish to a full rewrite.",
   },
   {
     icon: ScanSearch,

@@ -45,7 +45,7 @@ export default async function AdminAIPage() {
 
       <AISettings providers={providers} models={models} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
 
-      <HumanizerSettings model={humanizer.model} models={models} />
+      <HumanizerSettings models={humanizer.models} aiModels={models} />
 
       <DetectorSettings config={detector} models={models} />
     </>

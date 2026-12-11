@@ -29,25 +29,6 @@ export const NAV_HELP = [
   { id: "discord", label: "Discord", icon: MessageCircle, href: "#" },
 ];
 
-export const HUMANIZER_LEVELS = [
-  { level: 1, description: "Minimal changes with basic word swaps" },
-  { level: 2, description: "Light rewording with minor adjustments" },
-  { level: 3, description: "Moderate paraphrasing with some restructuring" },
-  { level: 4, description: "Balanced rewrite with structural changes" },
-  { level: 5, description: "Significant rewording and sentence restructuring" },
-  { level: 6, description: "Extensive rewrite with varied vocabulary" },
-  { level: 7, description: "Heavy rewrite with diverse phrasing" },
-  { level: 8, description: "Heavy rewrite with maximum variation" },
-  { level: 9, description: "Near-complete transformation of text" },
-  { level: 10, description: "Complete rewrite with full creative freedom" },
-];
-
-export const MODELS = [
-  { id: "jin-mini", label: "Jin 5.2 Mini" },
-  { id: "jin-pro", label: "Jin 5.2 Pro" },
-  { id: "legacy", label: "Legacy" },
-];
-
 export const AI_WRITER_TONES = [
   "Professional",
   "Casual",

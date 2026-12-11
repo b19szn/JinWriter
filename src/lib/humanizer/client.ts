@@ -1,6 +1,6 @@
 "use client";
 
-import type { HumanizeMode, HumanizeStreamLine, HumanizeStrength } from "./shared";
+import type { HumanizeLevel, HumanizeMode, HumanizeStreamLine } from "./shared";
 
 export type HumanizeOutcome =
   | { ok: true; text: string; before: number; after: number; kept: number; total: number }
@@ -10,7 +10,8 @@ export type HumanizeOutcome =
 export async function humanizeText(
   text: string,
   mode: HumanizeMode,
-  strength: HumanizeStrength,
+  level: HumanizeLevel,
+  model: string | null,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal
 ): Promise<HumanizeOutcome> {
@@ -19,7 +20,7 @@ export async function humanizeText(
     res = await fetch("/api/humanize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, mode, strength }),
+      body: JSON.stringify({ text, mode, level, model }),
       signal,
     });
   } catch (err) {
