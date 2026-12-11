@@ -41,6 +41,12 @@ export default function AuthShell({
         </h1>
         <p className="mt-2 mb-8 text-center text-[14.5px] text-stone-500">{subtitle}</p>
         {children}
+        <p className="mt-6 text-center text-[13.5px] text-stone-500">
+          {switchText}{" "}
+          <Link href={switchHref} className="font-medium text-ink-700 hover:text-ink-800">
+            {switchLabel}
+          </Link>
+        </p>
       </main>
     </div>
   );

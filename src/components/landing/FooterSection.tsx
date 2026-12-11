@@ -19,7 +19,7 @@ export default function FooterSection() {
           <div className="pt-4">
             <Link
               href="/sign-up"
-              className="inline-flex items-center gap-2 rounded-md bg-ink-600 px-6 py-3.5 text-[14px] font-bold text-white hover:bg-ink-700 transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-ink-700 px-7 py-3.5 text-[14.5px] font-semibold text-white hover:bg-ink-800 transition-colors"
             >
               Get Started for Free
               <ArrowRight size={16} />

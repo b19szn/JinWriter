@@ -79,6 +79,13 @@ body {
   }
 }
 
+/* One visible, on-brand focus ring for keyboard users on every link, button and control.
+   Mouse clicks don't trigger :focus-visible, so pointer users never see it. */
+:where(a, button, [role="button"], [role="menuitem"], [tabindex], summary, select):focus-visible {
+  outline: 2px solid var(--color-ink-500);
+  outline-offset: 2px;
+}
+
 /* Custom Webkit Scrollbars */
 * {
   scrollbar-width: thin;

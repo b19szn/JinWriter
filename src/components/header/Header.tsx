@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Handshake, LogOut, ShieldCheck } from "lucide-react";
 import { useCurrentUser } from "@/components/auth/UserProvider";
 import { signOut } from "@/app/actions/auth";
@@ -16,6 +16,14 @@ export default function Header() {
   const user = useCurrentUser();
   const displayName = user?.name || user?.email || "Account";
   const initial = displayName.charAt(0).toUpperCase();
+
+  // Escape closes the account menu, as it does for any menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const isActive = (href: string, id: string) =>
     id === "dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
@@ -33,6 +41,7 @@ export default function Header() {
               <Link
                 key={item.id}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`flex h-full items-center justify-center whitespace-nowrap border-b-2 px-1 text-[13px] transition-colors md:shrink-0 md:px-3 md:text-[13.5px] ${
                   active
                     ? "border-ink-700 text-stone-900 font-medium"
@@ -74,6 +83,7 @@ export default function Header() {
               className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-700 text-[12px] font-semibold text-white hover:bg-ink-800 transition-colors"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
+              aria-label="Account menu"
             >
               {initial}
             </button>

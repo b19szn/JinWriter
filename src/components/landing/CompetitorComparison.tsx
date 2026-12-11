@@ -60,7 +60,10 @@ export default function CompetitorComparison() {
           </p>
         </div>
 
-        {/* Comparison Table */}
+        {/* Comparison Table: wider than a phone, so say it scrolls sideways. */}
+        <p className="mb-2 text-right text-[12px] text-stone-400 md:hidden" aria-hidden="true">
+          Swipe to see every tool &rarr;
+        </p>
         <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs">
           <table className="w-full text-left text-[13px] border-collapse">
             <thead>

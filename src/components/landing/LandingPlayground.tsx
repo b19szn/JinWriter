@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, ArrowRight, Zap, ShieldCheck, CheckCircle2, RotateCcw, AlertTriangle } from "lucide-react";
+import { Sparkles, ArrowRight, ShieldCheck, CheckCircle2, RotateCcw, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 
 const SAMPLES = [
@@ -80,15 +80,15 @@ export default function LandingPlayground() {
         </div>
 
         {/* Preset Selector Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-[12px] font-semibold text-stone-500 mr-2">Sample Presets:</span>
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <span className="w-full text-center text-[12px] font-semibold text-stone-500 sm:mr-2 sm:w-auto">Try a sample:</span>
           {SAMPLES.map((sample, idx) => (
             <button
               key={sample.label}
               onClick={() => handleSelectSample(idx)}
-              className={`rounded-md px-4 py-2 text-[12.5px] font-semibold transition-all ${
+              className={`rounded-full px-2.5 py-2 text-[12px] font-semibold transition-all sm:px-4 sm:text-[12.5px] ${
                 activeSampleIdx === idx && !hasHumanized
-                  ? "bg-ink-600 text-white"
+                  ? "bg-ink-700 text-white"
                   : "border border-stone-200 bg-paper text-stone-700 hover:bg-stone-100 hover:border-stone-300"
               }`}
             >
@@ -133,7 +133,7 @@ export default function LandingPlayground() {
               <button
                 onClick={handleHumanize}
                 disabled={isHumanizing || !customText.trim()}
-                className="inline-flex items-center gap-2 rounded-md bg-ink-600 px-5 py-2.5 text-[13px] font-bold text-white hover:bg-ink-700 disabled:opacity-40 transition-all"
+                className="inline-flex items-center gap-2 rounded-full bg-ink-700 px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-ink-800 disabled:opacity-40 transition-all"
               >
                 {isHumanizing ? (
                   <>
@@ -176,7 +176,7 @@ export default function LandingPlayground() {
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-stone-400 text-center py-8 space-y-2">
                   <ShieldCheck size={28} className="text-stone-400" />
-                  <p className="text-[12.5px] font-medium text-stone-500">Click "Humanize Now" to see how JinWriter transforms AI text into natural human copy.</p>
+                  <p className="text-[12.5px] font-medium text-stone-500">Click &ldquo;Humanize Now&rdquo; to see how JinWriter transforms AI text into natural human copy.</p>
                 </div>
               )}
             </div>
