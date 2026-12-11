@@ -21,9 +21,9 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div>
-      <span className="mb-1 block text-[12.5px] font-medium text-stone-700">{label}</span>
+      <span className="mb-1 block text-[0.78125rem] font-medium text-stone-700">{label}</span>
       <div className="flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-[13px] text-stone-800">{value}</code>
+        <code className="min-w-0 flex-1 truncate rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-[0.8125rem] text-stone-800">{value}</code>
         <button
           type="button"
           onClick={() => {
@@ -32,7 +32,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
               setTimeout(() => setCopied(false), 1500);
             });
           }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-[12.5px] text-stone-700 hover:bg-stone-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-[0.78125rem] text-stone-700 hover:bg-stone-50"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
         </button>
@@ -52,11 +52,11 @@ export default function GoogleAuthSettings({ view }: { view: GoogleAuthAdminView
         <div className="flex flex-wrap items-start gap-3 border-b border-stone-100 p-5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">Google sign-in</h2>
+              <h2 className="font-sans text-[1.0625rem] font-semibold tracking-normal text-stone-900">Google sign-in</h2>
               <Badge tone={live ? "green" : "neutral"}>{live ? "On" : "Off"}</Badge>
               {view.source === "env" && <Badge tone="neutral">Using environment variables</Badge>}
             </div>
-            <p className="mt-0.5 text-[13px] text-stone-500">
+            <p className="mt-0.5 text-[0.8125rem] text-stone-500">
               Adds &ldquo;Continue with Google&rdquo; to the sign-in and sign-up pages. New Google users get an account automatically
               (when sign-ups are allowed). If someone already has an account with the same email, Google signs them into it.
             </p>
@@ -69,7 +69,7 @@ export default function GoogleAuthSettings({ view }: { view: GoogleAuthAdminView
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="rounded-lg bg-stone-50 p-4 text-[12.5px] leading-relaxed text-stone-600">
+          <div className="rounded-lg bg-stone-50 p-4 text-[0.78125rem] leading-relaxed text-stone-600">
             <p className="font-medium text-stone-800">Set up in Google Cloud Console</p>
             <ol className="mt-1.5 list-decimal space-y-1 pl-4">
               <li>APIs &amp; Services → OAuth consent screen: set it up (External) and publish the app.</li>

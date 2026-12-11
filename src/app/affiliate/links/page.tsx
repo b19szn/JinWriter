@@ -34,11 +34,11 @@ export default async function AffiliateLinksPage() {
                   {!l.active && <Badge>Off</Badge>}
                   <EditLink link={l} />
                 </div>
-                <p className="text-[12.5px] text-stone-500">
+                <p className="text-[0.78125rem] text-stone-500">
                   {l.label && <span className="font-medium text-stone-700">{l.label} · </span>}
                   Sends to {DESTINATIONS.find((d) => d.path === l.destination)?.label ?? l.destination}
                 </p>
-                <dl className="grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-5">
+                <dl className="grid grid-cols-2 gap-3 text-[0.78125rem] sm:grid-cols-5">
                   {[
                     ["Clicks", formatNumber(l.clicks)],
                     ["Sign-ups", formatNumber(l.signups)],
@@ -48,7 +48,7 @@ export default async function AffiliateLinksPage() {
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-lg bg-stone-50 px-3 py-2">
                       <dt className="text-stone-500">{k}</dt>
-                      <dd className="text-[14px] font-medium tabular-nums text-stone-900">{v}</dd>
+                      <dd className="text-[0.875rem] font-medium tabular-nums text-stone-900">{v}</dd>
                     </div>
                   ))}
                 </dl>

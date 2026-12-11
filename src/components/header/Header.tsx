@@ -42,7 +42,7 @@ export default function Header() {
                 key={item.id}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-full items-center justify-center whitespace-nowrap border-b-2 px-1 text-[13px] transition-colors md:shrink-0 md:px-3 md:text-[13.5px] ${
+                className={`flex h-full items-center justify-center whitespace-nowrap border-b-2 px-1 text-[0.8125rem] transition-colors md:shrink-0 md:px-3 md:text-[0.84375rem] ${
                   active
                     ? "border-ink-700 text-stone-900 font-medium"
                     : "border-transparent text-stone-500 hover:text-stone-900"
@@ -59,10 +59,10 @@ export default function Header() {
             <Link
               href="/dashboard/billing"
               title={`Today: ${user.plan.usedHumanize} of ${user.plan.humanizePerDay} humanizations, ${user.plan.usedScans} of ${user.plan.scansPerDay} AI scans, ${user.plan.usedWrites} of ${user.plan.writesPerDay} AI Writer messages`}
-              className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white/70 py-1 pl-1 pr-3 text-[12.5px] text-stone-600 hover:border-stone-300 hover:text-stone-900 sm:flex"
+              className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white/70 py-1 pl-1 pr-3 text-[0.78125rem] text-stone-600 hover:border-stone-300 hover:text-stone-900 sm:flex"
             >
               <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${
                   user.plan.paid ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700"
                 }`}
               >
@@ -80,7 +80,7 @@ export default function Header() {
           <div className="relative">
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-700 text-[12px] font-semibold text-white hover:bg-ink-800 transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-700 text-[0.75rem] font-semibold text-white hover:bg-ink-800 transition-colors"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-label="Account menu"
@@ -100,9 +100,9 @@ export default function Header() {
                   className="absolute right-0 top-11 z-50 w-60 rounded-lg border border-stone-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(28,25,23,0.2)] animate-fade-in"
                 >
                   <div className="px-3 py-2">
-                    <p className="text-[13.5px] font-medium text-stone-900 truncate">{displayName}</p>
+                    <p className="text-[0.84375rem] font-medium text-stone-900 truncate">{displayName}</p>
                     {user && displayName !== user.email && (
-                      <p className="mt-0.5 text-[12px] text-stone-500 truncate">{user.email}</p>
+                      <p className="mt-0.5 text-[0.75rem] text-stone-500 truncate">{user.email}</p>
                     )}
                   </div>
 
@@ -112,7 +112,7 @@ export default function Header() {
                           key={item.id}
                           href={item.href}
                           onClick={() => setMenuOpen(false)}
-                          className="block rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                          className="block rounded-md px-3 py-1.5 text-[0.8125rem] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
                         >
                           {item.label}
                         </Link>
@@ -123,7 +123,7 @@ export default function Header() {
                     <div className="border-t border-stone-100 py-1">
                       <a
                         href="/affiliate"
-                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[0.8125rem] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
                       >
                         <Handshake size={14} className="text-stone-400" />
                         {user.affiliateMenu}
@@ -135,7 +135,7 @@ export default function Header() {
                     <div className="border-t border-stone-100 py-1">
                       <a
                         href="/admin"
-                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium text-ink-700 hover:bg-ink-50"
+                        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[0.8125rem] font-medium text-ink-700 hover:bg-ink-50"
                       >
                         <ShieldCheck size={14} />
                         Admin panel
@@ -147,7 +147,7 @@ export default function Header() {
                     <form action={signOut}>
                       <button
                         type="submit"
-                      className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
+                      className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[0.8125rem] text-stone-700 hover:bg-stone-100 hover:text-stone-900"
                     >
                       <LogOut size={14} className="text-stone-400" />
                       Sign out

@@ -91,7 +91,7 @@ export default function PaddleCheckout({
         Open secure checkout
       </button>
       {state === "error" && (
-        <p className="text-[13px] text-rose-700">The Paddle checkout couldn&apos;t load. Check your connection or ad blocker and try again.</p>
+        <p className="text-[0.8125rem] text-rose-700">The Paddle checkout couldn&apos;t load. Check your connection or ad blocker and try again.</p>
       )}
     </div>
   );

@@ -14,12 +14,12 @@ const VARIANTS = {
 } as const;
 
 export const btn = (variant: keyof typeof VARIANTS = "primary", full = false) =>
-  `inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+  `inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-[0.84375rem] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
     full ? "w-full" : ""
   } ${VARIANTS[variant]}`;
 
 export const field =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-[14px] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-200";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-[0.875rem] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-200";
 
 export function Submit({
   children,
@@ -49,7 +49,7 @@ export function Notice({ state }: { state?: FormState }) {
     <p
       key={state.at}
       role={state.ok ? "status" : "alert"}
-      className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[13px] leading-snug animate-fade-in ${
+      className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[0.8125rem] leading-snug animate-fade-in ${
         state.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900"
       }`}
     >

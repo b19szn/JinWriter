@@ -115,8 +115,8 @@ export default function HumanizerWorkspace() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-[26px] sm:text-[28px] font-medium text-stone-900 leading-tight">AI Humanizer</h1>
-              <p className="mt-1 text-[14px] text-stone-500">
+              <h1 className="text-[1.625rem] sm:text-[1.75rem] font-medium text-stone-900 leading-tight">AI Humanizer</h1>
+              <p className="mt-1 text-[0.875rem] text-stone-500">
                 Rewrite AI-generated text so it reads naturally, without changing what it says. Citations, quotes, numbers and data stay exactly as they are.
               </p>
             </div>
@@ -128,7 +128,7 @@ export default function HumanizerWorkspace() {
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[0.8125rem] transition-colors ${
                     activeTab === id ? "bg-ink-700 text-white font-medium" : "text-stone-500 hover:text-stone-900"
                   }`}
                 >
@@ -142,14 +142,14 @@ export default function HumanizerWorkspace() {
           {/* Settings */}
           <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
             <div>
-              <span className="mb-1.5 block text-[11.5px] font-medium uppercase tracking-wider text-stone-400">Writing style</span>
+              <span className="mb-1.5 block text-[0.71875rem] font-medium uppercase tracking-wider text-stone-400">Writing style</span>
               <div className="flex flex-wrap gap-1.5">
                 {MODES.map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => setMode(m.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+                    className={`rounded-full border px-3.5 py-1.5 text-[0.8125rem] transition-colors ${
                       mode === m.id ? "border-ink-700 bg-ink-700 text-white font-medium" : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900"
                     }`}
                   >
@@ -157,17 +157,17 @@ export default function HumanizerWorkspace() {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-[12px] text-stone-500">{modeInfo.hint}</p>
+              <p className="mt-1.5 text-[0.75rem] text-stone-500">{modeInfo.hint}</p>
             </div>
             <div>
-              <span className="mb-1.5 block text-[11.5px] font-medium uppercase tracking-wider text-stone-400">Rewrite strength</span>
+              <span className="mb-1.5 block text-[0.71875rem] font-medium uppercase tracking-wider text-stone-400">Rewrite strength</span>
               <div className="inline-flex rounded-full border border-stone-200 bg-white p-1">
                 {STRENGTHS.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setStrength(s.id)}
-                    className={`rounded-full px-3.5 py-1 text-[13px] transition-colors ${
+                    className={`rounded-full px-3.5 py-1 text-[0.8125rem] transition-colors ${
                       strength === s.id ? "bg-ink-700 text-white font-medium" : "text-stone-500 hover:text-stone-900"
                     }`}
                   >
@@ -175,7 +175,7 @@ export default function HumanizerWorkspace() {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-[12px] text-stone-500">{strengthInfo.hint}</p>
+              <p className="mt-1.5 text-[0.75rem] text-stone-500">{strengthInfo.hint}</p>
             </div>
           </div>
         </div>
@@ -186,7 +186,7 @@ export default function HumanizerWorkspace() {
         <div className="flex-1 p-5 lg:p-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-5">
             {error && (
-              <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950 animate-fade-in">
+              <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[0.84375rem] text-amber-950 animate-fade-in">
                 <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
                 <p className="flex-1 leading-snug">
                   {error.message}{" "}
@@ -217,12 +217,12 @@ export default function HumanizerWorkspace() {
               {/* Output */}
               <section className="flex min-h-[460px] flex-col rounded-lg border border-stone-200 bg-white overflow-hidden shadow-[0_1px_0_var(--color-stone-200),0_20px_40px_-28px_rgba(28,25,23,0.25)]">
                 <div className="flex items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/50 px-6 py-5">
-                  <h2 className="flex items-center gap-2 text-[16px] font-semibold text-stone-900">
+                  <h2 className="flex items-center gap-2 text-[1rem] font-semibold text-stone-900">
                     <ShieldCheck size={16} className="text-emerald-600" />
                     Humanized text
                   </h2>
                   {output && !isHumanizing && (
-                    <span className="text-[12px] text-stone-500" title="Quick estimate from the built-in detector. Click 'Check for AI' below for a full scan.">
+                    <span className="text-[0.75rem] text-stone-500" title="Quick estimate from the built-in detector. Click 'Check for AI' below for a full scan.">
                       AI estimate{" "}
                       <span className="font-semibold text-rose-700 tabular-nums">{output.before}%</span>
                       <ArrowRight size={12} className="mx-1 inline -mt-0.5" />
@@ -243,14 +243,14 @@ export default function HumanizerWorkspace() {
                           style={{ width: `${progress && progress.total ? Math.max(8, (progress.done / progress.total) * 100) : 8}%` }}
                         />
                       </div>
-                      <p className="mt-3 text-[13px] text-stone-600">
+                      <p className="mt-3 text-[0.8125rem] text-stone-600">
                         {progress && progress.total > 1
                           ? `Rewriting part ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
                           : "Rewriting your text…"}
                       </p>
-                      <p className="mt-1 text-[11.5px] text-stone-400">Checking that every citation, number and quote stays the same.</p>
+                      <p className="mt-1 text-[0.71875rem] text-stone-400">Checking that every citation, number and quote stays the same.</p>
                     </div>
-                    <button type="button" onClick={() => abortRef.current?.abort()} className="text-[12.5px] text-stone-500 hover:text-stone-900">
+                    <button type="button" onClick={() => abortRef.current?.abort()} className="text-[0.78125rem] text-stone-500 hover:text-stone-900">
                       Cancel
                     </button>
                   </div>
@@ -259,22 +259,22 @@ export default function HumanizerWorkspace() {
                     <textarea
                       value={outputText}
                       onChange={(e) => setOutputText(e.target.value)}
-                      className="flex-1 w-full min-h-[340px] resize-none bg-transparent px-8 py-7 font-heading text-[17px] leading-[1.75] text-stone-900 focus:outline-none"
+                      className="flex-1 w-full min-h-[340px] resize-none bg-transparent px-8 py-7 font-heading text-[1.0625rem] leading-[1.75] text-stone-900 focus:outline-none"
                       spellCheck={false}
                       aria-label="Humanized text"
                     />
                     {output.kept > 0 && (
-                      <p className="mx-6 mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                      <p className="mx-6 mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[0.75rem] text-amber-900">
                         {output.kept} of {output.total} paragraph{output.total === 1 ? "" : "s"} could not be rewritten safely without changing the meaning, so {output.kept === 1 ? "it was" : "they were"} kept as written.
                       </p>
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-6 py-4">
-                      <span className="text-[12px] text-stone-500">{countWords(outputText).toLocaleString("en-US")} words</span>
+                      <span className="text-[0.75rem] text-stone-500">{countWords(outputText).toLocaleString("en-US")} words</span>
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={humanizeAgain}
-                          className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-2 text-[12px] font-medium text-stone-700 hover:bg-stone-100 transition-colors shadow-sm"
+                          className="flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3 py-2 text-[0.75rem] font-medium text-stone-700 hover:bg-stone-100 transition-colors shadow-sm"
                           title="Move this result into the input box to humanize it again"
                         >
                           <RotateCcw size={14} /> Humanize again
@@ -282,7 +282,7 @@ export default function HumanizerWorkspace() {
                         <button
                           type="button"
                           onClick={copyOutput}
-                          className="flex items-center gap-1.5 rounded-md bg-ink-700 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-ink-800 transition-colors"
+                          className="flex items-center gap-1.5 rounded-md bg-ink-700 px-4 py-2 text-[0.78125rem] font-semibold text-white hover:bg-ink-800 transition-colors"
                         >
                           {copied ? <Check size={14} /> : <Copy size={14} />}
                           {copied ? "Copied" : "Copy text"}
@@ -295,8 +295,8 @@ export default function HumanizerWorkspace() {
                     <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-stone-200 bg-stone-50">
                       <Sparkles size={24} className="text-ink-600" />
                     </div>
-                    <p className="text-[14px] font-semibold text-stone-900">Your humanized text will appear here</p>
-                    <ol className="max-w-xs space-y-1 text-left text-[12.5px] text-stone-500">
+                    <p className="text-[0.875rem] font-semibold text-stone-900">Your humanized text will appear here</p>
+                    <ol className="max-w-xs space-y-1 text-left text-[0.78125rem] text-stone-500">
                       <li>1. Paste your text on the left.</li>
                       <li>2. Choose a writing style and strength above.</li>
                       <li>

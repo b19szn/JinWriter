@@ -67,14 +67,14 @@ export default function PlanCards({
                 role="radio"
                 aria-checked={interval === i}
                 onClick={() => setInterval(i)}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[0.8125rem] font-medium transition-colors ${
                   interval === i ? "bg-ink-700 text-white" : "text-stone-600 hover:text-stone-900"
                 }`}
               >
                 {i === "month" ? "Monthly" : "Yearly"}
                 {i === "year" && bestSaving > 0 && (
                   <span
-                    className={`rounded-full px-1.5 py-px text-[10.5px] font-semibold ${
+                    className={`rounded-full px-1.5 py-px text-[0.65625rem] font-semibold ${
                       interval === i ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800"
                     }`}
                   >
@@ -105,43 +105,43 @@ export default function PlanCards({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className={`font-sans text-[17px] font-semibold tracking-normal ${dark ? "text-white" : "text-stone-900"}`}>
+                <h3 className={`font-sans text-[1.0625rem] font-semibold tracking-normal ${dark ? "text-white" : "text-stone-900"}`}>
                   {plan.name}
                 </h3>
                 {current ? (
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${dark ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800"}`}>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold ${dark ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800"}`}>
                     Current plan
                   </span>
                 ) : (
                   dark && (
-                    <span className="rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-white">
+                    <span className="rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[0.65625rem] font-semibold uppercase tracking-wider text-white">
                       Popular
                     </span>
                   )
                 )}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className={`font-heading text-[38px] font-medium leading-none tabular-nums ${dark ? "text-white" : "text-stone-900"}`}>
+                <span className={`font-heading text-[2.375rem] font-medium leading-none tabular-nums ${dark ? "text-white" : "text-stone-900"}`}>
                   {formatUsd(price)}
                 </span>
-                <span className={`text-[13px] ${dark ? "text-ink-100" : "text-stone-500"}`}>
+                <span className={`text-[0.8125rem] ${dark ? "text-ink-100" : "text-stone-500"}`}>
                   {plan.price_month_cents === 0 ? "forever" : yearly ? "/year" : "/month"}
                 </span>
               </div>
               {yearly ? (
-                <p className={`mt-1 text-[12px] ${dark ? "text-ink-100" : "text-emerald-700"}`}>
+                <p className={`mt-1 text-[0.75rem] ${dark ? "text-ink-100" : "text-emerald-700"}`}>
                   {formatUsd(Math.round(yearly / 12))}/month, billed yearly
                 </p>
               ) : interval === "year" && plan.price_month_cents > 0 ? (
-                <p className={`mt-1 text-[12px] ${dark ? "text-ink-100" : "text-stone-500"}`}>Monthly billing only</p>
+                <p className={`mt-1 text-[0.75rem] ${dark ? "text-ink-100" : "text-stone-500"}`}>Monthly billing only</p>
               ) : null}
               {plan.description && (
-                <p className={`mt-3 text-[13px] leading-snug ${dark ? "text-ink-100" : "text-stone-600"}`}>{plan.description}</p>
+                <p className={`mt-3 text-[0.8125rem] leading-snug ${dark ? "text-ink-100" : "text-stone-600"}`}>{plan.description}</p>
               )}
 
               <ul className="mt-5 flex-1 space-y-2.5">
                 {planBullets(plan).map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[13px]">
+                  <li key={f} className="flex items-start gap-2.5 text-[0.8125rem]">
                     <Check size={15} className={`mt-0.5 shrink-0 ${dark ? "text-emerald-300" : "text-emerald-600"}`} aria-hidden="true" />
                     <span className={dark ? "text-white/90" : "text-stone-700"}>{f}</span>
                   </li>
@@ -151,7 +151,7 @@ export default function PlanCards({
               {href && !current ? (
                 <Link
                   href={href}
-                  className={`mt-6 flex h-10 items-center justify-center rounded-lg text-[13.5px] font-semibold transition-colors ${
+                  className={`mt-6 flex h-10 items-center justify-center rounded-lg text-[0.84375rem] font-semibold transition-colors ${
                     dark
                       ? "bg-white text-ink-800 hover:bg-ink-50"
                       : tone === "landing" || plan.price_month_cents === 0
@@ -163,7 +163,7 @@ export default function PlanCards({
                 </Link>
               ) : (
                 <div
-                  className={`mt-6 flex h-10 items-center justify-center rounded-lg text-[13px] font-medium ${
+                  className={`mt-6 flex h-10 items-center justify-center rounded-lg text-[0.8125rem] font-medium ${
                     dark ? "bg-white/10 text-white/80" : "bg-stone-100 text-stone-500"
                   }`}
                 >

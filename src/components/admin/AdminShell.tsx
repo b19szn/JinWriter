@@ -76,7 +76,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
+            className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[0.84375rem] font-medium transition-colors ${
               active ? "bg-ink-700 text-white shadow-sm" : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
             }`}
           >
@@ -84,7 +84,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
             <span className="flex-1">{label}</span>
             {href === "/admin/payments" && flags.paymentsToReview > 0 && (
               <span
-                className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums ${
+                className={`min-w-5 rounded-full px-1.5 text-center text-[0.6875rem] font-semibold tabular-nums ${
                   active ? "bg-white text-ink-800" : "bg-amber-500 text-white"
                 }`}
                 title={`${flags.paymentsToReview} payment(s) waiting for review`}
@@ -94,7 +94,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
             )}
             {href === "/admin/affiliates" && flags.affiliateTodo > 0 && (
               <span
-                className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums ${
+                className={`min-w-5 rounded-full px-1.5 text-center text-[0.6875rem] font-semibold tabular-nums ${
                   active ? "bg-white text-ink-800" : "bg-amber-500 text-white"
                 }`}
                 title={`${flags.affiliateTodo} application(s) or payout request(s) waiting`}
@@ -118,7 +118,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
     <div className="space-y-1 border-t border-stone-200 pt-3">
       <a
         href="/dashboard"
-        className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-[0.8125rem] text-stone-600 hover:bg-stone-100 hover:text-stone-900"
       >
         <ArrowLeft size={16} className="text-stone-400" />
         Back to the app
@@ -126,8 +126,8 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
       <div className="flex items-center gap-2.5 rounded-lg px-3 py-2">
         <Avatar name={admin.name} email={admin.email} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12.5px] font-medium text-stone-900">{admin.name}</p>
-          <p className="truncate text-[11.5px] text-stone-500">{admin.email}</p>
+          <p className="truncate text-[0.78125rem] font-medium text-stone-900">{admin.name}</p>
+          <p className="truncate text-[0.71875rem] text-stone-500">{admin.email}</p>
         </div>
         <ThemeToggle className="h-7 w-7 rounded-md" />
         <form action={signOut}>
@@ -147,7 +147,7 @@ export default function AdminShell({ admin, flags, children }: ShellProps) {
   const brand = (
     <div className="flex items-center gap-2">
       <Logo href="/admin" size="sm" />
-      <span className="rounded-md bg-ink-50 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-ink-700 ring-1 ring-inset ring-ink-200">
+      <span className="rounded-md bg-ink-50 px-1.5 py-0.5 text-[0.65625rem] font-semibold uppercase tracking-wider text-ink-700 ring-1 ring-inset ring-ink-200">
         Admin
       </span>
     </div>

@@ -96,7 +96,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
 
   return (
     <>
-      <Link href="/admin/affiliates" className="inline-flex items-center gap-1.5 text-[13px] text-stone-500 hover:text-stone-900">
+      <Link href="/admin/affiliates" className="inline-flex items-center gap-1.5 text-[0.8125rem] text-stone-500 hover:text-stone-900">
         <ArrowLeft size={14} /> All affiliates
       </Link>
 
@@ -104,10 +104,10 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
         <Avatar name={a.name} email={a.email} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-[28px] font-medium leading-tight text-stone-900">{a.name}</h1>
+            <h1 className="truncate text-[1.75rem] font-medium leading-tight text-stone-900">{a.name}</h1>
             <Badge tone={STATUS_TONE[a.status]}>{AFFILIATE_STATUS_LABELS[a.status]}</Badge>
           </div>
-          <p className="truncate text-[14px] text-stone-500">
+          <p className="truncate text-[0.875rem] text-stone-500">
             {a.email} ·{" "}
             <Link href={`/admin/users/${a.user_id}`} className="text-ink-700 hover:underline">
               User account
@@ -119,8 +119,8 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
       </div>
 
       {a.application_note && (
-        <div className="rounded-xl border border-stone-200 bg-white p-4 text-[13.5px] text-stone-700">
-          <p className="text-[12px] font-medium uppercase tracking-wider text-stone-500">Application</p>
+        <div className="rounded-xl border border-stone-200 bg-white p-4 text-[0.84375rem] text-stone-700">
+          <p className="text-[0.75rem] font-medium uppercase tracking-wider text-stone-500">Application</p>
           <p className="mt-1 whitespace-pre-wrap">{a.application_note}</p>
         </div>
       )}
@@ -141,9 +141,9 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
           },
         ].map((s) => (
           <div key={s.label} className="bg-white px-5 py-4">
-            <dt className="text-[12px] text-stone-500">{s.label}</dt>
-            <dd className="mt-1 text-[16px] font-medium tabular-nums text-stone-900">{s.value}</dd>
-            <dd className="text-[11.5px] text-stone-500">{s.sub}</dd>
+            <dt className="text-[0.75rem] text-stone-500">{s.label}</dt>
+            <dd className="mt-1 text-[1rem] font-medium tabular-nums text-stone-900">{s.value}</dd>
+            <dd className="text-[0.71875rem] text-stone-500">{s.sub}</dd>
           </div>
         ))}
       </dl>
@@ -159,12 +159,12 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
                   <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2">
-                        <code className={`text-[13px] ${l.active ? "text-stone-900" : "text-stone-400 line-through"}`}>
+                        <code className={`text-[0.8125rem] ${l.active ? "text-stone-900" : "text-stone-400 line-through"}`}>
                           {site.replace(/^https?:\/\//, "")}/r/{l.code}
                         </code>
                         {!l.active && <Badge>Off</Badge>}
                       </p>
-                      <p className="text-[12px] text-stone-500">
+                      <p className="text-[0.75rem] text-stone-500">
                         {l.label ? `${l.label} · ` : ""}→ {destLabel(l.destination)} · {formatNumber(l.clicks)} clicks · {formatNumber(l.signups)} sign-ups ·{" "}
                         {formatNumber(l.customers)} customers · {money(l.earned_cents)}
                       </p>
@@ -218,12 +218,12 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
                   return (
                     <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                       <div className="min-w-0 flex-1">
-                        <p className="flex flex-wrap items-center gap-2 text-[13.5px]">
+                        <p className="flex flex-wrap items-center gap-2 text-[0.84375rem]">
                           <span className={`font-medium tabular-nums ${c.amount_cents < 0 ? "text-rose-700" : "text-stone-900"}`}>{money(c.amount_cents)}</span>
                           <Badge tone={COMMISSION_TONE[c.status]}>{COMMISSION_STATUS_LABELS[c.status]}</Badge>
                           {c.payout_status === "requested" && <Badge tone="amber">In payout request</Badge>}
                         </p>
-                        <p className="text-[12px] text-stone-500">
+                        <p className="text-[0.75rem] text-stone-500">
                           {c.kind === "sale" ? (
                             <>
                               {c.rate_label} of {money(c.sale_cents ?? 0)} · {c.customer_email ?? "deleted user"} · {c.plan_id}
@@ -278,7 +278,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
               </ul>
             )}
             {commissions.total > commissions.rows.length && (
-              <p className="border-t border-stone-100 px-5 py-2.5 text-[12px] text-stone-500">Showing the latest {commissions.rows.length} of {commissions.total}.</p>
+              <p className="border-t border-stone-100 px-5 py-2.5 text-[0.75rem] text-stone-500">Showing the latest {commissions.rows.length} of {commissions.total}.</p>
             )}
           </Card>
 
@@ -288,7 +288,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
             ) : (
               <ul className="divide-y divide-stone-100">
                 {referrals.rows.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-x-4 px-5 py-2.5 text-[13px]">
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-4 px-5 py-2.5 text-[0.8125rem]">
                     <Link href={`/admin/users/${r.id}`} className="min-w-0 flex-1 truncate font-medium text-stone-900 hover:underline">
                       {r.email}
                     </Link>
@@ -303,7 +303,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
               </ul>
             )}
             {referrals.total > referrals.rows.length && (
-              <p className="border-t border-stone-100 px-5 py-2.5 text-[12px] text-stone-500">Showing the latest {referrals.rows.length} of {referrals.total}.</p>
+              <p className="border-t border-stone-100 px-5 py-2.5 text-[0.75rem] text-stone-500">Showing the latest {referrals.rows.length} of {referrals.total}.</p>
             )}
           </Card>
         </div>
@@ -324,23 +324,23 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
 
           <Card title="Payouts" description={`Ready to pay: ${money(stats.balanceCents)}.`} padded={false}>
             <div className="border-b border-stone-100 px-5 py-4">
-              <p className="mb-2 text-[12.5px] text-stone-500">Paid them outside a request? Record it here; it covers everything ready to pay.</p>
+              <p className="mb-2 text-[0.78125rem] text-stone-500">Paid them outside a request? Record it here; it covers everything ready to pay.</p>
               <PayNowForm affiliateId={a.id} balanceCents={stats.balanceCents} />
             </div>
             {payouts.length === 0 ? (
-              <p className="px-5 py-4 text-[13px] text-stone-500">No payouts yet.</p>
+              <p className="px-5 py-4 text-[0.8125rem] text-stone-500">No payouts yet.</p>
             ) : (
               <ul className="divide-y divide-stone-100">
                 {payouts.map((p) => (
                   <li key={p.id} className="space-y-2 px-5 py-3">
-                    <p className="flex flex-wrap items-center gap-2 text-[13.5px]">
+                    <p className="flex flex-wrap items-center gap-2 text-[0.84375rem]">
                       <span className="font-medium tabular-nums text-stone-900">{money(p.amount_cents)}</span>
                       <Badge tone={PAYOUT_TONE[p.status]}>{PAYOUT_STATUS_LABELS[p.status]}</Badge>
-                      <span className="text-[12px] text-stone-500">
+                      <span className="text-[0.75rem] text-stone-500">
                         <Time value={p.processed_at ?? p.requested_at} />
                       </span>
                     </p>
-                    <p className="break-all text-[12px] text-stone-500">
+                    <p className="break-all text-[0.75rem] text-stone-500">
                       {p.method} · {p.details || "no details"}
                       {p.reference && ` · ref ${p.reference}`}
                       {p.admin_note && ` · ${p.admin_note}`}
@@ -358,7 +358,7 @@ export default async function AdminAffiliatePage({ params }: { params: Promise<{
 
           <Card title="Delete affiliate">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="max-w-xs text-[12.5px] text-stone-500">
+              <p className="max-w-xs text-[0.78125rem] text-stone-500">
                 Deletes their links, commissions and payout history. Their user account stays. Prefer Suspend if you may need the history.
               </p>
               <ActionButton

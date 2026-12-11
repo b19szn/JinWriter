@@ -66,8 +66,8 @@ function Section({
           <Icon size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">{title}</h2>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-stone-500">{description}</p>
+          <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">{title}</h2>
+          <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-stone-500">{description}</p>
         </div>
         {control}
       </div>
@@ -138,7 +138,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
         warn={mEnabled}
       >
         <label className="block">
-          <span className="mb-1.5 flex justify-between text-[12.5px] font-medium text-stone-700">
+          <span className="mb-1.5 flex justify-between text-[0.78125rem] font-medium text-stone-700">
             Message shown to users
             <span className="font-normal tabular-nums text-stone-400">
               {mMessage.length}/{LIMITS.maintenanceMessage}
@@ -165,7 +165,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       >
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 flex justify-between text-[12.5px] font-medium text-stone-700">
+            <span className="mb-1.5 flex justify-between text-[0.78125rem] font-medium text-stone-700">
               Text
               <span className="font-normal tabular-nums text-stone-400">
                 {aText.length}/{LIMITS.announcementText}
@@ -182,12 +182,12 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           </label>
 
           <fieldset>
-            <legend className="mb-1.5 text-[12.5px] font-medium text-stone-700">Style</legend>
+            <legend className="mb-1.5 text-[0.78125rem] font-medium text-stone-700">Style</legend>
             <div className="flex flex-wrap gap-2">
               {TONES.map((t) => (
                 <label
                   key={t.value}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink-300 ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8125rem] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink-300 ${
                     aTone === t.value ? "border-ink-500 bg-ink-50 text-ink-800" : "border-stone-200 text-stone-600 hover:bg-stone-50"
                   }`}
                 >
@@ -207,8 +207,8 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           </fieldset>
 
           <div>
-            <p className="mb-1.5 text-[12.5px] font-medium text-stone-700">Preview</p>
-            <div className={`flex items-center gap-2.5 rounded-lg border px-4 py-2.5 text-[13.5px] ${tone.preview}`}>
+            <p className="mb-1.5 text-[0.78125rem] font-medium text-stone-700">Preview</p>
+            <div className={`flex items-center gap-2.5 rounded-lg border px-4 py-2.5 text-[0.84375rem] ${tone.preview}`}>
               <tone.icon size={16} className="shrink-0" aria-hidden="true" />
               <span className={aText.trim() ? "" : "opacity-50"}>{aText.trim() || "Your announcement will appear here."}</span>
             </div>
@@ -217,7 +217,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       </Section>
 
       <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-stone-200 bg-paper/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:bg-white/95">
-        <p className="text-[12.5px] text-stone-500">{dirty ? "You have unsaved changes." : "All changes saved."}</p>
+        <p className="text-[0.78125rem] text-stone-500">{dirty ? "You have unsaved changes." : "All changes saved."}</p>
         <SubmitButton disabled={!dirty}>Save settings</SubmitButton>
       </div>
     </AdminForm>

@@ -16,8 +16,8 @@ export const metadata = { title: "Payment" };
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 py-2.5 sm:grid-cols-3 sm:gap-4">
-      <dt className="text-[12.5px] text-stone-500">{label}</dt>
-      <dd className="min-w-0 break-words text-[13.5px] text-stone-900 sm:col-span-2">{children}</dd>
+      <dt className="text-[0.78125rem] text-stone-500">{label}</dt>
+      <dd className="min-w-0 break-words text-[0.84375rem] text-stone-900 sm:col-span-2">{children}</dd>
     </div>
   );
 }
@@ -36,7 +36,7 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <Link href="/admin/payments" className="inline-flex items-center gap-1.5 text-[13px] text-stone-500 hover:text-stone-900">
+      <Link href="/admin/payments" className="inline-flex items-center gap-1.5 text-[0.8125rem] text-stone-500 hover:text-stone-900">
         <ArrowLeft size={14} /> Payments
       </Link>
       <PageHeader
@@ -95,24 +95,24 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
                   </span>
                 </Row>
                 <Row label="To address">
-                  <span className="font-mono text-[12.5px]">{p.crypto_address}</span>
+                  <span className="font-mono text-[0.78125rem]">{p.crypto_address}</span>
                 </Row>
               </>
             )}
             {p.tx_hash && (
               <Row label="Transaction">
                 {net ? (
-                  <a href={`${net.explorerTx}${p.tx_hash}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[12.5px] text-ink-700 hover:underline">
+                  <a href={`${net.explorerTx}${p.tx_hash}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[0.78125rem] text-ink-700 hover:underline">
                     {p.tx_hash} <ExternalLink size={12} />
                   </a>
                 ) : (
-                  <span className="font-mono text-[12.5px]">{p.tx_hash}</span>
+                  <span className="font-mono text-[0.78125rem]">{p.tx_hash}</span>
                 )}
               </Row>
             )}
             {p.provider_ref && (
               <Row label={`${p.provider === "stripe" ? "Stripe" : p.provider === "paddle" ? "Paddle" : "Cryptomus"} reference`}>
-                <span className="font-mono text-[12.5px]">{p.provider_ref}</span>
+                <span className="font-mono text-[0.78125rem]">{p.provider_ref}</span>
               </Row>
             )}
             {p.provider === "manual" && (
@@ -133,8 +133,8 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
           </dl>
           {Object.keys(p.raw ?? {}).length > 0 && (
             <details className="mt-4 rounded-lg border border-stone-200">
-              <summary className="cursor-pointer px-3 py-2 text-[12.5px] font-medium text-stone-600">Technical details</summary>
-              <pre className="max-h-72 overflow-auto border-t border-stone-100 bg-stone-50 p-3 text-[11.5px] leading-relaxed text-stone-700">
+              <summary className="cursor-pointer px-3 py-2 text-[0.78125rem] font-medium text-stone-600">Technical details</summary>
+              <pre className="max-h-72 overflow-auto border-t border-stone-100 bg-stone-50 p-3 text-[0.71875rem] leading-relaxed text-stone-700">
                 {JSON.stringify(p.raw, null, 2)}
               </pre>
             </details>
@@ -146,13 +146,13 @@ export default async function AdminPaymentPage({ params }: { params: Promise<{ i
             <PaymentReviewActions paymentId={p.id} provider={p.provider} status={status} />
           ) : status === "paid" ? (
             <div className="space-y-4">
-              <p className="text-[13.5px] text-stone-600">This payment is complete. To change the customer&apos;s plan, open their profile.</p>
+              <p className="text-[0.84375rem] text-stone-600">This payment is complete. To change the customer&apos;s plan, open their profile.</p>
               <div className="border-t border-stone-100 pt-4">
                 <RefundForm paymentId={p.id} remainingCents={p.amount_cents - p.refunded_cents} />
               </div>
             </div>
           ) : (
-            <p className="text-[13.5px] text-stone-600">This payment was canceled by the customer.</p>
+            <p className="text-[0.84375rem] text-stone-600">This payment was canceled by the customer.</p>
           )}
         </Card>
       </div>

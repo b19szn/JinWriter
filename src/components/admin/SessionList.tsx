@@ -29,15 +29,15 @@ export default function SessionList({
             </span>
             <div className="min-w-0 flex-1 basis-48">
               {showUser ? (
-                <Link href={`/admin/users/${s.user_id}`} className="block truncate text-[13.5px] font-medium text-stone-900 hover:underline">
+                <Link href={`/admin/users/${s.user_id}`} className="block truncate text-[0.84375rem] font-medium text-stone-900 hover:underline">
                   {s.name} <span className="font-normal text-stone-500">· {s.email}</span>
                 </Link>
               ) : null}
-              <p className={`truncate text-[13px] ${showUser ? "text-stone-600" : "font-medium text-stone-900"}`}>
+              <p className={`truncate text-[0.8125rem] ${showUser ? "text-stone-600" : "font-medium text-stone-900"}`}>
                 {describeDevice(s.user_agent)}
                 {s.ip && <span className="text-stone-500"> · {s.ip}</span>}
               </p>
-              <p className="mt-0.5 text-[12px] text-stone-500">
+              <p className="mt-0.5 text-[0.75rem] text-stone-500">
                 Signed in <Time value={s.created_at} /> · active <Time value={s.last_seen_at} /> ·{" "}
                 <span title={formatDateTime(s.expires_at)}>expires <Time value={s.expires_at} /></span>
               </p>

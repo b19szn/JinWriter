@@ -37,7 +37,7 @@ export default async function AdminAffiliatePayoutsPage({ searchParams }: { sear
             <Link
               key={x.key}
               href={x.key === "requested" ? "/admin/affiliates/payouts" : `/admin/affiliates/payouts?status=${x.key}`}
-              className={`rounded-full px-3 py-1 text-[12.5px] font-medium ${status === x.key ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}
+              className={`rounded-full px-3 py-1 text-[0.78125rem] font-medium ${status === x.key ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}
             >
               {x.label}
               {x.key === "requested" && totals.payoutRequests > 0 && ` (${totals.payoutRequests})`}
@@ -54,16 +54,16 @@ export default async function AdminAffiliatePayoutsPage({ searchParams }: { sear
               <li key={p.id} className="flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-4">
                 <div className="min-w-[220px] flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[17px] font-semibold tabular-nums text-stone-900">{money(p.amount_cents)}</span>
+                    <span className="text-[1.0625rem] font-semibold tabular-nums text-stone-900">{money(p.amount_cents)}</span>
                     <Badge tone={PAYOUT_TONE[p.status]}>{PAYOUT_STATUS_LABELS[p.status]}</Badge>
                   </div>
-                  <p className="mt-1 text-[13px] text-stone-600">
+                  <p className="mt-1 text-[0.8125rem] text-stone-600">
                     <Link href={`/admin/affiliates/${p.affiliate_id}`} className="font-medium text-stone-900 hover:underline">
                       {p.name}
                     </Link>{" "}
                     · {p.email}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-stone-500">
+                  <p className="mt-0.5 text-[0.78125rem] text-stone-500">
                     Requested <Time value={p.requested_at} /> · {p.commissions} commission{p.commissions === 1 ? "" : "s"}
                     {p.processed_at && (
                       <>
@@ -73,9 +73,9 @@ export default async function AdminAffiliatePayoutsPage({ searchParams }: { sear
                     )}
                   </p>
                 </div>
-                <div className="min-w-[220px] flex-1 rounded-lg bg-stone-50 px-3 py-2 text-[12.5px]">
+                <div className="min-w-[220px] flex-1 rounded-lg bg-stone-50 px-3 py-2 text-[0.78125rem]">
                   <p className="font-medium text-stone-800">{p.method || "No method set"}</p>
-                  <p className="mt-0.5 whitespace-pre-wrap break-all font-mono text-[12px] text-stone-600">{p.details || "—"}</p>
+                  <p className="mt-0.5 whitespace-pre-wrap break-all font-mono text-[0.75rem] text-stone-600">{p.details || "—"}</p>
                   {p.reference && <p className="mt-1 text-stone-500">Ref: {p.reference}</p>}
                   {p.admin_note && <p className="mt-1 text-stone-500">Note: {p.admin_note}</p>}
                 </div>

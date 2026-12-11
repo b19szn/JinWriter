@@ -44,7 +44,7 @@ export default function AnnouncementBanner({ text, tone }: { text: string; tone:
   const { box, Icon } = STYLES[tone];
 
   return (
-    <div role="status" className={`flex items-center gap-3 border-b px-4 py-2.5 text-[13.5px] ${box}`}>
+    <div role="status" className={`flex items-center gap-3 border-b px-4 py-2.5 text-[0.84375rem] ${box}`}>
       <div className="mx-auto flex max-w-4xl flex-1 items-center gap-2.5">
         <Icon size={16} className="shrink-0" aria-hidden="true" />
         <p className="flex-1 leading-snug">{text}</p>

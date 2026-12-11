@@ -35,7 +35,7 @@ export default function Logo({ size = "md", showWordmark = true, href, className
       {showWordmark && (
         <span
           className={`font-bold tracking-tight text-stone-900 ${
-            size === "sm" ? "text-[16px]" : "text-[17px]"
+            size === "sm" ? "text-[1rem]" : "text-[1.0625rem]"
           }`}
         >
           JinWriter

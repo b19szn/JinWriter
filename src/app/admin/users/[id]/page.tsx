@@ -50,8 +50,8 @@ function ActionRow({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
       <div className="min-w-0 flex-1 basis-52">
-        <p className="text-[13.5px] font-medium text-stone-900">{title}</p>
-        <p className="mt-0.5 text-[12.5px] leading-relaxed text-stone-500">{description}</p>
+        <p className="text-[0.84375rem] font-medium text-stone-900">{title}</p>
+        <p className="mt-0.5 text-[0.78125rem] leading-relaxed text-stone-500">{description}</p>
       </div>
       {children}
     </div>
@@ -106,7 +106,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <Link href="/admin/users" className="inline-flex items-center gap-1.5 text-[13px] text-stone-500 hover:text-stone-900">
+      <Link href="/admin/users" className="inline-flex items-center gap-1.5 text-[0.8125rem] text-stone-500 hover:text-stone-900">
         <ArrowLeft size={14} /> All users
       </Link>
 
@@ -115,10 +115,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <Avatar name={user.name} email={user.email} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-[28px] font-medium leading-tight text-stone-900">{user.name}</h1>
-            {isSelf && <span className="text-[13px] text-stone-500">(you)</span>}
+            <h1 className="truncate text-[1.75rem] font-medium leading-tight text-stone-900">{user.name}</h1>
+            {isSelf && <span className="text-[0.8125rem] text-stone-500">(you)</span>}
           </div>
-          <p className="truncate text-[14px] text-stone-500">{user.email}</p>
+          <p className="truncate text-[0.875rem] text-stone-500">{user.email}</p>
           <div className="mt-2">
             <UserBadges user={user} />
           </div>
@@ -142,8 +142,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           },
         ].map((s) => (
           <div key={s.label} className="bg-white px-5 py-4">
-            <dt className="text-[12px] text-stone-500">{s.label}</dt>
-            <dd className="mt-1 text-[15px] font-medium tabular-nums text-stone-900">{s.value}</dd>
+            <dt className="text-[0.75rem] text-stone-500">{s.label}</dt>
+            <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-stone-900">{s.value}</dd>
           </div>
         ))}
       </dl>
@@ -286,15 +286,15 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             title="Plan & payments"
             padded={false}
             action={
-              <Link href={`/admin/payments?q=${encodeURIComponent(user.email)}`} className="text-[12.5px] font-medium text-ink-700 hover:underline">
+              <Link href={`/admin/payments?q=${encodeURIComponent(user.email)}`} className="text-[0.78125rem] font-medium text-ink-700 hover:underline">
                 All payments
               </Link>
             }
           >
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-stone-100 px-5 py-4">
               <div>
-                <p className="text-[12px] text-stone-500">Plan</p>
-                <p className="mt-0.5 flex items-center gap-2 text-[15px] font-medium text-stone-900">
+                <p className="text-[0.75rem] text-stone-500">Plan</p>
+                <p className="mt-0.5 flex items-center gap-2 text-[0.9375rem] font-medium text-stone-900">
                   {ent.plan.name}
                   {ent.subscription && (
                     <Badge tone={ent.subscription.cancel_at_period_end ? "amber" : "green"}>
@@ -304,8 +304,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 </p>
               </div>
               <div>
-                <p className="text-[12px] text-stone-500">{ent.subscription ? "Current period ends" : "Access until"}</p>
-                <p className="mt-0.5 text-[14px] text-stone-900">
+                <p className="text-[0.75rem] text-stone-500">{ent.subscription ? "Current period ends" : "Access until"}</p>
+                <p className="mt-0.5 text-[0.875rem] text-stone-900">
                   {ent.subscription?.current_period_end
                     ? formatDate(ent.subscription.current_period_end)
                     : ent.paid
@@ -316,15 +316,15 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 </p>
               </div>
               <div>
-                <p className="text-[12px] text-stone-500">Source</p>
-                <p className="mt-0.5 text-[14px] text-stone-900">{sourceLabel}</p>
+                <p className="text-[0.75rem] text-stone-500">Source</p>
+                <p className="mt-0.5 text-[0.875rem] text-stone-900">{sourceLabel}</p>
               </div>
             </div>
             {payments.length ? (
               <ul className="divide-y divide-stone-100">
                 {payments.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/admin/payments/${p.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-[13px] hover:bg-stone-50">
+                    <Link href={`/admin/payments/${p.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-[0.8125rem] hover:bg-stone-50">
                       <span className="w-24 text-stone-500">
                         <Time value={p.created_at} />
                       </span>
@@ -338,7 +338,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-[13px] text-stone-500">No payments yet.</p>
+              <p className="px-5 py-4 text-[0.8125rem] text-stone-500">No payments yet.</p>
             )}
           </Card>
 
@@ -358,12 +358,12 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             {history.length ? (
               <ul className="divide-y divide-stone-100">
                 {history.map((h) => (
-                  <li key={h.id} className="flex items-start justify-between gap-3 px-5 py-3 text-[13px]">
+                  <li key={h.id} className="flex items-start justify-between gap-3 px-5 py-3 text-[0.8125rem]">
                     <div className="min-w-0">
                       <p className="font-medium text-stone-900">{auditLabel(h.action)}</p>
-                      <p className="mt-0.5 truncate text-[12px] text-stone-500">by {h.actor_email}</p>
+                      <p className="mt-0.5 truncate text-[0.75rem] text-stone-500">by {h.actor_email}</p>
                     </div>
-                    <span className="shrink-0 text-[12px] text-stone-500">
+                    <span className="shrink-0 text-[0.75rem] text-stone-500">
                       <Time value={h.created_at} />
                     </span>
                   </li>
@@ -388,7 +388,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <Card title="Affiliate">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[13px] text-stone-600">
+                <p className="text-[0.8125rem] text-stone-600">
                   {aff?.own_id ? (
                     <>
                       This user is an affiliate ({AFFILIATE_STATUS_LABELS[aff.own_status!]}).{" "}
@@ -407,7 +407,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 )}
               </div>
               <div className="border-t border-stone-100 pt-4">
-                <p className="mb-2 text-[13px] text-stone-600">
+                <p className="mb-2 text-[0.8125rem] text-stone-600">
                   {aff?.ref_id ? (
                     <>
                       Referred by{" "}
@@ -442,10 +442,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           {!isSelf && (
             <section className="rounded-xl border border-rose-200 bg-white">
               <div className="border-b border-rose-100 px-5 py-4">
-                <h2 className="font-sans text-[15px] font-semibold tracking-normal text-rose-800">Danger zone</h2>
+                <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-rose-800">Danger zone</h2>
               </div>
               <div className="p-5">
-                <p className="text-[12.5px] leading-relaxed text-stone-600">
+                <p className="text-[0.78125rem] leading-relaxed text-stone-600">
                   Permanently deletes this account and signs it out everywhere. This can&apos;t be undone. To block
                   access but keep the account, suspend it instead.
                 </p>

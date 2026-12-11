@@ -25,7 +25,7 @@ function GoogleIcon() {
 }
 
 const inputCls =
-  "w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-[14.5px] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 transition";
+  "w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-[0.90625rem] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 transition";
 
 export default function AuthForm({ mode, next, google, initialError }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
@@ -46,12 +46,12 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
         <>
           <a
             href={`/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="flex w-full items-center justify-center gap-2.5 rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-[14.5px] font-medium text-stone-800 transition hover:bg-stone-50"
+            className="flex w-full items-center justify-center gap-2.5 rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-[0.90625rem] font-medium text-stone-800 transition hover:bg-stone-50"
           >
             <GoogleIcon />
             {isSignUp ? "Sign up with Google" : "Continue with Google"}
           </a>
-          <div className="flex items-center gap-3 text-[12px] text-stone-400">
+          <div className="flex items-center gap-3 text-[0.75rem] text-stone-400">
             <span className="h-px flex-1 bg-stone-200" />
             or use your email
             <span className="h-px flex-1 bg-stone-200" />
@@ -61,7 +61,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
 
       {isSignUp && (
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-stone-700">Name</span>
+          <span className="mb-1.5 block text-[0.8125rem] font-medium text-stone-700">Name</span>
           <input
             name="name"
             type="text"
@@ -76,7 +76,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
       )}
 
       <label className="block">
-        <span className="mb-1.5 block text-[13px] font-medium text-stone-700">Email</span>
+        <span className="mb-1.5 block text-[0.8125rem] font-medium text-stone-700">Email</span>
         <input
           name="email"
           type="email"
@@ -89,7 +89,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-[13px] font-medium text-stone-700">Password</span>
+        <span className="mb-1.5 block text-[0.8125rem] font-medium text-stone-700">Password</span>
         <span className="relative block">
           <input
             name="password"
@@ -112,7 +112,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
       </label>
 
       {(state?.error ?? initialError) && (
-        <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
+        <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-[0.8125rem] text-rose-700">
           {state?.error ?? initialError}
         </p>
       )}
@@ -120,7 +120,7 @@ export default function AuthForm({ mode, next, google, initialError }: AuthFormP
       <button
         type="submit"
         disabled={pending}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-ink-700 hover:bg-ink-800 py-3 text-[14.5px] font-semibold text-white transition-colors disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-ink-700 hover:bg-ink-800 py-3 text-[0.90625rem] font-semibold text-white transition-colors disabled:opacity-60"
       >
         {pending && <Loader2 size={16} className="animate-spin" />}
         {isSignUp ? "Create account" : "Sign in"}

@@ -48,7 +48,7 @@ export function AdminToaster({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.ok ? "status" : "alert"}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-lg border border-stone-200 bg-white px-4 py-3 text-[13.5px] text-stone-800 shadow-[0_12px_32px_-12px_rgba(28,25,23,0.35)] animate-fade-in"
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-lg border border-stone-200 bg-white px-4 py-3 text-[0.84375rem] text-stone-800 shadow-[0_12px_32px_-12px_rgba(28,25,23,0.35)] animate-fade-in"
           >
             {t.ok ? (
               <CheckCircle2 size={17} className="mt-px shrink-0 text-emerald-600" aria-hidden="true" />
@@ -99,7 +99,7 @@ export type ButtonVariant = keyof typeof VARIANTS;
 
 export const buttonClass = (variant: ButtonVariant = "secondary", size: "sm" | "md" = "md") =>
   `inline-flex items-center justify-center gap-1.5 rounded-lg border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-    size === "sm" ? "h-8 px-3 text-[12.5px]" : "h-9 px-4 text-[13.5px]"
+    size === "sm" ? "h-8 px-3 text-[0.78125rem]" : "h-9 px-4 text-[0.84375rem]"
   } ${VARIANTS[variant]}`;
 
 export function SubmitButton({
@@ -261,15 +261,15 @@ function ConfirmDialog({
         aria-labelledby={titleId}
         className="relative w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-2xl animate-fade-in"
       >
-        <h2 id={titleId} className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">
+        <h2 id={titleId} className="font-sans text-[1.0625rem] font-semibold tracking-normal text-stone-900">
           {title}
         </h2>
-        <div className="mt-2 text-[13.5px] leading-relaxed text-stone-600">{body}</div>
+        <div className="mt-2 text-[0.84375rem] leading-relaxed text-stone-600">{body}</div>
         <form action={formAction} className="mt-5">
           <HiddenFields fields={fields} />
           {typeToConfirm && (
             <label className="mb-5 block">
-              <span className="mb-1.5 block text-[12.5px] text-stone-600">
+              <span className="mb-1.5 block text-[0.78125rem] text-stone-600">
                 Type <span className="font-mono font-medium text-stone-900">{typeToConfirm}</span> to confirm
               </span>
               <input
@@ -297,4 +297,4 @@ function ConfirmDialog({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-[14px] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 transition";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-[0.875rem] text-stone-900 placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 transition";

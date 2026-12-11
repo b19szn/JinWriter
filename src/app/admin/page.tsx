@@ -175,7 +175,7 @@ export default async function AdminOverviewPage() {
         <Card
           title="Site status"
           action={
-            <Link href="/admin/settings" className="text-[12.5px] font-medium text-ink-700 hover:underline">
+            <Link href="/admin/settings" className="text-[0.78125rem] font-medium text-ink-700 hover:underline">
               Change
             </Link>
           }
@@ -183,7 +183,7 @@ export default async function AdminOverviewPage() {
           <ul className="space-y-3">
             {status.map((s) => (
               <li key={s.label} className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2.5 text-[13.5px] text-stone-700">
+                <span className="flex items-center gap-2.5 text-[0.84375rem] text-stone-700">
                   <s.icon size={16} className="text-stone-400" aria-hidden="true" />
                   {s.label}
                 </span>
@@ -199,8 +199,8 @@ export default async function AdminOverviewPage() {
             ].map((m) => (
               <Link key={m.label} href={m.href} className="rounded-lg py-2 hover:bg-stone-50">
                 <m.icon size={15} className="mx-auto text-stone-400" aria-hidden="true" />
-                <p className="mt-1 font-heading text-[20px] tabular-nums text-stone-900">{m.value}</p>
-                <p className="text-[11.5px] text-stone-500">{m.label}</p>
+                <p className="mt-1 font-heading text-[1.25rem] tabular-nums text-stone-900">{m.value}</p>
+                <p className="text-[0.71875rem] text-stone-500">{m.label}</p>
               </Link>
             ))}
           </div>
@@ -212,7 +212,7 @@ export default async function AdminOverviewPage() {
           title="Newest users"
           padded={false}
           action={
-            <Link href="/admin/users" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-700 hover:underline">
+            <Link href="/admin/users" className="inline-flex items-center gap-1 text-[0.78125rem] font-medium text-ink-700 hover:underline">
               All users <ArrowRight size={13} />
             </Link>
           }
@@ -224,13 +224,13 @@ export default async function AdminOverviewPage() {
                   <Link href={`/admin/users/${u.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50">
                     <Avatar name={u.name} email={u.email} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-medium text-stone-900">{u.name}</p>
-                      <p className="truncate text-[12px] text-stone-500">{u.email}</p>
+                      <p className="truncate text-[0.84375rem] font-medium text-stone-900">{u.name}</p>
+                      <p className="truncate text-[0.75rem] text-stone-500">{u.email}</p>
                     </div>
                     <div className="hidden sm:block">
                       <UserBadges user={u} />
                     </div>
-                    <span className="w-20 shrink-0 text-right text-[12px] text-stone-500">
+                    <span className="w-20 shrink-0 text-right text-[0.75rem] text-stone-500">
                       <Time value={u.created_at} />
                     </span>
                   </Link>
@@ -248,7 +248,7 @@ export default async function AdminOverviewPage() {
           title="Recent admin activity"
           padded={false}
           action={
-            <Link href="/admin/audit" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-700 hover:underline">
+            <Link href="/admin/audit" className="inline-flex items-center gap-1 text-[0.78125rem] font-medium text-ink-700 hover:underline">
               Audit log <ArrowRight size={13} />
             </Link>
           }
@@ -260,14 +260,14 @@ export default async function AdminOverviewPage() {
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-500">
                     <ScrollText size={14} aria-hidden="true" />
                   </span>
-                  <div className="min-w-0 flex-1 text-[13px]">
+                  <div className="min-w-0 flex-1 text-[0.8125rem]">
                     <p className="text-stone-900">
                       <span className="font-medium">{auditLabel(a.action)}</span>
                       {a.target_label && <span className="text-stone-500"> · {a.target_label}</span>}
                     </p>
-                    <p className="mt-0.5 truncate text-[12px] text-stone-500">by {a.actor_email}</p>
+                    <p className="mt-0.5 truncate text-[0.75rem] text-stone-500">by {a.actor_email}</p>
                   </div>
-                  <span className="shrink-0 text-[12px] text-stone-500">
+                  <span className="shrink-0 text-[0.75rem] text-stone-500">
                     <Time value={a.created_at} />
                   </span>
                 </li>

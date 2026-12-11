@@ -54,10 +54,10 @@ export default function FeaturesSection() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Header */}
         <div className="text-center mb-14 space-y-2">
-          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
+          <h2 className="text-[2rem] sm:text-[2.5rem] font-medium text-stone-900 leading-tight">
             Everything You Need
           </h2>
-          <p className="text-[16px] text-stone-600 font-medium">
+          <p className="text-[1rem] text-stone-600 font-medium">
             Humanize. Detect. Improve.
           </p>
         </div>
@@ -73,8 +73,8 @@ export default function FeaturesSection() {
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-stone-100 text-stone-900 group-hover:bg-ink-700 group-hover:text-white transition-all duration-300 mb-4 border border-stone-200">
                 <feature.icon size={20} />
               </div>
-              <h3 className="text-[16px] font-bold text-stone-900 mb-2">{feature.title}</h3>
-              <p className="text-[13.5px] leading-relaxed text-stone-600 font-normal">
+              <h3 className="text-[1rem] font-bold text-stone-900 mb-2">{feature.title}</h3>
+              <p className="text-[0.84375rem] leading-relaxed text-stone-600 font-normal">
                 {feature.description}
               </p>
             </div>

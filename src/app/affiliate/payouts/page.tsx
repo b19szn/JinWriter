@@ -30,15 +30,15 @@ export default async function AffiliatePayoutsPage() {
                 ["Paid so far", stats.paidCents],
               ].map(([k, v]) => (
                 <div key={k as string}>
-                  <dt className="text-[12px] text-stone-500">{k}</dt>
-                  <dd className="mt-1 text-[22px] font-medium tabular-nums text-stone-900">{money(v as number)}</dd>
+                  <dt className="text-[0.75rem] text-stone-500">{k}</dt>
+                  <dd className="mt-1 text-[1.375rem] font-medium tabular-nums text-stone-900">{money(v as number)}</dd>
                 </div>
               ))}
             </dl>
             <div className="mt-5 border-t border-stone-100 pt-4">
               {open ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[13.5px] text-stone-700">
+                  <p className="text-[0.84375rem] text-stone-700">
                     Your request for <strong>{money(open.amount_cents)}</strong> is being processed (sent <Time value={open.requested_at} />).
                   </p>
                   <ActionButton action={cancelPayoutRequest} fields={{ id: open.id }} size="sm" variant="ghost">
@@ -59,17 +59,17 @@ export default async function AffiliatePayoutsPage() {
                 {payouts.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] text-stone-900">
+                      <p className="text-[0.84375rem] text-stone-900">
                         {p.method || "Payout"} <span className="text-stone-500">· {p.commissions} commission{p.commissions === 1 ? "" : "s"}</span>
                       </p>
-                      <p className="text-[12px] text-stone-500">
+                      <p className="text-[0.75rem] text-stone-500">
                         <Time value={p.processed_at ?? p.requested_at} />
                         {p.reference && ` · ref ${p.reference}`}
                         {p.status === "rejected" && p.admin_note && ` · ${p.admin_note}`}
                       </p>
                     </div>
                     <Badge tone={PAYOUT_TONE[p.status]}>{PAYOUT_STATUS_LABELS[p.status]}</Badge>
-                    <span className="w-24 text-right text-[14px] font-medium tabular-nums text-stone-900">{money(p.amount_cents)}</span>
+                    <span className="w-24 text-right text-[0.875rem] font-medium tabular-nums text-stone-900">{money(p.amount_cents)}</span>
                   </li>
                 ))}
               </ul>

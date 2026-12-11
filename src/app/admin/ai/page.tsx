@@ -34,7 +34,7 @@ export default async function AdminAIPage() {
       />
 
       {activeKeyId() === "d" && (
-        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-950">
+        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[0.8125rem] text-amber-950">
           <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
           <p>
             API keys are encrypted with a key derived from your database URL because <code>APP_SECRET</code> isn&apos;t set. For

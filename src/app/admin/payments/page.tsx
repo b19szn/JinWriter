@@ -40,7 +40,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
         key={value || "all"}
         href={`/admin/payments${params.size ? `?${params}` : ""}`}
         aria-current={active ? "true" : undefined}
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors ${
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.78125rem] font-medium transition-colors ${
           active ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
         }`}
       >
@@ -114,7 +114,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
               name="provider"
               defaultValue={provider}
               aria-label="Gateway"
-              className="h-9 rounded-lg border border-stone-300 bg-white px-2 text-[13px] text-stone-800"
+              className="h-9 rounded-lg border border-stone-300 bg-white px-2 text-[0.8125rem] text-stone-800"
             >
               <option value="">All gateways</option>
               {PROVIDERS.map((p) => (
@@ -130,10 +130,10 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                 name="q"
                 defaultValue={q}
                 placeholder="Email, ref, tx hash…"
-                className="h-9 w-52 rounded-lg border border-stone-300 bg-white pl-8 pr-3 text-[13px] focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-200"
+                className="h-9 w-52 rounded-lg border border-stone-300 bg-white pl-8 pr-3 text-[0.8125rem] focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-200"
               />
             </label>
-            <button className="h-9 rounded-lg bg-ink-700 px-3 text-[13px] font-medium text-white hover:bg-ink-800">Go</button>
+            <button className="h-9 rounded-lg bg-ink-700 px-3 text-[0.8125rem] font-medium text-white hover:bg-ink-800">Go</button>
           </form>
         </div>
 
@@ -146,9 +146,9 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
         ) : (
           <>
             <div className="hidden md:block">
-              <table className="w-full text-left text-[13.5px]">
+              <table className="w-full text-left text-[0.84375rem]">
                 <thead>
-                  <tr className="border-b border-stone-100 text-[11.5px] font-medium uppercase tracking-wider text-stone-500">
+                  <tr className="border-b border-stone-100 text-[0.71875rem] font-medium uppercase tracking-wider text-stone-500">
                     <th className="px-5 py-2.5 font-medium">Customer</th>
                     <th className="px-3 py-2.5 font-medium">Plan</th>
                     <th className="px-3 py-2.5 font-medium">Method</th>
@@ -164,13 +164,13 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                       <td className="px-5 py-3">
                         <Link href={`/admin/payments/${p.id}`} className="block after:absolute after:inset-0">
                           <span className="block truncate font-medium text-stone-900">{p.user_email}</span>
-                          <span className="block font-mono text-[11.5px] text-stone-500">{p.ref}</span>
+                          <span className="block font-mono text-[0.71875rem] text-stone-500">{p.ref}</span>
                         </Link>
                       </td>
                       <td className="px-3 py-3 text-stone-700">
                         {p.plan_name ?? p.plan_id}
                         <span className="text-stone-400"> · {p.interval === "year" ? "yearly" : "monthly"}</span>
-                        {p.renewal && <span className="block text-[11.5px] text-stone-500">Renewal</span>}
+                        {p.renewal && <span className="block text-[0.71875rem] text-stone-500">Renewal</span>}
                       </td>
                       <td className="max-w-[200px] truncate px-3 py-3 text-stone-600">{methodLabel(p)}</td>
                       <td className="px-3 py-3 text-right font-medium tabular-nums text-stone-900">{formatUsd(p.amount_cents)}</td>
@@ -193,16 +193,16 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                 <li key={p.id}>
                   <Link href={`/admin/payments/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-medium text-stone-900">{p.user_email}</p>
-                      <p className="truncate text-[12px] text-stone-500">
+                      <p className="truncate text-[0.84375rem] font-medium text-stone-900">{p.user_email}</p>
+                      <p className="truncate text-[0.75rem] text-stone-500">
                         {p.plan_name ?? p.plan_id} · {methodLabel(p)}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11.5px] text-stone-500">
+                      <div className="mt-1.5 flex items-center gap-2 text-[0.71875rem] text-stone-500">
                         <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABELS[p.status]}</Badge>
                         <Time value={p.created_at} />
                       </div>
                     </div>
-                    <span className="text-[13.5px] font-medium tabular-nums text-stone-900">{formatUsd(p.amount_cents)}</span>
+                    <span className="text-[0.84375rem] font-medium tabular-nums text-stone-900">{formatUsd(p.amount_cents)}</span>
                     <ChevronRight size={16} className="shrink-0 text-stone-300" />
                   </Link>
                 </li>

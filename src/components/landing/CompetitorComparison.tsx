@@ -52,20 +52,20 @@ export default function CompetitorComparison() {
     <section className="relative py-24 lg:py-32 px-6 lg:px-10 bg-paper" id="comparison">
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="text-center space-y-2">
-          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
+          <h2 className="text-[2rem] sm:text-[2.5rem] font-medium text-stone-900 leading-tight">
             Why JinWriter Beats Every Other AI Humanizer
           </h2>
-          <p className="text-[13.5px] text-stone-600 max-w-xl mx-auto font-medium">
+          <p className="text-[0.84375rem] text-stone-600 max-w-xl mx-auto font-medium">
             See how JinWriter stacks up against legacy humanizer tools in detection pass rates, features, and speed.
           </p>
         </div>
 
         {/* Comparison Table: wider than a phone, so say it scrolls sideways. */}
-        <p className="mb-2 text-right text-[12px] text-stone-400 md:hidden" aria-hidden="true">
+        <p className="mb-2 text-right text-[0.75rem] text-stone-400 md:hidden" aria-hidden="true">
           Swipe to see every tool &rarr;
         </p>
         <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs">
-          <table className="w-full text-left text-[13px] border-collapse">
+          <table className="w-full text-left text-[0.8125rem] border-collapse">
             <thead>
               <tr className="border-b border-stone-200 bg-paper">
                 <th className="p-4 font-bold text-stone-600">Feature Breakdown</th>

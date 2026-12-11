@@ -37,7 +37,7 @@ export function useUsageGate() {
   );
 
   const notice = blocked ? (
-    <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950 animate-fade-in">
+    <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[0.84375rem] text-amber-950 animate-fade-in">
       <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
       <p className="flex-1 leading-snug">
         {blocked.message}{" "}

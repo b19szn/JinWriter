@@ -58,7 +58,7 @@ function TermsFields({
       </Field>
       <Field label={type === "percent" ? "Rate (%)" : "Amount (USD)"}>
         <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13.5px] text-stone-400">{type === "percent" ? "%" : "$"}</span>
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[0.84375rem] text-stone-400">{type === "percent" ? "%" : "$"}</span>
           <input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className={`${inputClass} pl-7`} />
         </div>
       </Field>
@@ -105,8 +105,8 @@ export function ProgramForm({ program }: { program: ProgramSettings }) {
   const row = (title: string, desc: string, control: React.ReactNode) => (
     <div className="flex items-start gap-4 py-3.5 first:pt-0">
       <div className="min-w-0 flex-1">
-        <p className="text-[13.5px] font-medium text-stone-900">{title}</p>
-        <p className="mt-0.5 text-[12.5px] text-stone-500">{desc}</p>
+        <p className="text-[0.84375rem] font-medium text-stone-900">{title}</p>
+        <p className="mt-0.5 text-[0.78125rem] text-stone-500">{desc}</p>
       </div>
       {control}
     </div>
@@ -149,15 +149,15 @@ export function ProgramForm({ program }: { program: ProgramSettings }) {
 
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
         <div>
-          <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">Default commission</h2>
-          <p className="mt-0.5 text-[12.5px] text-stone-500">Used for every affiliate unless you give them custom terms. Changes apply to future sales only.</p>
+          <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">Default commission</h2>
+          <p className="mt-0.5 text-[0.78125rem] text-stone-500">Used for every affiliate unless you give them custom terms. Changes apply to future sales only.</p>
         </div>
         <TermsFields {...{ type, setType, value, setValue, recurring, setRecurring, months, setMonths }} />
-        {preview && <p className="rounded-lg bg-ink-50 px-3 py-2 text-[12.5px] text-ink-900">Affiliates earn {preview}.</p>}
+        {preview && <p className="rounded-lg bg-ink-50 px-3 py-2 text-[0.78125rem] text-ink-900">Affiliates earn {preview}.</p>}
       </section>
 
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-        <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">Tracking and payouts</h2>
+        <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">Tracking and payouts</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Cookie length (days)" hint="How long after a click a sign-up still counts.">
             <input type="number" min={1} max={365} value={cookieDays} onChange={(e) => setCookieDays(e.target.value)} className={inputClass} />
@@ -167,7 +167,7 @@ export function ProgramForm({ program }: { program: ProgramSettings }) {
           </Field>
           <Field label="Minimum payout (USD)">
             <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13.5px] text-stone-400">$</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[0.84375rem] text-stone-400">$</span>
               <input value={minPayout} onChange={(e) => setMinPayout(e.target.value)} inputMode="decimal" className={`${inputClass} pl-7`} />
             </div>
           </Field>
@@ -247,13 +247,13 @@ export function TermsForm({
         payoutDetails,
       }}
     >
-      <label className="flex items-center gap-3 text-[13.5px] text-stone-800">
+      <label className="flex items-center gap-3 text-[0.84375rem] text-stone-800">
         <Toggle checked={custom} onChange={setCustom} label="Custom commission for this affiliate" />
         Custom commission for this affiliate
       </label>
       {custom && <TermsFields {...{ type, setType, value, setValue, recurring, setRecurring, months, setMonths }} />}
       {preview && (
-        <p className="rounded-lg bg-ink-50 px-3 py-2 text-[12.5px] text-ink-900">
+        <p className="rounded-lg bg-ink-50 px-3 py-2 text-[0.78125rem] text-ink-900">
           Earns {preview}
           {!custom && " (program default)"}.
         </p>
@@ -301,7 +301,7 @@ export function AdminLinkForm({ affiliateId }: { affiliateId: string }) {
   return (
     <AdminForm action={adminCreateLink} fields={{ affiliateId }} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
       <Field label="Link name">
-        <input name="code" required maxLength={32} placeholder="e.g. youtube" className={`${inputClass} font-mono text-[12.5px]`} />
+        <input name="code" required maxLength={32} placeholder="e.g. youtube" className={`${inputClass} font-mono text-[0.78125rem]`} />
       </Field>
       <Field label="Label">
         <input name="label" maxLength={60} placeholder="optional" className={inputClass} />
@@ -349,7 +349,7 @@ export function PayoutProcessForm({ payoutId }: { payoutId: string }) {
   }
   return (
     <AdminForm action={markPayoutPaid} fields={{ payoutId }} className="flex flex-wrap items-center gap-2">
-      <input name="reference" maxLength={200} placeholder="Transfer reference" aria-label="Transfer reference" className={`${inputClass} w-48 py-1.5 text-[13px]`} />
+      <input name="reference" maxLength={200} placeholder="Transfer reference" aria-label="Transfer reference" className={`${inputClass} w-48 py-1.5 text-[0.8125rem]`} />
       <SubmitButton size="sm">Mark paid</SubmitButton>
       <button type="button" onClick={() => setRejecting(true)} className={buttonClass("ghost", "sm")}>
         Reject

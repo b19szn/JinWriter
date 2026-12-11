@@ -66,7 +66,7 @@ function Composer({
         }}
         placeholder={placeholder}
         aria-label="Message"
-        className={`w-full max-h-[200px] ${minHeight} resize-none bg-transparent px-5 py-4 text-[15px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none`}
+        className={`w-full max-h-[200px] ${minHeight} resize-none bg-transparent px-5 py-4 text-[0.9375rem] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none`}
         rows={1}
       />
       <div className="flex items-center justify-end px-3 pb-3">
@@ -110,7 +110,7 @@ function CopyButton({ text }: { text: string }) {
           setTimeout(() => setCopied(false), 1500);
         } catch {}
       }}
-      className="flex items-center gap-1 text-[12px] text-stone-400 transition-colors hover:text-stone-700"
+      className="flex items-center gap-1 text-[0.75rem] text-stone-400 transition-colors hover:text-stone-700"
     >
       {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
     </button>
@@ -238,7 +238,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
         onClick={() => setShowModelDropdown((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={showModelDropdown}
-        className="flex items-center gap-2 rounded-full border border-stone-200 bg-white/80 px-4 py-2 text-[13px] font-medium text-stone-700 shadow-sm backdrop-blur-sm transition-colors hover:bg-stone-50"
+        className="flex items-center gap-2 rounded-full border border-stone-200 bg-white/80 px-4 py-2 text-[0.8125rem] font-medium text-stone-700 shadow-sm backdrop-blur-sm transition-colors hover:bg-stone-50"
       >
         {current.name}
         <ChevronDown size={14} className="text-stone-500" />
@@ -255,13 +255,13 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                 setModel(m.slug);
                 setShowModelDropdown(false);
               }}
-              className={`flex w-full items-start justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] transition-colors ${
+              className={`flex w-full items-start justify-between gap-2 rounded-lg px-3 py-2 text-left text-[0.8125rem] transition-colors ${
                 current.slug === m.slug ? "bg-stone-100 font-medium text-stone-900" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"
               }`}
             >
               <span className="min-w-0">
                 <span className="block">{m.name}</span>
-                {m.description && <span className="mt-0.5 block text-[11.5px] font-normal text-stone-500">{m.description}</span>}
+                {m.description && <span className="mt-0.5 block text-[0.71875rem] font-normal text-stone-500">{m.description}</span>}
               </span>
               {current.slug === m.slug && <Sparkles size={14} className="mt-0.5 shrink-0 text-ink-500" />}
             </button>
@@ -272,7 +272,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
   );
 
   const noticeBox = notice && (
-    <div role="alert" className="mb-3 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-950 animate-fade-in">
+    <div role="alert" className="mb-3 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[0.84375rem] text-amber-950 animate-fade-in">
       <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
       <p className="flex-1 leading-snug">
         {notice.message}{" "}
@@ -295,16 +295,16 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ink-50 text-ink-700">
             <Sparkles size={22} aria-hidden="true" />
           </span>
-          <h1 className="mt-5 text-[24px] font-medium text-stone-900">AI Writer isn&apos;t available yet</h1>
-          <p className="mt-2 text-[14px] text-stone-500">
+          <h1 className="mt-5 text-[1.5rem] font-medium text-stone-900">AI Writer isn&apos;t available yet</h1>
+          <p className="mt-2 text-[0.875rem] text-stone-500">
             {user?.isAdmin ? "Add a model in the admin panel to turn it on." : "No model is available on your plan right now. Please check back soon."}
           </p>
           {user?.isAdmin ? (
-            <Link href="/admin/ai" className="mt-5 inline-flex rounded-lg bg-ink-700 px-4 py-2 text-[13.5px] font-medium text-white hover:bg-ink-800">
+            <Link href="/admin/ai" className="mt-5 inline-flex rounded-lg bg-ink-700 px-4 py-2 text-[0.84375rem] font-medium text-white hover:bg-ink-800">
               Set up AI models
             </Link>
           ) : (
-            <Link href="/dashboard/billing#plans" className="mt-5 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2 text-[13.5px] font-medium text-stone-800 hover:bg-stone-50">
+            <Link href="/dashboard/billing#plans" className="mt-5 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2 text-[0.84375rem] font-medium text-stone-800 hover:bg-stone-50">
               See plans
             </Link>
           )}
@@ -332,7 +332,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                 {user ? ` ${user.name.split(" ")[0]}` : ""}
               </span>
             </div>
-            <h1 className="text-[28px] font-medium leading-tight text-stone-900">How can I help you today?</h1>
+            <h1 className="text-[1.75rem] font-medium leading-tight text-stone-900">How can I help you today?</h1>
           </div>
 
           <div className="mx-auto w-full max-w-xl">
@@ -346,7 +346,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
               placeholder="Ask me to write anything..."
               minHeight="min-h-[60px]"
             />
-            <p className="mt-4 text-center text-[12px] text-stone-500">AI can make mistakes. Always verify critical information before acting on it.</p>
+            <p className="mt-4 text-center text-[0.75rem] text-stone-500">AI can make mistakes. Always verify critical information before acting on it.</p>
           </div>
         </div>
       ) : (
@@ -357,7 +357,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                 <div key={msg.id} className="flex flex-col gap-2">
                   {msg.role === "user" ? (
                     <div className="flex items-start justify-end gap-4">
-                      <div className="max-w-[85%] whitespace-pre-wrap rounded-lg rounded-tr-sm border border-stone-200 bg-stone-100 px-5 py-3 text-[15px] leading-relaxed text-stone-900 shadow-sm">
+                      <div className="max-w-[85%] whitespace-pre-wrap rounded-lg rounded-tr-sm border border-stone-200 bg-stone-100 px-5 py-3 text-[0.9375rem] leading-relaxed text-stone-900 shadow-sm">
                         {msg.content}
                       </div>
                     </div>
@@ -367,8 +367,8 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                         <Sparkles size={16} />
                       </div>
                       <div className="flex min-w-0 max-w-[85%] flex-col gap-1.5">
-                        <div className="text-[13px] font-medium text-stone-500">{msg.modelName}</div>
-                        <div className={`whitespace-pre-wrap break-words text-[15px] leading-relaxed ${msg.failed ? "text-rose-700" : "text-stone-900"}`}>
+                        <div className="text-[0.8125rem] font-medium text-stone-500">{msg.modelName}</div>
+                        <div className={`whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed ${msg.failed ? "text-rose-700" : "text-stone-900"}`}>
                           {msg.content}
                           {lastIsStreamingAI && i === messages.length - 1 && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-stone-400 align-middle" />}
                         </div>
@@ -389,7 +389,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                     <Sparkles size={16} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[13px] font-medium text-stone-500">{current?.name}</div>
+                    <div className="text-[0.8125rem] font-medium text-stone-500">{current?.name}</div>
                     <div className="flex h-[24px] items-center">
                       <Loader2 size={16} className="animate-spin text-stone-400" />
                     </div>
@@ -412,7 +412,7 @@ export default function AIWriterWorkspace({ models, defaultSlug }: { models: Pub
                 placeholder="Ask a follow-up question..."
                 minHeight="min-h-[52px]"
               />
-              <p className="mt-3 text-center text-[11px] text-stone-500">AI can make mistakes. Always verify critical information.</p>
+              <p className="mt-3 text-center text-[0.6875rem] text-stone-500">AI can make mistakes. Always verify critical information.</p>
             </div>
           </div>
         </div>

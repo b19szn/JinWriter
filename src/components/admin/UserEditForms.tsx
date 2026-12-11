@@ -14,11 +14,11 @@ export function ProfileForm({ userId, name, email }: { userId: string; name: str
   return (
     <AdminForm action={updateProfile} fields={{ userId }} className="space-y-4">
       <label className="block">
-        <span className="mb-1.5 block text-[12.5px] font-medium text-stone-700">Name</span>
+        <span className="mb-1.5 block text-[0.78125rem] font-medium text-stone-700">Name</span>
         <input name="name" value={n} onChange={(ev) => setN(ev.target.value)} required maxLength={80} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1.5 block text-[12.5px] font-medium text-stone-700">Email</span>
+        <span className="mb-1.5 block text-[0.78125rem] font-medium text-stone-700">Email</span>
         <input
           name="email"
           type="email"
@@ -50,7 +50,7 @@ export function PasswordForm({ userId, isSelf }: { userId: string; isSelf: boole
       className="space-y-3"
       onSuccess={() => setValue("")}
     >
-      <p className="text-[12.5px] leading-relaxed text-stone-500">
+      <p className="text-[0.78125rem] leading-relaxed text-stone-500">
         {isSelf
           ? "This is your own account: you'll be signed out and need the new password to sign back in."
           : "Share it with the user privately. They'll be signed out of every device."}

@@ -60,7 +60,7 @@ export default function FAQList() {
               aria-controls={`faq-answer-${idx}`}
               className="flex w-full items-center justify-between px-6 py-4.5 text-left hover:bg-stone-50/50 transition-colors"
             >
-              <span className="text-[14.5px] font-bold text-stone-900 pr-4">{faq.q}</span>
+              <span className="text-[0.90625rem] font-bold text-stone-900 pr-4">{faq.q}</span>
               <ChevronDown
                 size={18}
                 aria-hidden="true"
@@ -73,7 +73,7 @@ export default function FAQList() {
               hidden={!open}
               className="pb-5"
             >
-              <p className="animate-fade-in px-6 text-[13.5px] leading-relaxed text-stone-600 font-normal border-t border-stone-100 pt-3">{faq.a}</p>
+              <p className="animate-fade-in px-6 text-[0.84375rem] leading-relaxed text-stone-600 font-normal border-t border-stone-100 pt-3">{faq.a}</p>
             </div>
           </div>
         );

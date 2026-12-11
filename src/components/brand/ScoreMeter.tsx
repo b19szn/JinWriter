@@ -34,7 +34,7 @@ export default function ScoreMeter({ value, mode = "human", size = "md" }: Score
         <span className="absolute inset-y-0 left-[80%] w-px bg-paper/90" />
       </div>
       {size === "md" && (
-        <div className="mt-1.5 flex justify-between text-[10.5px] font-medium uppercase tracking-wider text-stone-400">
+        <div className="mt-1.5 flex justify-between text-[0.65625rem] font-medium uppercase tracking-wider text-stone-400">
           <span>{mode === "human" ? "AI" : "Human"}</span>
           <span>{mode === "human" ? "Human" : "AI"}</span>
         </div>

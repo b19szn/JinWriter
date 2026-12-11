@@ -77,15 +77,15 @@ export default function CheckoutForm({
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[14px] font-medium text-stone-900">{m.title}</span>
-                  <span className="mt-0.5 block text-[12.5px] leading-snug text-stone-500">{m.subtitle}</span>
+                  <span className="block text-[0.875rem] font-medium text-stone-900">{m.title}</span>
+                  <span className="mt-0.5 block text-[0.78125rem] leading-snug text-stone-500">{m.subtitle}</span>
                 </span>
               </label>
 
               {active && m.kind === "crypto" && m.networks && (
                 <div className="grid gap-3 border-t border-stone-100 px-4 py-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1 block text-[12.5px] font-medium text-stone-700">Network</span>
+                    <span className="mb-1 block text-[0.78125rem] font-medium text-stone-700">Network</span>
                     <select value={networkId} onChange={(e) => setNetworkId(e.target.value)} className={field}>
                       {m.networks.map((n) => (
                         <option key={n.id} value={n.id}>
@@ -95,7 +95,7 @@ export default function CheckoutForm({
                     </select>
                   </label>
                   <div>
-                    <span className="mb-1 block text-[12.5px] font-medium text-stone-700">Coin</span>
+                    <span className="mb-1 block text-[0.78125rem] font-medium text-stone-700">Coin</span>
                     <div role="radiogroup" aria-label="Coin" className="flex gap-2">
                       {(network?.tokens ?? []).map((t) => (
                         <button
@@ -104,7 +104,7 @@ export default function CheckoutForm({
                           role="radio"
                           aria-checked={tokenForNet === t}
                           onClick={() => setToken(t)}
-                          className={`h-[38px] flex-1 rounded-lg border text-[13.5px] font-medium ${
+                          className={`h-[38px] flex-1 rounded-lg border text-[0.84375rem] font-medium ${
                             tokenForNet === t ? "border-ink-600 bg-ink-50 text-ink-800" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
                           }`}
                         >
@@ -113,7 +113,7 @@ export default function CheckoutForm({
                       ))}
                     </div>
                   </div>
-                  <p className="text-[12px] text-stone-500 sm:col-span-2">
+                  <p className="text-[0.75rem] text-stone-500 sm:col-span-2">
                     Send only {tokenForNet} on {network?.name}. Other coins or networks can&apos;t be recovered.
                   </p>
                 </div>

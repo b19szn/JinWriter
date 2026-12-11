@@ -41,7 +41,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
       />
 
       {param(sp.deleted) && (
-        <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13.5px] text-emerald-900">
+        <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[0.84375rem] text-emerald-900">
           <CheckCircle2 size={16} /> The user was deleted.
         </p>
       )}
@@ -59,9 +59,9 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           <>
             {/* Desktop table */}
             <div className="hidden md:block">
-              <table className="w-full text-left text-[13.5px]">
+              <table className="w-full text-left text-[0.84375rem]">
                 <thead>
-                  <tr className="border-b border-stone-100 text-[11.5px] font-medium uppercase tracking-wider text-stone-500">
+                  <tr className="border-b border-stone-100 text-[0.71875rem] font-medium uppercase tracking-wider text-stone-500">
                     <th className="px-5 py-2.5 font-medium">User</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
                     <th className="px-3 py-2.5 font-medium">Joined</th>
@@ -78,7 +78,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                           <Avatar name={u.name} email={u.email} />
                           <span className="min-w-0">
                             <span className="block truncate font-medium text-stone-900">{u.name}</span>
-                            <span className="block truncate text-[12.5px] text-stone-500">{u.email}</span>
+                            <span className="block truncate text-[0.78125rem] text-stone-500">{u.email}</span>
                           </span>
                         </Link>
                       </td>
@@ -108,9 +108,9 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                   <Link href={`/admin/users/${u.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
                     <Avatar name={u.name} email={u.email} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-medium text-stone-900">{u.name}</p>
-                      <p className="truncate text-[12px] text-stone-500">{u.email}</p>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11.5px] text-stone-500">
+                      <p className="truncate text-[0.84375rem] font-medium text-stone-900">{u.name}</p>
+                      <p className="truncate text-[0.75rem] text-stone-500">{u.email}</p>
+                      <div className="mt-1.5 flex items-center gap-2 text-[0.71875rem] text-stone-500">
                         <UserBadges user={u} />
                         <span>
                           Seen <Time value={u.last_seen_at} fallback="never" />

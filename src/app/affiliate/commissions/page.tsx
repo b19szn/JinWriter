@@ -37,7 +37,7 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
             <Link
               key={f.label}
               href={f.key ? `/affiliate/commissions?status=${f.key}` : "/affiliate/commissions"}
-              className={`rounded-full px-3 py-1 text-[12.5px] font-medium ${
+              className={`rounded-full px-3 py-1 text-[0.78125rem] font-medium ${
                 (status ?? "") === f.key ? "bg-ink-700 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
               }`}
             >
@@ -53,7 +53,7 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
               {rows.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13.5px] text-stone-900">
+                    <p className="text-[0.84375rem] text-stone-900">
                       {c.kind === "sale" ? (
                         <>
                           {c.renewal ? "Renewal" : "Sale"} · {c.customer_email ? maskEmail(c.customer_email) : "customer"}{" "}
@@ -65,7 +65,7 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
                         <>{c.amount_cents >= 0 ? "Bonus" : "Deduction"} · {c.note}</>
                       )}
                     </p>
-                    <p className="text-[12px] text-stone-500">
+                    <p className="text-[0.75rem] text-stone-500">
                       <Time value={c.created_at} />
                       {c.status === "pending" && (
                         <>
@@ -80,7 +80,7 @@ export default async function AffiliateCommissionsPage({ searchParams }: { searc
                     </p>
                   </div>
                   <Badge tone={COMMISSION_TONE[c.status]}>{c.payout_status === "requested" ? "Requested" : COMMISSION_STATUS_LABELS[c.status]}</Badge>
-                  <span className={`w-24 text-right text-[14px] font-medium tabular-nums ${c.status === "rejected" ? "text-stone-400 line-through" : c.amount_cents < 0 ? "text-rose-700" : "text-stone-900"}`}>
+                  <span className={`w-24 text-right text-[0.875rem] font-medium tabular-nums ${c.status === "rejected" ? "text-stone-400 line-through" : c.amount_cents < 0 ? "text-rose-700" : "text-stone-900"}`}>
                     {money(c.amount_cents)}
                   </span>
                 </li>

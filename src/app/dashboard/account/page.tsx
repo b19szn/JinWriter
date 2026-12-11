@@ -9,7 +9,7 @@ import { Badge, Time } from "@/components/admin/ui";
 export const metadata = { title: "Account | JinWriter" };
 
 const card = "rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)]";
-const label = "mb-1.5 block text-[13px] font-medium text-stone-700";
+const label = "mb-1.5 block text-[0.8125rem] font-medium text-stone-700";
 const isMobile = (ua: string | null) => !!ua && /Mobile|Android|iPhone|iPad/.test(ua);
 
 function Section({ icon: Icon, title, desc, children }: { icon: typeof UserRound; title: string; desc: string; children: React.ReactNode }) {
@@ -20,8 +20,8 @@ function Section({ icon: Icon, title, desc, children }: { icon: typeof UserRound
           <Icon size={16} aria-hidden="true" />
         </span>
         <div>
-          <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">{title}</h2>
-          <p className="mt-0.5 text-[13px] text-stone-500">{desc}</p>
+          <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">{title}</h2>
+          <p className="mt-0.5 text-[0.8125rem] text-stone-500">{desc}</p>
         </div>
       </div>
       <div className="px-6 py-5">{children}</div>
@@ -51,8 +51,8 @@ export default async function AccountPage() {
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-3xl space-y-6 px-6 py-10 lg:py-14">
         <header className="mb-8">
-          <h1 className="text-[32px] font-medium leading-tight text-stone-900">Account</h1>
-          <p className="mt-2 text-[15px] text-stone-500">
+          <h1 className="text-[2rem] font-medium leading-tight text-stone-900">Account</h1>
+          <p className="mt-2 text-[0.9375rem] text-stone-500">
             Your profile, password and signed-in devices. Member since {formatDate(account.created_at)}.
           </p>
         </header>
@@ -65,10 +65,10 @@ export default async function AccountPage() {
             </div>
             <div>
               <span className={label}>Email</span>
-              <p className="truncate rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-[14px] text-stone-600" title={user.email}>
+              <p className="truncate rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-[0.875rem] text-stone-600" title={user.email}>
                 {user.email}
               </p>
-              <p className="mt-1.5 text-[12px] text-stone-500">Your email can&apos;t be changed here. Contact support if you need to change it.</p>
+              <p className="mt-1.5 text-[0.75rem] text-stone-500">Your email can&apos;t be changed here. Contact support if you need to change it.</p>
             </div>
             <Submit pendingText="Saving…">Save changes</Submit>
           </ActionForm>
@@ -77,16 +77,16 @@ export default async function AccountPage() {
         <Section icon={Mail} title="Sign-in methods" desc="The ways you can sign in to this account.">
           <ul className="divide-y divide-stone-100">
             <li className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
-              <span className="text-[14px] text-stone-800">Email and password</span>
+              <span className="text-[0.875rem] text-stone-800">Email and password</span>
               {account.has_password ? <Badge tone="green">Set up</Badge> : <Badge>Not set</Badge>}
             </li>
             <li className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
-              <span className="text-[14px] text-stone-800">Google</span>
+              <span className="text-[0.875rem] text-stone-800">Google</span>
               {account.has_google ? <Badge tone="green">Connected</Badge> : <Badge>Not connected</Badge>}
             </li>
           </ul>
           {!account.has_google && (
-            <p className="mt-3 text-[12.5px] text-stone-500">
+            <p className="mt-3 text-[0.78125rem] text-stone-500">
               To connect Google, sign out and use Continue with Google with this same email address.
             </p>
           )}
@@ -120,7 +120,7 @@ export default async function AccountPage() {
                 <input id="confirm" name="confirm" type="password" required minLength={8} maxLength={200} autoComplete="new-password" className={field} />
               </div>
             </div>
-            <p className="text-[12px] text-stone-500">At least 8 characters.</p>
+            <p className="text-[0.75rem] text-stone-500">At least 8 characters.</p>
             <Submit pendingText="Saving…">{account.has_password ? "Change password" : "Set password"}</Submit>
           </ActionForm>
         </Section>
@@ -136,11 +136,11 @@ export default async function AccountPage() {
                     <Icon size={17} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1 basis-48">
-                    <p className="truncate text-[13.5px] font-medium text-stone-900">
+                    <p className="truncate text-[0.84375rem] font-medium text-stone-900">
                       {describeDevice(s.user_agent)}
                       {s.ip && <span className="font-normal text-stone-500"> · {s.ip}</span>}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-stone-500">
+                    <p className="mt-0.5 text-[0.75rem] text-stone-500">
                       Signed in <Time value={s.created_at} /> · active <Time value={s.last_seen_at} />
                     </p>
                   </div>

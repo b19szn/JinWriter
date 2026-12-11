@@ -25,7 +25,7 @@ export default function PublicNav() {
           <Logo href="/" />
 
           {/* Center links: a floating pill group */}
-          <nav className="hidden lg:flex items-center gap-1 rounded-full border border-stone-200 bg-white/70 p-1 text-[13.5px] font-medium text-stone-600">
+          <nav className="hidden lg:flex items-center gap-1 rounded-full border border-stone-200 bg-white/70 p-1 text-[0.84375rem] font-medium text-stone-600">
             {NAV_LINKS.map((l) => (
               <a
                 key={l.href}
@@ -42,7 +42,7 @@ export default function PublicNav() {
             {signedIn && (<>
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-[0.84375rem] font-medium text-stone-600 hover:text-stone-900 transition-colors"
               >
                 <LayoutDashboard size={14} />
                 <span>Dashboard</span>
@@ -51,13 +51,13 @@ export default function PublicNav() {
             {!signedIn && (<>
               <Link
                 href="/sign-in"
-                className="px-3 py-2 text-[13.5px] font-medium text-stone-600 hover:text-stone-900 transition-colors"
+                className="px-3 py-2 text-[0.84375rem] font-medium text-stone-600 hover:text-stone-900 transition-colors"
               >
                 Sign in
               </Link>
               <Link
                 href="/sign-up"
-                className="rounded-full bg-ink-700 hover:bg-ink-800 px-5 py-2 text-[13.5px] font-semibold text-white transition-colors"
+                className="rounded-full bg-ink-700 hover:bg-ink-800 px-5 py-2 text-[0.84375rem] font-semibold text-white transition-colors"
               >
                 Get Started
               </Link>
@@ -85,7 +85,7 @@ export default function PublicNav() {
               <a
                 key={l.href}
                 href={l.href}
-                className="font-heading text-[22px] text-stone-800 hover:text-ink-700 py-2 border-b border-stone-200"
+                className="font-heading text-[1.375rem] text-stone-800 hover:text-ink-700 py-2 border-b border-stone-200"
                 onClick={() => setMobileOpen(false)}
               >
                 {l.label}
@@ -94,7 +94,7 @@ export default function PublicNav() {
             {signedIn && (<>
               <Link
                 href="/dashboard"
-                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-stone-300 px-4 py-3 text-[15px] font-medium text-stone-900"
+                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-stone-300 px-4 py-3 text-[0.9375rem] font-medium text-stone-900"
                 onClick={() => setMobileOpen(false)}
               >
                 <LayoutDashboard size={16} />
@@ -104,14 +104,14 @@ export default function PublicNav() {
             {!signedIn && (<>
               <Link
                 href="/sign-in"
-                className="text-[15px] font-medium text-stone-700 hover:text-stone-900 py-2 text-center"
+                className="text-[0.9375rem] font-medium text-stone-700 hover:text-stone-900 py-2 text-center"
                 onClick={() => setMobileOpen(false)}
               >
                 Sign in
               </Link>
               <Link
                 href="/sign-up"
-                className="rounded-full bg-ink-700 hover:bg-ink-800 px-4 py-3 text-center text-[15px] font-semibold text-white"
+                className="rounded-full bg-ink-700 hover:bg-ink-800 px-4 py-3 text-center text-[0.9375rem] font-semibold text-white"
                 onClick={() => setMobileOpen(false)}
               >
                 Get Started

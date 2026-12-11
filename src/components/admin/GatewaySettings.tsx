@@ -27,9 +27,9 @@ export function Toggle({ checked, onChange, label, name }: { checked: boolean; o
 export function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="block">
-      <span className="mb-1 block text-[12.5px] font-medium text-stone-700">{label}</span>
+      <span className="mb-1 block text-[0.78125rem] font-medium text-stone-700">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11.5px] leading-snug text-stone-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-[0.71875rem] leading-snug text-stone-500">{hint}</span>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function SecretField({
             autoComplete="off"
             spellCheck={false}
             placeholder={placeholder}
-            className={`${inputClass} font-mono text-[12.5px]`}
+            className={`${inputClass} font-mono text-[0.78125rem]`}
           />
           {state?.set && (
             <button type="button" onClick={() => setEditing(false)} className={buttonClass("ghost", "sm")}>
@@ -83,7 +83,7 @@ export function SecretField({
       ) : (
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex h-9 flex-1 items-center gap-2 rounded-lg border px-3 text-[13px] ${
+            className={`inline-flex h-9 flex-1 items-center gap-2 rounded-lg border px-3 text-[0.8125rem] ${
               clear ? "border-rose-200 bg-rose-50 text-rose-700 line-through" : "border-stone-200 bg-stone-50 text-stone-700"
             }`}
           >
@@ -113,7 +113,7 @@ function CopyText({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <span className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5">
-      <code className="min-w-0 flex-1 break-all text-[12px] text-stone-800">{value}</code>
+      <code className="min-w-0 flex-1 break-all text-[0.75rem] text-stone-800">{value}</code>
       <button
         type="button"
         onClick={async () => {
@@ -168,14 +168,14 @@ function GatewayCard<K extends ProviderId>({
         <div className="flex items-start gap-4 border-b border-stone-100 p-5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-sans text-[16px] font-semibold tracking-normal text-stone-900">{meta.title}</h2>
+              <h2 className="font-sans text-[1rem] font-semibold tracking-normal text-stone-900">{meta.title}</h2>
               <StatusBadge g={g} />
             </div>
-            <p className="mt-1 text-[13px] text-stone-500">{meta.blurb}</p>
-            {g.enabled && g.info.problem && <p className="mt-1.5 text-[12.5px] font-medium text-amber-800">{g.info.problem}</p>}
+            <p className="mt-1 text-[0.8125rem] text-stone-500">{meta.blurb}</p>
+            {g.enabled && g.info.problem && <p className="mt-1.5 text-[0.78125rem] font-medium text-amber-800">{g.info.problem}</p>}
           </div>
           <div className="flex items-center gap-2 pt-0.5">
-            <span className="hidden text-[12.5px] text-stone-500 sm:inline">{enabled ? "On" : "Off"}</span>
+            <span className="hidden text-[0.78125rem] text-stone-500 sm:inline">{enabled ? "On" : "Off"}</span>
             <Toggle checked={enabled} onChange={setEnabled} label={`Turn ${meta.title} on or off`} />
           </div>
         </div>
@@ -207,12 +207,12 @@ function StripeCard({ g, webhookUrl }: { g: GatewayAdminView<"stripe">; webhookU
           <ActionButton action={setupWebhook} fields={{ gateway: "stripe" }} size="sm" variant="secondary">
             {g.secrets.webhookSecret?.set ? "Recreate webhook" : "Set up webhook automatically"}
           </ActionButton>
-          <span className="text-[12px] text-stone-500">Save your key first, then set up the webhook.</span>
+          <span className="text-[0.75rem] text-stone-500">Save your key first, then set up the webhook.</span>
         </>
       }
     >
       {g.info.mode && (
-        <p className="text-[12.5px] text-stone-600">
+        <p className="text-[0.78125rem] text-stone-600">
           Mode (from your key): <Badge tone={g.info.mode === "live" ? "green" : "amber"}>{g.info.mode === "live" ? "Live" : "Test"}</Badge>
         </p>
       )}
@@ -256,7 +256,7 @@ function PaddleCard({ g, webhookUrl, paymentLink }: { g: GatewayAdminView<"paddl
           <ActionButton action={setupWebhook} fields={{ gateway: "paddle" }} size="sm" variant="secondary">
             {g.secrets.webhookSecret?.set ? "Recreate webhook" : "Set up webhook automatically"}
           </ActionButton>
-          <span className="text-[12px] text-stone-500">Save your keys first, then set up the webhook.</span>
+          <span className="text-[0.75rem] text-stone-500">Save your keys first, then set up the webhook.</span>
         </>
       }
     >
@@ -269,7 +269,7 @@ function PaddleCard({ g, webhookUrl, paymentLink }: { g: GatewayAdminView<"paddl
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              className={`rounded-md px-3 py-1 text-[13px] font-medium ${mode === m ? "bg-ink-700 text-white" : "text-stone-600 hover:text-stone-900"}`}
+              className={`rounded-md px-3 py-1 text-[0.8125rem] font-medium ${mode === m ? "bg-ink-700 text-white" : "text-stone-600 hover:text-stone-900"}`}
             >
               {m === "test" ? "Sandbox" : "Live"}
             </button>
@@ -288,14 +288,14 @@ function PaddleCard({ g, webhookUrl, paymentLink }: { g: GatewayAdminView<"paddl
           value={clientToken}
           onChange={(e) => setClientToken(e.target.value)}
           placeholder={mode === "live" ? "live_…" : "test_…"}
-          className={`${inputClass} font-mono text-[12.5px]`}
+          className={`${inputClass} font-mono text-[0.78125rem]`}
         />
       </Field>
       <SecretField name="webhookSecret" label="Webhook secret key" state={g.secrets.webhookSecret} placeholder="pdl_ntfset_…" hint="Filled in for you by “Set up webhook automatically”." />
       <Field label="Webhook URL">
         <CopyText value={webhookUrl} />
       </Field>
-      <div className="rounded-lg bg-ink-50 px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-900">
+      <div className="rounded-lg bg-ink-50 px-3 py-2.5 text-[0.78125rem] leading-relaxed text-ink-900">
         In Paddle → Checkout → Checkout settings, set the <strong>default payment link</strong> to <code className="break-all">{paymentLink}</code>.
         For live payments, Paddle must also approve your domain.
       </div>
@@ -321,7 +321,7 @@ function CryptomusCard({ g, callbackUrl }: { g: GatewayAdminView<"cryptomus">; c
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Merchant ID" hint="Cryptomus → Business → your merchant → Settings.">
-          <input value={merchantId} onChange={(e) => setMerchantId(e.target.value)} placeholder="xxxxxxxx-xxxx-…" className={`${inputClass} font-mono text-[12.5px]`} />
+          <input value={merchantId} onChange={(e) => setMerchantId(e.target.value)} placeholder="xxxxxxxx-xxxx-…" className={`${inputClass} font-mono text-[0.78125rem]`} />
         </Field>
         <Field label="Invoice lifetime (minutes)">
           <input type="number" min={5} max={720} value={lifetime} onChange={(e) => setLifetime(Number(e.target.value))} className={inputClass} />
@@ -352,17 +352,17 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
       setEnabled={setEnabled}
       tools={
         <>
-          <span className="text-[12px] text-stone-500">Test a saved network:</span>
+          <span className="text-[0.75rem] text-stone-500">Test a saved network:</span>
           {NETWORKS.filter((n) => g.config.networks[n.id]?.enabled).map((n) => (
             <ActionButton key={n.id} action={testGateway} fields={{ gateway: "crypto", network: n.id }} size="sm">
               {n.name}
             </ActionButton>
           ))}
-          {!Object.values(g.config.networks).some((n) => n.enabled) && <span className="text-[12px] text-stone-400">none turned on yet</span>}
+          {!Object.values(g.config.networks).some((n) => n.enabled) && <span className="text-[0.75rem] text-stone-400">none turned on yet</span>}
         </>
       }
     >
-      <div className="rounded-lg bg-ink-50 px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-900">
+      <div className="rounded-lg bg-ink-50 px-3 py-2.5 text-[0.78125rem] leading-relaxed text-ink-900">
         Payments go straight to your own wallets; no private keys are stored. Each order gets a unique amount (e.g. 20.0037 USDT) so
         we can match it on the blockchain and activate the plan automatically. Use an address you control (not an exchange deposit
         address that needs a memo/tag).
@@ -375,7 +375,7 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
       </div>
 
       <div>
-        <p className="mb-2 text-[12.5px] font-medium text-stone-700">
+        <p className="mb-2 text-[0.78125rem] font-medium text-stone-700">
           Networks <span className="font-normal text-stone-500">· {enabledCount} on</span>
         </p>
         <ul className="divide-y divide-stone-100 overflow-hidden rounded-lg border border-stone-200">
@@ -388,8 +388,8 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <Toggle checked={c.enabled} onChange={(v) => update(net.id, { enabled: v })} label={`Accept payments on ${net.name}`} />
                   <div className="min-w-[140px]">
-                    <p className="text-[13.5px] font-medium text-stone-900">{net.name}</p>
-                    <p className="text-[11.5px] text-stone-500">{net.standard}</p>
+                    <p className="text-[0.84375rem] font-medium text-stone-900">{net.name}</p>
+                    <p className="text-[0.71875rem] text-stone-500">{net.standard}</p>
                   </div>
                   <div className="flex gap-1.5">
                     {tokens.map((t) => {
@@ -400,7 +400,7 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
                           type="button"
                           aria-pressed={on}
                           onClick={() => update(net.id, { tokens: on ? c.tokens.filter((x) => x !== t) : [...c.tokens, t] })}
-                          className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ring-1 ring-inset ${
+                          className={`rounded-full px-2.5 py-0.5 text-[0.71875rem] font-semibold ring-1 ring-inset ${
                             on ? "bg-ink-50 text-ink-800 ring-ink-200" : "bg-white text-stone-400 ring-stone-200 line-through"
                           }`}
                         >
@@ -415,13 +415,13 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
                     placeholder={net.kind === "evm" ? "0x… wallet address" : net.kind === "tron" ? "T… wallet address" : "Solana wallet address"}
                     aria-label={`${net.name} wallet address`}
                     spellCheck={false}
-                    className={`${inputClass} min-w-[220px] flex-1 font-mono text-[12.5px]`}
+                    className={`${inputClass} min-w-[220px] flex-1 font-mono text-[0.78125rem]`}
                   />
                   <button
                     type="button"
                     onClick={() => setOpenNet(expanded ? null : net.id)}
                     aria-expanded={expanded}
-                    className="inline-flex items-center gap-1 text-[12px] text-stone-500 hover:text-stone-900"
+                    className="inline-flex items-center gap-1 text-[0.75rem] text-stone-500 hover:text-stone-900"
                   >
                     Advanced <ChevronDown size={13} className={expanded ? "rotate-180" : ""} />
                   </button>
@@ -444,7 +444,7 @@ function CryptoCard({ g }: { g: GatewayAdminView<"crypto"> }) {
                           value={c.rpcUrl}
                           onChange={(e) => update(net.id, { rpcUrl: e.target.value.trim() })}
                           placeholder={net.defaultRpc}
-                          className={`${inputClass} font-mono text-[12px]`}
+                          className={`${inputClass} font-mono text-[0.75rem]`}
                         />
                       </Field>
                     </div>
@@ -465,7 +465,7 @@ function ManualCard({ g }: { g: GatewayAdminView<"manual"> }) {
   const update = (i: number, patch: Partial<ManualMethod>) => setMethods((m) => m.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   return (
     <GatewayCard g={g} config={{ methods }} enabled={enabled} setEnabled={setEnabled}>
-      <p className="text-[12.5px] text-stone-600">
+      <p className="text-[0.78125rem] text-stone-600">
         Customers see your instructions and a payment reference, pay you directly, then submit their transaction ID. You approve it
         in Payments.
       </p>

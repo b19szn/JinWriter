@@ -25,10 +25,10 @@ export default function DetectorSettings({ config, models }: { config: DetectorA
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">AI Detector</h2>
+              <h2 className="font-sans text-[1.0625rem] font-semibold tracking-normal text-stone-900">AI Detector</h2>
               <Badge tone={engines >= 3 ? "green" : "neutral"}>{engines} of 4 engines on</Badge>
             </div>
-            <p className="mt-0.5 text-[13px] text-stone-500">
+            <p className="mt-0.5 text-[0.8125rem] text-stone-500">
               The built-in deep-learning classifier and stylometric engine always run, and the classifier does most of the work. A neural judge and a paid reference classifier add second opinions.
               Customers only see the generic engine names.
             </p>
@@ -93,7 +93,7 @@ export default function DetectorSettings({ config, models }: { config: DetectorA
         </div>
       </AdminForm>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-5 py-3">
-        <p className="text-[12.5px] text-stone-500">Save first, then scan a known AI-written paragraph with every engine.</p>
+        <p className="text-[0.78125rem] text-stone-500">Save first, then scan a known AI-written paragraph with every engine.</p>
         <ActionButton action={testDetector} size="sm">
           <FlaskConical size={14} /> Test detector
         </ActionButton>

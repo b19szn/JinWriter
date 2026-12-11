@@ -53,7 +53,7 @@ export default function PaymentPoller({
   }, [paymentId, status, everyMs, router]);
 
   return (
-    <p className="flex items-center gap-2 text-[12.5px] text-stone-500" aria-live="polite">
+    <p className="flex items-center gap-2 text-[0.78125rem] text-stone-500" aria-live="polite">
       <Loader2 size={14} className="animate-spin" aria-hidden="true" />
       {label}
       {checks > 0 && <span className="text-stone-400">· checked {checks} time{checks === 1 ? "" : "s"}</span>}

@@ -45,7 +45,7 @@ export default function SignupsChart({
     <figure className="relative">
       <div className="relative flex h-48 gap-3">
         {/* Y axis labels */}
-        <div className={`relative ${money ? "w-10" : "w-6"} shrink-0 text-right text-[11px] tabular-nums text-stone-400`} aria-hidden="true">
+        <div className={`relative ${money ? "w-10" : "w-6"} shrink-0 text-right text-[0.6875rem] tabular-nums text-stone-400`} aria-hidden="true">
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 leading-none" style={{ bottom: `${(t / top) * 100}%`, transform: "translateY(50%)" }}>
               {tick(t)}
@@ -88,7 +88,7 @@ export default function SignupsChart({
           {/* Tooltip */}
           {shown && active !== null && (
             <div
-              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-stone-900 px-2.5 py-1.5 text-[12px] text-white shadow-lg"
+              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-stone-900 px-2.5 py-1.5 text-[0.75rem] text-white shadow-lg"
               style={{ left: `${((active + 0.5) / data.length) * 100}%` }}
             >
               <span className="text-stone-300">{dayLabel(shown.day)}</span>{" "}
@@ -100,7 +100,7 @@ export default function SignupsChart({
       </div>
 
       {/* X axis: first, middle and last day only */}
-      <div className={`${money ? "ml-[52px]" : "ml-9"} mt-2 flex justify-between text-[11px] text-stone-400`} aria-hidden="true">
+      <div className={`${money ? "ml-[52px]" : "ml-9"} mt-2 flex justify-between text-[0.6875rem] text-stone-400`} aria-hidden="true">
         <span>{data[0] && dayLabel(data[0].day)}</span>
         <span>{data[Math.floor(data.length / 2)] && dayLabel(data[Math.floor(data.length / 2)].day)}</span>
         <span>{data.length > 0 && dayLabel(data[data.length - 1].day)}</span>

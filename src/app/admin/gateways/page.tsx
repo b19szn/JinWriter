@@ -36,7 +36,7 @@ export default async function AdminGatewaysPage() {
       />
 
       {activeKeyId() === "d" && (
-        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-950">
+        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[0.8125rem] text-amber-950">
           <AlertTriangle size={17} className="mt-px shrink-0 text-amber-600" aria-hidden="true" />
           <p>
             API keys are encrypted with a key derived from your database URL because <code>APP_SECRET</code> isn&apos;t set. For
@@ -48,7 +48,7 @@ export default async function AdminGatewaysPage() {
 
       <nav aria-label="Gateways" className="flex flex-wrap gap-1.5">
         {PROVIDERS.map((p) => (
-          <Link key={p} href={`#${p}`} className="rounded-full bg-stone-100 px-3 py-1 text-[12.5px] font-medium text-stone-700 hover:bg-stone-200">
+          <Link key={p} href={`#${p}`} className="rounded-full bg-stone-100 px-3 py-1 text-[0.78125rem] font-medium text-stone-700 hover:bg-stone-200">
             {GATEWAY_META[p].title}
           </Link>
         ))}

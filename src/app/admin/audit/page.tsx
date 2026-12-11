@@ -52,7 +52,7 @@ export default async function AdminAuditPage({
       <Link
         key={value || "all"}
         href={value ? `/admin/audit?action=${value}` : "/admin/audit"}
-        className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+        className={`shrink-0 rounded-full px-3 py-1.5 text-[0.78125rem] font-medium transition-colors ${
           active ? "bg-ink-700 text-white" : "text-stone-600 hover:bg-stone-100"
         }`}
       >
@@ -82,7 +82,7 @@ export default async function AdminAuditPage({
                 return (
                   <li key={a.id} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3.5">
                     <div className="min-w-0 flex-1 basis-64">
-                      <p className="text-[13.5px] text-stone-900">
+                      <p className="text-[0.84375rem] text-stone-900">
                         <span className="font-medium">{auditLabel(a.action)}</span>
                         {a.target_label &&
                           (a.target_id && a.action !== "user.delete" ? (
@@ -96,18 +96,18 @@ export default async function AdminAuditPage({
                             <span className="text-stone-500"> · {a.target_label}</span>
                           ))}
                       </p>
-                      <p className="mt-0.5 text-[12px] text-stone-500">by {a.actor_email}</p>
+                      <p className="mt-0.5 text-[0.75rem] text-stone-500">by {a.actor_email}</p>
                       {lines.length > 0 && (
                         <ul className="mt-1.5 space-y-0.5">
                           {lines.map((l) => (
-                            <li key={l} className="break-all font-mono text-[11.5px] text-stone-500">
+                            <li key={l} className="break-all font-mono text-[0.71875rem] text-stone-500">
                               {l}
                             </li>
                           ))}
                         </ul>
                       )}
                     </div>
-                    <span className="shrink-0 text-[12px] text-stone-500" title={formatDateTime(a.created_at)}>
+                    <span className="shrink-0 text-[0.75rem] text-stone-500" title={formatDateTime(a.created_at)}>
                       <Time value={a.created_at} />
                     </span>
                   </li>

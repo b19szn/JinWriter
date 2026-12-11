@@ -49,7 +49,7 @@ export default async function DashboardLayout({
       <div className="flex h-screen flex-col overflow-hidden bg-paper">
         <Header />
         {maintenance.enabled && user.isAdmin && (
-          <div className="flex flex-wrap items-center justify-center gap-x-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-[13px] text-amber-900">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-[0.8125rem] text-amber-900">
             <Wrench size={14} className="shrink-0" aria-hidden="true" />
             <span>Maintenance mode is on. Only admins can use the dashboard.</span>
             <Link href="/admin/settings" className="font-medium underline underline-offset-2">
@@ -67,8 +67,8 @@ export default async function DashboardLayout({
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                   <Wrench size={22} aria-hidden="true" />
                 </span>
-                <h1 className="mt-5 text-[28px] font-medium text-stone-900">We&apos;ll be right back</h1>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-stone-600">
+                <h1 className="mt-5 text-[1.75rem] font-medium text-stone-900">We&apos;ll be right back</h1>
+                <p className="mt-3 whitespace-pre-line text-[0.9375rem] leading-relaxed text-stone-600">
                   {maintenance.message}
                 </p>
               </div>

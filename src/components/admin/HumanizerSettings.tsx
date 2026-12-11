@@ -23,10 +23,10 @@ export default function HumanizerSettings({ model: current, models }: { model: s
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">AI Humanizer</h2>
+              <h2 className="font-sans text-[1.0625rem] font-semibold tracking-normal text-stone-900">AI Humanizer</h2>
               <Badge tone={ready ? "green" : "amber"}>{ready ? "Ready" : "No model"}</Badge>
             </div>
-            <p className="mt-0.5 text-[13px] text-stone-500">
+            <p className="mt-0.5 text-[0.8125rem] text-stone-500">
               The model that rewrites text. Citations, quotes, numbers and statistics are locked and checked after every rewrite, so meaning is never changed silently.
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function HumanizerSettings({ model: current, models }: { model: s
         </div>
       </AdminForm>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-5 py-3">
-        <p className="text-[12.5px] text-stone-500">Save first, then humanize a sample academic paragraph to check the result.</p>
+        <p className="text-[0.78125rem] text-stone-500">Save first, then humanize a sample academic paragraph to check the result.</p>
         <ActionButton action={testHumanizer} size="sm">
           <FlaskConical size={14} /> Test humanizer
         </ActionButton>

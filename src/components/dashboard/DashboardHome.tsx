@@ -86,19 +86,19 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
         {/* ── Header ── */}
         <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
           <div>
-            <p className="text-[12.5px] font-medium uppercase tracking-[0.08em] text-stone-400">{dateLine(data.today)}</p>
-            <h1 className="mt-1.5 text-[30px] font-medium leading-tight text-stone-900 sm:text-[34px]">
+            <p className="text-[0.78125rem] font-medium uppercase tracking-[0.08em] text-stone-400">{dateLine(data.today)}</p>
+            <h1 className="mt-1.5 text-[1.875rem] font-medium leading-tight text-stone-900 sm:text-[2.125rem]">
               Welcome back{data.firstName ? `, ${data.firstName}` : ""}
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[12.5px] text-stone-600">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[0.78125rem] text-stone-600">
               <span className={`h-1.5 w-1.5 rounded-full ${plan.paid ? "bg-emerald-500" : "bg-stone-400"}`} aria-hidden="true" />
               {plan.name} plan
             </span>
             <Link
               href="/dashboard/billing"
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[0.8125rem] font-medium transition-colors ${
                 plan.paid ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50" : "bg-ink-700 text-white hover:bg-ink-800"
               }`}
             >
@@ -108,7 +108,7 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
         </header>
 
         {lowTool && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.8125rem] text-amber-900">
             <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">
               You&apos;ve used {n(usage[lowTool.key].used)} of {n(usage[lowTool.key].limit)} {lowTool.unit} today. Your allowance resets in{" "}
@@ -141,11 +141,11 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                   </span>
                   <ArrowUpRight size={18} className="text-stone-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-stone-600" aria-hidden="true" />
                 </div>
-                <h2 className="mt-4 font-sans text-[16px] font-semibold tracking-normal text-stone-900">{t.title}</h2>
-                <p className="mt-1 flex-1 text-[13px] leading-relaxed text-stone-500">{t.desc}</p>
+                <h2 className="mt-4 font-sans text-[1rem] font-semibold tracking-normal text-stone-900">{t.title}</h2>
+                <p className="mt-1 flex-1 text-[0.8125rem] leading-relaxed text-stone-500">{t.desc}</p>
 
                 <div className="mt-5 border-t border-stone-100 pt-4">
-                  <div className="flex items-baseline justify-between text-[12px]">
+                  <div className="flex items-baseline justify-between text-[0.75rem]">
                     <span className="text-stone-500">Today</span>
                     <span className="tabular-nums text-stone-700">
                       <span className="font-semibold text-stone-900">{n(u.used)}</span> / {n(u.limit)}
@@ -161,7 +161,7 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                   >
                     <div className="h-full rounded-full transition-[width]" style={{ width: `${pct}%`, background: t.color }} />
                   </div>
-                  <p className="mt-2 text-[11.5px] text-stone-400">
+                  <p className="mt-2 text-[0.71875rem] text-stone-400">
                     {left > 0 ? `${n(left)} ${t.unit} left` : `No ${t.unit} left today`} · {n(u.total)} all time
                   </p>
                 </div>
@@ -175,13 +175,13 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
           <Card className="flex flex-col p-5 sm:p-6 lg:col-span-2">
             <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">Your activity</h2>
-                <p className="mt-0.5 text-[12.5px] text-stone-500">Tool uses per day, last 14 days</p>
+                <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">Your activity</h2>
+                <p className="mt-0.5 text-[0.78125rem] text-stone-500">Tool uses per day, last 14 days</p>
               </div>
               {anyActivity && (
                 <div className="text-right">
-                  <p className="text-[22px] font-medium leading-none tabular-nums text-stone-900">{n(weekTotal)}</p>
-                  <p className="mt-1 text-[11.5px] text-stone-500">
+                  <p className="text-[1.375rem] font-medium leading-none tabular-nums text-stone-900">{n(weekTotal)}</p>
+                  <p className="mt-1 text-[0.71875rem] text-stone-500">
                     this week
                     {prevWeek > 0 && (
                       <>
@@ -200,13 +200,13 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                 <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-stone-100 pt-5">
                   {TOOLS.map((t) => (
                     <div key={t.key} className="min-w-0">
-                      <dt className="flex items-center gap-1.5 truncate text-[12px] text-stone-500">
+                      <dt className="flex items-center gap-1.5 truncate text-[0.75rem] text-stone-500">
                         <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: t.color }} aria-hidden="true" />
                         {t.title}
                       </dt>
-                      <dd className="mt-1 text-[20px] font-medium leading-none tabular-nums text-stone-900">
+                      <dd className="mt-1 text-[1.25rem] font-medium leading-none tabular-nums text-stone-900">
                         {n(data.history.reduce((s, d) => s + d[t.key], 0))}
-                        <span className="ml-1 text-[11.5px] font-normal text-stone-400">in 14 days</span>
+                        <span className="ml-1 text-[0.71875rem] font-normal text-stone-400">in 14 days</span>
                       </dd>
                     </div>
                   ))}
@@ -214,9 +214,9 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
               </>
             ) : (
               <div className="flex h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-stone-200 bg-stone-50/60 text-center">
-                <p className="text-[14px] font-medium text-stone-700">No activity yet</p>
-                <p className="mt-1 max-w-xs text-[12.5px] text-stone-500">Humanize, scan or write something and your daily usage will show up here.</p>
-                <Link href="/dashboard/humanizer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:underline">
+                <p className="text-[0.875rem] font-medium text-stone-700">No activity yet</p>
+                <p className="mt-1 max-w-xs text-[0.78125rem] text-stone-500">Humanize, scan or write something and your daily usage will show up here.</p>
+                <Link href="/dashboard/humanizer" className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-ink-700 hover:underline">
                   Start with the Humanizer <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
@@ -227,13 +227,13 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
             {/* Plan */}
             <Card className="p-5 sm:p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">Your plan</h2>
-                <span className="inline-flex items-center gap-1 text-[11.5px] text-stone-500">
+                <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">Your plan</h2>
+                <span className="inline-flex items-center gap-1 text-[0.71875rem] text-stone-500">
                   <Clock size={12} aria-hidden="true" /> Resets in {resetsIn(data.resetsInMinutes)}
                 </span>
               </div>
-              <p className="mt-3 text-[26px] font-medium leading-none text-stone-900">{plan.name}</p>
-              <p className="mt-2 text-[12.5px] text-stone-500">
+              <p className="mt-3 text-[1.625rem] font-medium leading-none text-stone-900">{plan.name}</p>
+              <p className="mt-2 text-[0.78125rem] text-stone-500">
                 {plan.paid
                   ? plan.renews && plan.renewsAt
                     ? `Renews on ${longDate(plan.renewsAt)}`
@@ -242,7 +242,7 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                       : "Active"
                   : "Free forever, with daily limits"}
               </p>
-              <ul className="mt-4 space-y-1.5 text-[12.5px] text-stone-600">
+              <ul className="mt-4 space-y-1.5 text-[0.78125rem] text-stone-600">
                 <li className="flex justify-between"><span>Humanizer</span><span className="tabular-nums text-stone-900">{n(usage.humanize.limit)}/day</span></li>
                 <li className="flex justify-between"><span>AI scans</span><span className="tabular-nums text-stone-900">{n(usage.scan.limit)}/day</span></li>
                 <li className="flex justify-between"><span>AI Writer</span><span className="tabular-nums text-stone-900">{n(usage.write.limit)}/day</span></li>
@@ -254,17 +254,17 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                   href="/dashboard/billing"
                   className="mt-5 block rounded-xl bg-ink-700 p-4 text-white transition-colors hover:bg-ink-800"
                 >
-                  <span className="flex items-center justify-between text-[13.5px] font-semibold">
+                  <span className="flex items-center justify-between text-[0.84375rem] font-semibold">
                     Upgrade to {data.nextPlan.name}
                     <ArrowRight size={15} aria-hidden="true" />
                   </span>
-                  <span className="mt-1 block text-[12px] leading-relaxed text-ink-100">
+                  <span className="mt-1 block text-[0.75rem] leading-relaxed text-ink-100">
                     {n(data.nextPlan.humanize)} rewrites, {n(data.nextPlan.scans)} scans and {n(data.nextPlan.writes)} messages a day, up to{" "}
                     {n(data.nextPlan.words)} words each. From ${(data.nextPlan.priceMonth / 100).toFixed(data.nextPlan.priceMonth % 100 ? 2 : 0)}/month.
                   </span>
                 </Link>
               ) : (
-                <Link href="/dashboard/billing" className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-700 hover:underline">
+                <Link href="/dashboard/billing" className="mt-5 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-ink-700 hover:underline">
                   Plan &amp; billing <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               )}
@@ -280,10 +280,10 @@ export default function DashboardHome({ data }: { data: DashboardData }) {
                   <Gift size={17} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold text-stone-900">
+                  <span className="block text-[0.875rem] font-semibold text-stone-900">
                     {data.affiliate === "active" ? "Affiliate dashboard" : "Join the affiliate program"}
                   </span>
-                  <span className="mt-0.5 block text-[12.5px] leading-relaxed text-stone-500">
+                  <span className="mt-0.5 block text-[0.78125rem] leading-relaxed text-stone-500">
                     {data.affiliate === "active"
                       ? "See your clicks, sign-ups, sales and earnings."
                       : "Share your link and earn a commission on every payment from people you refer."}

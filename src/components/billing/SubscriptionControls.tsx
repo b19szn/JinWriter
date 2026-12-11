@@ -26,7 +26,7 @@ export default function SubscriptionControls({ cancelAtPeriodEnd }: { cancelAtPe
       ) : confirming ? (
         <form action={formAction} className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
           <input type="hidden" name="renew" value="false" />
-          <p className="text-[13.5px] text-stone-700">
+          <p className="text-[0.84375rem] text-stone-700">
             Your plan stays active until the end of the current period, then you&apos;ll move to Free. You won&apos;t be charged
             again.
           </p>

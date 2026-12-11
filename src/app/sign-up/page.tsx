@@ -28,8 +28,8 @@ export default async function SignUpPage({
         <AuthForm mode="sign-up" next={next} google={google} initialError={initialError} />
       ) : (
         <div className="w-full max-w-sm rounded-lg border border-stone-200 bg-white p-6 sm:p-7 text-center">
-          <p className="text-[15px] font-medium text-stone-900">Sign-ups are closed for now</p>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-stone-500">
+          <p className="text-[0.9375rem] font-medium text-stone-900">Sign-ups are closed for now</p>
+          <p className="mt-2 text-[0.84375rem] leading-relaxed text-stone-500">
             We&apos;re not accepting new accounts at the moment. Please check back soon.
           </p>
         </div>

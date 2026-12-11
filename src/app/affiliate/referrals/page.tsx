@@ -22,9 +22,9 @@ export default async function AffiliateReferralsPage({ searchParams }: { searchP
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-[13.5px]">
+              <table className="w-full min-w-[640px] text-left text-[0.84375rem]">
                 <thead>
-                  <tr className="border-b border-stone-100 text-[11.5px] font-medium uppercase tracking-wider text-stone-500">
+                  <tr className="border-b border-stone-100 text-[0.71875rem] font-medium uppercase tracking-wider text-stone-500">
                     <th className="px-5 py-2.5 font-medium">Customer</th>
                     <th className="px-3 py-2.5 font-medium">Joined</th>
                     <th className="px-3 py-2.5 font-medium">Link</th>
@@ -40,7 +40,7 @@ export default async function AffiliateReferralsPage({ searchParams }: { searchP
                       <td className="px-3 py-3 text-stone-600">
                         <Time value={r.referred_at} />
                       </td>
-                      <td className="px-3 py-3 font-mono text-[12.5px] text-stone-600">{r.link_code ?? "—"}</td>
+                      <td className="px-3 py-3 font-mono text-[0.78125rem] text-stone-600">{r.link_code ?? "—"}</td>
                       <td className="px-3 py-3">{r.paid_plan ? <Badge tone="green">Paying</Badge> : <Badge>Free</Badge>}</td>
                       <td className="px-3 py-3 text-right tabular-nums text-stone-600">{money(r.sales_cents)}</td>
                       <td className="px-3 py-3 text-right tabular-nums font-medium text-stone-900">{money(r.earned_cents)}</td>

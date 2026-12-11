@@ -71,22 +71,22 @@ export default function LandingPlayground() {
       <div className="mx-auto max-w-6xl space-y-8">
         {/* Header */}
         <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <h2 className="text-[32px] sm:text-[40px] font-medium text-stone-900 leading-tight">
+          <h2 className="text-[2rem] sm:text-[2.5rem] font-medium text-stone-900 leading-tight">
             See JinWriter in Action Below
           </h2>
-          <p className="text-[14.5px] text-stone-600">
+          <p className="text-[0.90625rem] text-stone-600">
             Paste any AI paragraph or pick a preset below to test our sub-second humanization engine right now.
           </p>
         </div>
 
         {/* Preset Selector Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-          <span className="w-full text-center text-[12px] font-semibold text-stone-500 sm:mr-2 sm:w-auto">Try a sample:</span>
+          <span className="w-full text-center text-[0.75rem] font-semibold text-stone-500 sm:mr-2 sm:w-auto">Try a sample:</span>
           {SAMPLES.map((sample, idx) => (
             <button
               key={sample.label}
               onClick={() => handleSelectSample(idx)}
-              className={`rounded-full px-2.5 py-2 text-[12px] font-semibold transition-all sm:px-4 sm:text-[12.5px] ${
+              className={`rounded-full px-2.5 py-2 text-[0.75rem] font-semibold transition-all sm:px-4 sm:text-[0.78125rem] ${
                 activeSampleIdx === idx && !hasHumanized
                   ? "bg-ink-700 text-white"
                   : "border border-stone-200 bg-paper text-stone-700 hover:bg-stone-100 hover:border-stone-300"
@@ -104,14 +104,14 @@ export default function LandingPlayground() {
             <div className="flex items-center justify-between border-b border-stone-200 pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-ping" />
-                <span className="text-[13px] font-bold text-stone-900">AI Input Text</span>
+                <span className="text-[0.8125rem] font-bold text-stone-900">AI Input Text</span>
               </div>
               {!hasHumanized ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-[10.5px] font-bold text-red-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-[0.65625rem] font-bold text-red-700">
                   <AlertTriangle size={11} /> 94% AI Flagged
                 </span>
               ) : (
-                <span className="text-[11px] font-medium text-stone-500">Original AI Draft</span>
+                <span className="text-[0.6875rem] font-medium text-stone-500">Original AI Draft</span>
               )}
             </div>
 
@@ -123,17 +123,17 @@ export default function LandingPlayground() {
                 setHasHumanized(false);
               }}
               placeholder="Paste your AI text here to humanize..."
-              className="w-full resize-none rounded-md border border-stone-200 bg-white p-3.5 text-[13px] text-stone-800 placeholder-stone-400 focus:border-ink-500 focus:ring-1 focus:ring-ink-500 focus:outline-none transition-all leading-relaxed shadow-xs"
+              className="w-full resize-none rounded-md border border-stone-200 bg-white p-3.5 text-[0.8125rem] text-stone-800 placeholder-stone-400 focus:border-ink-500 focus:ring-1 focus:ring-ink-500 focus:outline-none transition-all leading-relaxed shadow-xs"
             />
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11.5px] font-medium text-stone-500">
+              <span className="text-[0.71875rem] font-medium text-stone-500">
                 {customText.trim().split(/\s+/).filter(Boolean).length} words
               </span>
               <button
                 onClick={handleHumanize}
                 disabled={isHumanizing || !customText.trim()}
-                className="inline-flex items-center gap-2 rounded-full bg-ink-700 px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-ink-800 disabled:opacity-40 transition-all"
+                className="inline-flex items-center gap-2 rounded-full bg-ink-700 px-5 py-2.5 text-[0.8125rem] font-semibold text-white hover:bg-ink-800 disabled:opacity-40 transition-all"
               >
                 {isHumanizing ? (
                   <>
@@ -155,28 +155,28 @@ export default function LandingPlayground() {
             <div className="flex items-center justify-between border-b border-stone-200 pb-3">
               <div className="flex items-center gap-2">
                 <div className={`h-2.5 w-2.5 rounded-full ${hasHumanized ? "bg-emerald-500" : "bg-stone-400"}`} />
-                <span className="text-[13px] font-bold text-stone-900">JinWriter Humanized Result</span>
+                <span className="text-[0.8125rem] font-bold text-stone-900">JinWriter Humanized Result</span>
               </div>
 
               {hasHumanized && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[0.65625rem] font-bold text-emerald-700">
                   <CheckCircle2 size={11} /> 100% Authentic Human
                 </span>
               )}
             </div>
 
-            <div className="flex-1 min-h-[150px] rounded-md border border-stone-200 bg-white p-3.5 text-[13px] text-stone-800 leading-relaxed overflow-y-auto shadow-xs">
+            <div className="flex-1 min-h-[150px] rounded-md border border-stone-200 bg-white p-3.5 text-[0.8125rem] text-stone-800 leading-relaxed overflow-y-auto shadow-xs">
               {isHumanizing ? (
                 <div className="flex flex-col items-center justify-center h-full text-stone-500 space-y-2 py-8">
                   <div className="h-6 w-6 rounded-full border-2 border-ink-500/30 border-t-ink-600 animate-spin" />
-                  <span className="text-[12px] font-medium">Stripping AI structural patterns...</span>
+                  <span className="text-[0.75rem] font-medium">Stripping AI structural patterns...</span>
                 </div>
               ) : hasHumanized ? (
                 <p className="text-stone-900 font-sans leading-relaxed font-normal">{outputText}</p>
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-stone-400 text-center py-8 space-y-2">
                   <ShieldCheck size={28} className="text-stone-400" />
-                  <p className="text-[12.5px] font-medium text-stone-500">Click &ldquo;Humanize Now&rdquo; to see how JinWriter transforms AI text into natural human copy.</p>
+                  <p className="text-[0.78125rem] font-medium text-stone-500">Click &ldquo;Humanize Now&rdquo; to see how JinWriter transforms AI text into natural human copy.</p>
                 </div>
               )}
             </div>
@@ -184,17 +184,17 @@ export default function LandingPlayground() {
             {hasHumanized && (
               <div className="space-y-3 pt-2">
                 {/* Live Scores Bar */}
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                <div className="grid grid-cols-3 gap-2 text-center text-[0.6875rem]">
                   <div className="rounded-md border border-emerald-200 bg-emerald-50/60 p-2">
-                    <span className="text-stone-600 block text-[10px] font-medium">Turnitin</span>
+                    <span className="text-stone-600 block text-[0.625rem] font-medium">Turnitin</span>
                     <span className="font-bold text-emerald-700">{scores.turnitin}% AI</span>
                   </div>
                   <div className="rounded-md border border-emerald-200 bg-emerald-50/60 p-2">
-                    <span className="text-stone-600 block text-[10px] font-medium">GPTZero</span>
+                    <span className="text-stone-600 block text-[0.625rem] font-medium">GPTZero</span>
                     <span className="font-bold text-emerald-700">{scores.gptzero}% AI</span>
                   </div>
                   <div className="rounded-md border border-emerald-200 bg-emerald-50/60 p-2">
-                    <span className="text-stone-600 block text-[10px] font-medium">CopyLeaks</span>
+                    <span className="text-stone-600 block text-[0.625rem] font-medium">CopyLeaks</span>
                     <span className="font-bold text-emerald-700">{scores.copyleaks}% AI</span>
                   </div>
                 </div>
@@ -202,7 +202,7 @@ export default function LandingPlayground() {
                 <div className="flex items-center justify-between pt-1">
                   <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-[12px] font-semibold text-stone-600 hover:text-stone-900 transition-colors"
+                    className="flex items-center gap-1.5 text-[0.75rem] font-semibold text-stone-600 hover:text-stone-900 transition-colors"
                   >
                     <RotateCcw size={13} />
                     <span>Try another</span>
@@ -210,7 +210,7 @@ export default function LandingPlayground() {
 
                   <Link
                     href="/sign-up"
-                    className="inline-flex items-center gap-1 text-[12px] font-bold text-ink-600 hover:text-ink-700 transition-colors"
+                    className="inline-flex items-center gap-1 text-[0.75rem] font-bold text-ink-600 hover:text-ink-700 transition-colors"
                   >
                     <span>Unlock Full Workspace Studio</span>
                     <ArrowRight size={13} />

@@ -30,8 +30,8 @@ function SectionTitle({ title, description, action }: { title: string; descripti
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="font-sans text-[17px] font-semibold tracking-normal text-stone-900">{title}</h2>
-        <p className="mt-0.5 text-[13px] text-stone-500">{description}</p>
+        <h2 className="font-sans text-[1.0625rem] font-semibold tracking-normal text-stone-900">{title}</h2>
+        <p className="mt-0.5 text-[0.8125rem] text-stone-500">{description}</p>
       </div>
       {action}
     </div>
@@ -70,12 +70,12 @@ function ProviderCard({ p, onDone, canCancel }: { p: ProviderAdminView; onDone?:
         <div className="flex items-start gap-4 border-b border-stone-100 p-5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">{isNew ? "New provider" : p.name}</h3>
+              <h3 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">{isNew ? "New provider" : p.name}</h3>
               {!isNew && <Badge>{PROVIDER_META[p.kind].title}</Badge>}
               {!isNew && (!p.enabled ? <Badge>Off</Badge> : !p.apiKey.set && p.kind !== "openai_compatible" ? <Badge tone="amber">No API key</Badge> : <Badge tone="green">Connected</Badge>)}
             </div>
             {!isNew && (
-              <p className="mt-1 text-[12.5px] text-stone-500">
+              <p className="mt-1 text-[0.78125rem] text-stone-500">
                 Used by {p.modelCount} model{p.modelCount === 1 ? "" : "s"}. Only admins ever see this provider.
               </p>
             )}
@@ -112,7 +112,7 @@ function ProviderCard({ p, onDone, canCancel }: { p: ProviderAdminView; onDone?:
                         setBaseUrl(pr.url);
                         if (!name) setName(pr.name);
                       }}
-                      className="rounded-full bg-stone-100 px-2 py-0.5 text-[11.5px] font-medium text-stone-700 hover:bg-stone-200"
+                      className="rounded-full bg-stone-100 px-2 py-0.5 text-[0.71875rem] font-medium text-stone-700 hover:bg-stone-200"
                     >
                       {pr.name}
                     </button>
@@ -128,7 +128,7 @@ function ProviderCard({ p, onDone, canCancel }: { p: ProviderAdminView; onDone?:
               onChange={(e) => setBaseUrl(e.target.value.trim())}
               placeholder={meta.defaultBaseUrl || "https://api.example.com/v1"}
               spellCheck={false}
-              className={`${inputClass} font-mono text-[12.5px]`}
+              className={`${inputClass} font-mono text-[0.78125rem]`}
             />
           </Field>
           <SecretField
@@ -249,7 +249,7 @@ function ModelCard({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">{displayName || "New model"}</h3>
+              <h3 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">{displayName || "New model"}</h3>
               {!isNew &&
                 (m.enabled ? (
                   provider?.enabled ? <Badge tone="green">Live</Badge> : <Badge tone="amber">Provider off</Badge>
@@ -258,13 +258,13 @@ function ModelCard({
                 ))}
               {m.isDefault && <Badge tone="ink">Default</Badge>}
             </div>
-            <p className="mt-1 text-[12.5px] text-stone-500">
+            <p className="mt-1 text-[0.78125rem] text-stone-500">
               {isNew ? (
                 "Customers see the name and description. The provider and real model stay hidden."
               ) : (
                 <>
                   Runs on <span className="font-medium text-stone-700">{provider?.name ?? "missing provider"}</span> ·{" "}
-                  <code className="text-[12px]">{m.upstreamModel}</code> · last 24h: {n(m.stats.requests)} replies
+                  <code className="text-[0.75rem]">{m.upstreamModel}</code> · last 24h: {n(m.stats.requests)} replies
                   {m.stats.errors > 0 && <span className="text-rose-700">, {n(m.stats.errors)} failed</span>}, {n(m.stats.inputTokens)} in / {n(m.stats.outputTokens)} out tokens
                 </>
               )}
@@ -297,7 +297,7 @@ function ModelCard({
                 maxLength={48}
                 placeholder="jin-5.2"
                 spellCheck={false}
-                className={`${inputClass} font-mono text-[12.5px]`}
+                className={`${inputClass} font-mono text-[0.78125rem]`}
               />
             </Field>
             <Field label="Made by" hint="What the model says when asked who built it.">
@@ -327,7 +327,7 @@ function ModelCard({
                   list={listId}
                   placeholder={provider ? PROVIDER_META[provider.kind].modelPlaceholder : "e.g. gpt-5-nano"}
                   spellCheck={false}
-                  className={`${inputClass} font-mono text-[12.5px]`}
+                  className={`${inputClass} font-mono text-[0.78125rem]`}
                 />
                 <button
                   type="button"
@@ -363,14 +363,14 @@ function ModelCard({
           </Field>
 
           <div>
-            <p className="mb-2 text-[12.5px] font-medium text-stone-700">Plans that can use it</p>
+            <p className="mb-2 text-[0.78125rem] font-medium text-stone-700">Plans that can use it</p>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <label className="flex items-center gap-2 text-[13px] text-stone-700">
+              <label className="flex items-center gap-2 text-[0.8125rem] text-stone-700">
                 <input type="checkbox" checked={planIds.length === 0} onChange={() => setPlanIds([])} className="h-4 w-4 accent-ink-700" />
                 All plans
               </label>
               {plans.map((p) => (
-                <label key={p.id} className="flex items-center gap-2 text-[13px] text-stone-700">
+                <label key={p.id} className="flex items-center gap-2 text-[0.8125rem] text-stone-700">
                   <input
                     type="checkbox"
                     checked={planIds.includes(p.id)}
@@ -384,15 +384,15 @@ function ModelCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <label className="flex items-center gap-2 text-[13px] text-stone-700">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-stone-700">
               <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="h-4 w-4 accent-ink-700" />
               Default model
             </label>
-            <label className="flex items-center gap-2 text-[13px] text-stone-700">
+            <label className="flex items-center gap-2 text-[0.8125rem] text-stone-700">
               Order
               <input type="number" min={0} max={1000} value={sort} onChange={(e) => setSort(e.target.value)} className={`${inputClass} w-20`} />
             </label>
-            <button type="button" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced} className="text-[12.5px] font-medium text-ink-700 hover:text-ink-800">
+            <button type="button" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced} className="text-[0.78125rem] font-medium text-ink-700 hover:text-ink-800">
               {advanced ? "Hide advanced" : "Advanced settings"}
             </button>
           </div>
@@ -416,7 +416,7 @@ function ModelCard({
                     rows={3}
                     spellCheck={false}
                     placeholder="{}"
-                    className={`${inputClass} font-mono text-[12.5px]`}
+                    className={`${inputClass} font-mono text-[0.78125rem]`}
                   />
                 </Field>
               </div>
@@ -439,7 +439,7 @@ function ModelCard({
           <ActionButton action={testModel} fields={{ id: m.id }} size="sm">
             Test identity
           </ActionButton>
-          <span className="text-[12px] text-stone-500">Asks the saved model who made it.</span>
+          <span className="text-[0.75rem] text-stone-500">Asks the saved model who made it.</span>
           <span className="flex-1" />
           <ActionButton
             action={deleteModel}

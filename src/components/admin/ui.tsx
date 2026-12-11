@@ -17,8 +17,8 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] sm:text-[32px] font-medium leading-tight text-stone-900">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[14px] text-stone-500">{description}</p>}
+        <h1 className="text-[1.75rem] sm:text-[2rem] font-medium leading-tight text-stone-900">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[0.875rem] text-stone-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -45,8 +45,8 @@ export function Card({
       {(title || action) && (
         <div className="flex items-start justify-between gap-4 border-b border-stone-100 px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="font-sans text-[15px] font-semibold tracking-normal text-stone-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-[12.5px] text-stone-500">{description}</p>}
+            {title && <h2 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-stone-900">{title}</h2>}
+            {description && <p className="mt-0.5 text-[0.78125rem] text-stone-500">{description}</p>}
           </div>
           {action}
         </div>
@@ -83,13 +83,13 @@ export function StatCard({
   const body = (
     <>
       <div className="flex items-center justify-between">
-        <p className="text-[12.5px] font-medium text-stone-500">{label}</p>
+        <p className="text-[0.78125rem] font-medium text-stone-500">{label}</p>
         <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${STAT_ACCENTS[accent]}`}>
           <Icon size={16} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-3 font-heading text-[30px] font-medium leading-none tabular-nums text-stone-900">{value}</p>
-      {hint && <div className="mt-2.5 text-[12.5px] text-stone-500">{hint}</div>}
+      <p className="mt-3 font-heading text-[1.875rem] font-medium leading-none tabular-nums text-stone-900">{value}</p>
+      {hint && <div className="mt-2.5 text-[0.78125rem] text-stone-500">{hint}</div>}
     </>
   );
   const cls =
@@ -115,7 +115,7 @@ export type BadgeTone = keyof typeof BADGE_TONES;
 export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-medium ring-1 ring-inset ${BADGE_TONES[tone]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.71875rem] font-medium ring-1 ring-inset ${BADGE_TONES[tone]}`}
     >
       {children}
     </span>
@@ -140,7 +140,7 @@ export function UserBadges({
 }
 
 export function Avatar({ name, email, size = "md" }: { name: string; email: string; size?: "sm" | "md" | "lg" }) {
-  const dim = { sm: "h-7 w-7 text-[10.5px]", md: "h-9 w-9 text-[12px]", lg: "h-14 w-14 text-[18px]" }[size];
+  const dim = { sm: "h-7 w-7 text-[0.65625rem]", md: "h-9 w-9 text-[0.75rem]", lg: "h-14 w-14 text-[1.125rem]" }[size];
   return (
     <span
       className={`flex shrink-0 items-center justify-center rounded-full bg-ink-100 font-semibold text-ink-800 ${dim}`}
@@ -168,8 +168,8 @@ export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; 
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
         <Icon size={20} aria-hidden="true" />
       </span>
-      <p className="mt-4 text-[14.5px] font-medium text-stone-900">{title}</p>
-      {children && <div className="mt-1 max-w-sm text-[13px] text-stone-500">{children}</div>}
+      <p className="mt-4 text-[0.90625rem] font-medium text-stone-900">{title}</p>
+      {children && <div className="mt-1 max-w-sm text-[0.8125rem] text-stone-500">{children}</div>}
     </div>
   );
 }
@@ -200,10 +200,10 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const btn =
-    "inline-flex h-8 items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 text-[12.5px] font-medium text-stone-700 hover:bg-stone-50";
+    "inline-flex h-8 items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 text-[0.78125rem] font-medium text-stone-700 hover:bg-stone-50";
   const off = "pointer-events-none opacity-40";
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 px-5 py-3 text-[12.5px] text-stone-500">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 px-5 py-3 text-[0.78125rem] text-stone-500">
       <span className="tabular-nums">
         {from}–{to} of {total}
       </span>

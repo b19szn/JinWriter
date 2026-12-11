@@ -19,15 +19,15 @@ function CopyField({ label, value, mono = true, big = false }: { label: string; 
   };
   return (
     <div>
-      <p className="text-[12px] font-medium uppercase tracking-wider text-stone-500">{label}</p>
+      <p className="text-[0.75rem] font-medium uppercase tracking-wider text-stone-500">{label}</p>
       <div className="mt-1 flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2">
-        <span className={`min-w-0 flex-1 break-all text-stone-900 ${mono ? "font-mono" : ""} ${big ? "text-[20px] font-semibold" : "text-[13.5px]"}`}>
+        <span className={`min-w-0 flex-1 break-all text-stone-900 ${mono ? "font-mono" : ""} ${big ? "text-[1.25rem] font-semibold" : "text-[0.84375rem]"}`}>
           {value}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-stone-200 bg-white px-2 py-1 text-[12px] font-medium text-stone-700 hover:bg-stone-100"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-stone-200 bg-white px-2 py-1 text-[0.75rem] font-medium text-stone-700 hover:bg-stone-100"
           aria-label={`Copy ${label.toLowerCase()}`}
         >
           {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -82,7 +82,7 @@ export default function CryptoPayPanel({
   return (
     <div className="space-y-5">
       {expired ? (
-        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13.5px] text-amber-900">
+        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[0.84375rem] text-amber-900">
           <AlertTriangle size={18} className="mt-px shrink-0" aria-hidden="true" />
           <p>
             This order has expired. If you already sent the payment, paste the transaction hash below and we&apos;ll confirm it.
@@ -95,12 +95,12 @@ export default function CryptoPayPanel({
             <div className="rounded-lg border border-stone-200 bg-white p-3">
               <QRCodeSVG value={address} size={168} level="M" aria-label="Wallet address QR code" />
             </div>
-            <span className="text-[11.5px] text-stone-500">Scan for the address</span>
+            <span className="text-[0.71875rem] text-stone-500">Scan for the address</span>
           </div>
           <div className="min-w-0 space-y-4">
             <CopyField label={`Send exactly (${token})`} value={amount} big />
             <CopyField label={`To this ${networkName} address`} value={address} />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-stone-600">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.78125rem] text-stone-600">
               <span className="rounded-full bg-ink-50 px-2.5 py-0.5 font-medium text-ink-800">
                 {token} · {networkLabel(networkName, standard)}
               </span>
@@ -111,7 +111,7 @@ export default function CryptoPayPanel({
       )}
 
       {!expired && (
-        <ul className="space-y-1.5 rounded-xl border border-stone-200 bg-stone-50 p-4 text-[13px] text-stone-700">
+        <ul className="space-y-1.5 rounded-xl border border-stone-200 bg-stone-50 p-4 text-[0.8125rem] text-stone-700">
           <li>
             • Send the <strong>exact amount</strong>, including the last decimals. That&apos;s how we match your payment.
           </li>
@@ -125,19 +125,19 @@ export default function CryptoPayPanel({
       {!expired && <PaymentPoller paymentId={paymentId} status={status} everyMs={10000} label="Watching the blockchain for your payment" />}
 
       <details className="group rounded-xl border border-stone-200 bg-white" open={expired}>
-        <summary className="cursor-pointer list-none px-4 py-3 text-[13.5px] font-medium text-stone-800 marker:hidden">
+        <summary className="cursor-pointer list-none px-4 py-3 text-[0.84375rem] font-medium text-stone-800 marker:hidden">
           Already paid? Confirm with your transaction hash
         </summary>
         <div className="border-t border-stone-100 p-4">
           <ActionForm action={submitCryptoTx} hidden={{ paymentId }}>
             <label className="block">
-              <span className="mb-1 block text-[12.5px] text-stone-600">Transaction hash (TxID)</span>
+              <span className="mb-1 block text-[0.78125rem] text-stone-600">Transaction hash (TxID)</span>
               <input
                 name="txHash"
                 value={txHash}
                 onChange={(e) => setTxHash(e.target.value)}
                 required
-                autoComplete="off" spellCheck={false} placeholder="0x… or TxID" className={`${field} font-mono text-[13px]`} />
+                autoComplete="off" spellCheck={false} placeholder="0x… or TxID" className={`${field} font-mono text-[0.8125rem]`} />
             </label>
             <Submit variant="secondary" pendingText="Checking the blockchain…">
               Verify payment

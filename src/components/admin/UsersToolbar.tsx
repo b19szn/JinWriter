@@ -64,7 +64,7 @@ export default function UsersToolbar({ counts }: { counts: Partial<Record<string
               role="tab"
               aria-selected={active}
               onClick={() => update({ filter: f.value })}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[0.78125rem] font-medium transition-colors ${
                 active ? "bg-ink-700 text-white" : "text-stone-600 hover:bg-stone-100"
               }`}
             >
@@ -92,7 +92,7 @@ export default function UsersToolbar({ counts }: { counts: Partial<Record<string
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name or email"
-            className="h-9 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-8 text-[13.5px] placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 [&::-webkit-search-cancel-button]:hidden"
+            className="h-9 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-8 text-[0.84375rem] placeholder:text-stone-400 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100 [&::-webkit-search-cancel-button]:hidden"
           />
           {q && (
             <button
@@ -109,7 +109,7 @@ export default function UsersToolbar({ counts }: { counts: Partial<Record<string
           <select
             value={sort}
             onChange={(e) => update({ sort: e.target.value })}
-            className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-[13px] text-stone-700 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100"
+            className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-[0.8125rem] text-stone-700 focus:border-ink-500 focus:outline-none focus:ring-2 focus:ring-ink-100"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>

@@ -20,13 +20,13 @@ export default function AffiliateTabs({ active, counts }: { active: (typeof TABS
           key={t.key}
           href={t.href}
           aria-current={active === t.key ? "page" : undefined}
-          className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-[13.5px] ${
+          className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-[0.84375rem] ${
             active === t.key ? "border-ink-700 font-medium text-stone-900" : "border-transparent text-stone-500 hover:text-stone-900"
           }`}
         >
           {t.label}
           {t.key === "payouts" && !!counts?.payouts && (
-            <span className="rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-white">{counts.payouts}</span>
+            <span className="rounded-full bg-amber-500 px-1.5 text-[0.6875rem] font-semibold text-white">{counts.payouts}</span>
           )}
         </Link>
       ))}

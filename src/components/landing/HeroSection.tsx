@@ -52,22 +52,22 @@ export default function HeroSection() {
         {/* What's new pill */}
         <a
           href="#features"
-          className="group inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/80 py-1 pl-1 pr-3 text-[12.5px] text-stone-600 hover:border-stone-300 transition-colors"
+          className="group inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/80 py-1 pl-1 pr-3 text-[0.78125rem] text-stone-600 hover:border-stone-300 transition-colors"
         >
-          <span className="rounded-full bg-ink-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full bg-ink-700 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white">
             New
           </span>
           Jin 5.2 Mini &amp; Pro are live
           <ArrowRight size={13} className="text-stone-400 group-hover:translate-x-0.5 transition-transform" />
         </a>
 
-        <h1 className="mt-8 text-[42px] sm:text-[56px] lg:text-[72px] font-medium text-stone-900 leading-[1.02]">
+        <h1 className="mt-8 text-[2.625rem] sm:text-[3.5rem] lg:text-[4.5rem] font-medium text-stone-900 leading-[1.02]">
           Your words,
           <br />
           <em className="italic text-ink-700">minus the robot accent.</em>
         </h1>
 
-        <p className="mt-6 text-[16px] sm:text-[18px] leading-relaxed text-stone-600 max-w-2xl mx-auto">
+        <p className="mt-6 text-[1rem] sm:text-[1.125rem] leading-relaxed text-stone-600 max-w-2xl mx-auto">
           JinWriter rewrites AI-generated drafts so they read naturally human and polished, and pass
           Turnitin, GPTZero &amp; Originality.
         </p>
@@ -75,14 +75,14 @@ export default function HeroSection() {
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/sign-up"
-            className="inline-flex items-center gap-2 rounded-full bg-ink-700 hover:bg-ink-800 px-7 py-3.5 text-[14.5px] font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-ink-700 hover:bg-ink-800 px-7 py-3.5 text-[0.90625rem] font-semibold text-white transition-colors"
           >
             Start for Free
             <ArrowRight size={16} />
           </Link>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white/70 px-7 py-3.5 text-[14.5px] font-medium text-stone-800 hover:border-stone-400 hover:bg-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white/70 px-7 py-3.5 text-[0.90625rem] font-medium text-stone-800 hover:border-stone-400 hover:bg-white transition-colors"
           >
             Open Dashboard
           </Link>
@@ -90,7 +90,7 @@ export default function HeroSection() {
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           {["Free plan available", "No credit card required", "Works instantly"].map((badge) => (
-            <span key={badge} className="inline-flex items-center gap-1.5 text-[12.5px] text-stone-500">
+            <span key={badge} className="inline-flex items-center gap-1.5 text-[0.78125rem] text-stone-500">
               <Check size={14} className="text-ink-600" />
               {badge}
             </span>
@@ -100,15 +100,15 @@ export default function HeroSection() {
         {/* Demo: a document card with a live verdict strip */}
         <div className="mt-16 mx-auto max-w-3xl text-left rounded-lg border border-stone-200 bg-white shadow-[0_1px_0_var(--color-stone-200),0_24px_48px_-24px_rgba(28,25,23,0.18)]">
           <div className="flex items-center justify-between border-b border-stone-100 px-6 py-3">
-            <span className="text-[12px] font-medium uppercase tracking-wider text-stone-400">
+            <span className="text-[0.75rem] font-medium uppercase tracking-wider text-stone-400">
               Deep Scan Analysis
             </span>
-            <span className={`text-[12px] font-semibold transition-colors duration-500 ${tone.text}`}>
+            <span className={`text-[0.75rem] font-semibold transition-colors duration-500 ${tone.text}`}>
               {scoreLabel}
             </span>
           </div>
 
-          <p className="px-6 py-5 font-heading text-[17px] leading-[1.7] text-stone-800">
+          <p className="px-6 py-5 font-heading text-[1.0625rem] leading-[1.7] text-stone-800">
             Studies indicate that consistent exercise significantly improves cognitive function over
             time. Regular physical activity enhances memory retention and promotes neuroplasticity. It
             reduces the risk of neurodegenerative diseases substantially. Furthermore, even moderate
@@ -117,10 +117,10 @@ export default function HeroSection() {
 
           <div className="flex items-center gap-5 border-t border-stone-100 bg-stone-50/60 px-6 py-4 rounded-b-lg">
             <div className="shrink-0">
-              <span className={`font-heading text-[30px] leading-none font-semibold tabular-nums ${tone.text}`}>
+              <span className={`font-heading text-[1.875rem] leading-none font-semibold tabular-nums ${tone.text}`}>
                 {scoreDisplay}%
               </span>
-              <span className="ml-1.5 text-[12px] text-stone-500">human</span>
+              <span className="ml-1.5 text-[0.75rem] text-stone-500">human</span>
             </div>
             <div className="flex-1">
               <ScoreMeter value={scoreDisplay} />

@@ -32,7 +32,7 @@ export default function ActivityChart({ days }: { days: Day[] }) {
   return (
     <div className="relative">
       {/* Legend */}
-      <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-stone-600">
+      <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.75rem] text-stone-600">
         {SERIES.map((s) => (
           <li key={s.key} className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: s.color }} aria-hidden="true" />
@@ -43,7 +43,7 @@ export default function ActivityChart({ days }: { days: Day[] }) {
 
       <div className="relative flex gap-3" aria-hidden="true">
         {/* Y axis */}
-        <div className="relative w-6 shrink-0 text-right text-[11px] tabular-nums text-stone-400" style={{ height: H }}>
+        <div className="relative w-6 shrink-0 text-right text-[0.6875rem] tabular-nums text-stone-400" style={{ height: H }}>
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: H - (t / max) * H }}>
               {Number.isInteger(t) ? t : t.toFixed(1)}
@@ -90,7 +90,7 @@ export default function ActivityChart({ days }: { days: Day[] }) {
           {/* Tooltip */}
           {hover !== null && (
             <div
-              className="pointer-events-none absolute z-10 w-44 -translate-x-1/2 -translate-y-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] shadow-lg"
+              className="pointer-events-none absolute z-10 w-44 -translate-x-1/2 -translate-y-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[0.75rem] shadow-lg"
               style={{
                 left: `clamp(88px, ${((hover + 0.5) / days.length) * 100}%, calc(100% - 88px))`,
                 top: Math.max(0, H - (totals[hover] / max) * H - 8),
@@ -112,7 +112,7 @@ export default function ActivityChart({ days }: { days: Day[] }) {
           )}
 
           {/* X axis: first, middle and last day */}
-          <div className="mt-2 flex justify-between text-[11px] text-stone-400">
+          <div className="mt-2 flex justify-between text-[0.6875rem] text-stone-400">
             <span>{fmtDay(days[0].day, { month: "short", day: "numeric" })}</span>
             <span>{fmtDay(days[Math.floor(days.length / 2)].day, { month: "short", day: "numeric" })}</span>
             <span>Today</span>

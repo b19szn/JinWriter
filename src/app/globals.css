@@ -40,16 +40,16 @@
   --color-ink-950: #121733;
 }
 
-/* Page scale. The design reads best at 110% on desktop and laptop screens, so the whole page is
-   zoomed there (phones and tablets keep 100%). Full-height layouts divide by the zoom so they
-   still fit the window exactly instead of overflowing it. */
-:root { --page-zoom: 1; }
-@media (width >= 64rem) {
-  :root { --page-zoom: 1.1; }
-  html { zoom: var(--page-zoom); }
+/* Type scale. Text reads best a little larger on desktop and laptop screens, so the root font
+   size is 110% there (phones and tablets keep 100%). All font sizes are in rem — write
+   text-[0.8125rem], not text-[13px] — so they follow it, and so does the user's own browser
+   font-size setting. Spacing is pinned to pixels, so only the text grows, not the layout. */
+@theme {
+  --spacing: 4px;
 }
-.h-screen { height: calc(100vh / var(--page-zoom)); }
-.min-h-screen { min-height: calc(100vh / var(--page-zoom)); }
+@media (width >= 64rem) {
+  html { font-size: 110%; }
+}
 
 /* Main Theme Base */
 body {
