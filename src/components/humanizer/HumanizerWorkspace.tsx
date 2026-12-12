@@ -15,9 +15,7 @@ import {
   DEFAULT_LEVEL,
   HUMANIZE_MIN_WORDS,
   isLevel,
-  isMode,
   type HumanizeLevel,
-  type HumanizeMode,
   type PublicHumanizerModel,
 } from "@/lib/humanizer/shared";
 
@@ -36,7 +34,7 @@ const PREFS_KEY = "jw_humanizer";
 const HOW_TO = [
   ["Paste your text", "Paste or upload the AI-written text you want to rewrite, at least 15 words."],
   ["Pick a level", "Lower levels keep more of your wording. Higher levels rewrite more deeply. Level 6 suits most text."],
-  ["Choose a model and style", "Pick the model, and the style that matches where the text is going: an essay, a paper, a blog post."],
+  ["Choose a model", "Jin 5.2 is fast and suits everyday text. Jin 5.6 is the most thorough, for strict detectors."],
   ["Humanize and check", "Click Humanize, then Check for AI. Still too AI-like? Humanize again or raise the level."],
 ] as const;
 
@@ -46,7 +44,6 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
   const [inputText, setInputText] = useState("");
   const [level, setLevel] = useState<HumanizeLevel>(DEFAULT_LEVEL);
   const [model, setModel] = useState<string | null>(defaultModel);
-  const [mode, setMode] = useState<HumanizeMode>("academic");
   const [output, setOutput] = useState<Output | null>(null);
   const [outputText, setOutputText] = useState("");
   const [isHumanizing, setIsHumanizing] = useState(false);
@@ -62,7 +59,7 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
   const [scanError, setScanError] = useState("");
   const [isScanning, setIsScanning] = useState(false);
 
-  // Remember the last level, model and style on this device. Restored after the first render so
+  // Remember the last level and model on this device. Restored after the first render so
   // server and client markup match.
   const restored = useRef(false);
   useEffect(() => {
@@ -70,7 +67,6 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
       /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from localStorage */
       if (isLevel(p.level)) setLevel(p.level);
-      if (isMode(p.mode)) setMode(p.mode);
       if (models.some((m) => m.id === p.model && !m.locked)) setModel(p.model);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
@@ -79,9 +75,9 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
   useEffect(() => {
     if (!restored.current) return;
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ level, model, mode }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ level, model }));
     } catch {}
-  }, [level, model, mode]);
+  }, [level, model]);
 
   const resetScan = () => {
     setDetectionScore(null);
@@ -102,7 +98,7 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     const source = inputText;
-    const r = await humanizeText(source, mode, level, model, (done, total) => setProgress({ done, total }), ctrl.signal);
+    const r = await humanizeText(source, "general", level, model, (done, total) => setProgress({ done, total }), ctrl.signal);
     abortRef.current = null;
     setIsHumanizing(false);
     setProgress(null);
@@ -240,8 +236,6 @@ export default function HumanizerWorkspace({ models, defaultModel }: { models: P
                   models={models}
                   model={model}
                   onModel={setModel}
-                  mode={mode}
-                  onMode={setMode}
                 />
 
                 <div className="grid divide-y divide-stone-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">

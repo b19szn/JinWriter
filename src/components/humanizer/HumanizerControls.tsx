@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { LEVELS, MODES, type HumanizeLevel, type HumanizeMode, type PublicHumanizerModel } from "@/lib/humanizer/shared";
+import { LEVELS, type HumanizeLevel, type PublicHumanizerModel } from "@/lib/humanizer/shared";
 
-// The settings strip at the top of the Humanizer card: rewrite level, model and writing style.
+// The settings strip at the top of the Humanizer card: rewrite level and model.
 // Each row is a segmented radio group: arrow keys move the choice, Tab moves between rows.
 
 interface Option<T> {
@@ -114,16 +114,12 @@ export default function HumanizerControls({
   models,
   model,
   onModel,
-  mode,
-  onMode,
 }: {
   level: HumanizeLevel;
   onLevel: (l: HumanizeLevel) => void;
   models: PublicHumanizerModel[];
   model: string | null;
   onModel: (id: string) => void;
-  mode: HumanizeMode;
-  onMode: (m: HumanizeMode) => void;
 }) {
   // A free user who clicks a paid-only model sees why it's locked, without it being selected.
   const [peek, setPeek] = useState<string | null>(null);
@@ -170,10 +166,6 @@ export default function HumanizerControls({
           />
         </Row>
       )}
-
-      <Row label="Style" hint={MODES.find((m) => m.id === mode)?.hint}>
-        <Segmented label="Writing style" options={MODES.map((m) => ({ value: m.id, label: m.label }))} value={mode} onChange={onMode} />
-      </Row>
     </div>
   );
 }
