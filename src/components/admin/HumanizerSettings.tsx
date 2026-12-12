@@ -16,7 +16,7 @@ const newId = (taken: string[]) => {
 };
 
 /**
- * The humanizer models users pick from (e.g. "Jin 5.2 Mini" and "Jin 5.2 Pro"): a white-labelled
+ * The humanizer models users pick from (e.g. "Jin 5.2" and "Jin 5.6"): a white-labelled
  * name for each, and which of the admin's AI models does the rewriting behind it.
  */
 export default function HumanizerSettings({ models: saved, aiModels }: { models: HumanizerModel[]; aiModels: ModelAdminView[] }) {
@@ -91,7 +91,7 @@ export default function HumanizerSettings({ models: saved, aiModels }: { models:
 
                 <div className="mt-3 grid gap-3 md:grid-cols-2">
                   <Field label="Name users see">
-                    <input value={m.name} onChange={(e) => update(i, { name: e.target.value })} maxLength={40} placeholder="Jin 5.2 Mini" className={inputClass} required />
+                    <input value={m.name} onChange={(e) => update(i, { name: e.target.value })} maxLength={40} placeholder="Jin 5.2" className={inputClass} required />
                   </Field>
                   <Field label="Short description">
                     <input value={m.tagline} onChange={(e) => update(i, { tagline: e.target.value })} maxLength={90} placeholder="Fast, natural rewrites for everyday text" className={inputClass} />

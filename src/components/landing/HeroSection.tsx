@@ -57,7 +57,7 @@ export default function HeroSection() {
           <span className="rounded-full bg-ink-700 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white">
             New
           </span>
-          Jin 5.2 Mini &amp; Pro are live
+          Jin 5.2 &amp; Jin 5.6 are live
           <ArrowRight size={13} className="text-stone-400 group-hover:translate-x-0.5 transition-transform" />
         </a>
 

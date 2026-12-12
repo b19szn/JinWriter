@@ -6,7 +6,7 @@ export const HUMANIZER_KEY = "ai_humanizer";
 export const MAX_HUMANIZER_MODELS = 4;
 
 /**
- * A humanizer model: the white-labelled name users pick (e.g. "Jin 5.2 Pro") and the admin's
+ * A humanizer model: the white-labelled name users pick (e.g. "Jin 5.6") and the admin's
  * AI model that does the rewriting behind it. Users only ever see id, name and tagline.
  */
 export interface HumanizerModel {
@@ -30,10 +30,13 @@ export interface HumanizerConfig {
 /** What a fresh install offers, using the AI model chosen in the older single-model setting. */
 function defaults(legacyModel: string): HumanizerModel[] {
   return [
-    { id: "mini", name: "Jin 5.2 Mini", tagline: "Fast, natural rewrites for everyday text", model: legacyModel, paidOnly: false, thorough: false, enabled: true },
-    { id: "pro", name: "Jin 5.2 Pro", tagline: "Our most thorough rewrite for strict detectors", model: legacyModel, paidOnly: true, thorough: true, enabled: true },
+    { id: "mini", name: "Jin 5.2", tagline: "Fast, natural rewrites for everyday text", model: legacyModel, paidOnly: false, thorough: false, enabled: true },
+    { id: "pro", name: "Jin 5.6", tagline: "Our most advanced model, built for strict detectors", model: legacyModel, paidOnly: true, thorough: true, enabled: true },
   ];
 }
+
+/** Names the first release shipped with, renamed if the admin never changed them. */
+const RENAMED: Record<string, string> = { "Jin 5.2 Mini": "Jin 5.2", "Jin 5.2 Pro": "Jin 5.6" };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -67,7 +70,8 @@ export async function getHumanizerConfig(): Promise<HumanizerConfig> {
     const rows = await db()<{ value: unknown }[]>`select value from site_settings where key = ${HUMANIZER_KEY}`;
     const v = (rows[0]?.value ?? {}) as Record<string, unknown>;
     const legacy = typeof v.model === "string" && v.model ? v.model : "auto";
-    return { models: parseModels(v.models) ?? defaults(legacy) };
+    const stored = parseModels(v.models)?.map((m) => (RENAMED[m.name] ? { ...m, name: RENAMED[m.name] } : m));
+    return { models: stored ?? defaults(legacy) };
   } catch (err) {
     console.error("[humanizer] Could not read settings", err);
     return { models: defaults("auto") };
