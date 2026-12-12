@@ -3,6 +3,7 @@
 import { Trash2, Upload, Wand2 } from "lucide-react";
 import { useRef } from "react";
 import { ACCEPTED_FILES, readDocument } from "@/lib/detector/client";
+import { HUMANIZE_MIN_WORDS } from "@/lib/humanizer/shared";
 
 interface TextEditorProps {
   text: string;
@@ -65,6 +66,13 @@ export default function TextEditor({ text, onTextChange, onHumanize, isHumanizin
       <textarea
         value={text}
         onChange={(e) => onTextChange(e.target.value)}
+        onKeyDown={(e) => {
+          // Ctrl+Enter (or Cmd+Enter) humanizes without reaching for the mouse.
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            onHumanize?.();
+          }
+        }}
         placeholder="Paste your AI-generated text here…"
         aria-label="Text to humanize"
         className="min-h-[18rem] w-full flex-1 resize-none bg-transparent px-5 py-3 font-heading text-[1.0625rem] leading-[1.75] text-stone-900 placeholder:text-stone-400 focus:outline-none sm:px-6"
@@ -93,13 +101,17 @@ export default function TextEditor({ text, onTextChange, onHumanize, isHumanizin
               Clear
             </button>
           )}
-          <span className="ml-2 text-[0.75rem] tabular-nums text-stone-400">{wordCount.toLocaleString("en-US")} words</span>
+          <span className="ml-2 text-[0.75rem] tabular-nums text-stone-400">
+            {wordCount.toLocaleString("en-US")} words
+            {wordCount > 0 && wordCount < HUMANIZE_MIN_WORDS && <span className="text-amber-700"> · {HUMANIZE_MIN_WORDS} minimum</span>}
+          </span>
         </div>
 
         <button
           type="button"
           onClick={onHumanize}
           disabled={!text.trim() || isHumanizing}
+          title="Humanize (Ctrl+Enter)"
           className="flex h-10 items-center gap-2 rounded-full bg-ink-700 px-5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isHumanizing ? (
